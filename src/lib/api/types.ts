@@ -477,6 +477,37 @@ export interface HallEventCreate {
   note?: string | null;
   services?: BookingServiceCreate[];
   venue_service_ids?: number[];
+  /** Tanlangan tayyor dasturxon paketi (`CateringPackageRead.key`); null — dasturxonni mijoz o'zi tayyorlaydi */
+  catering_key?: string | null;
+}
+
+// Tayyor dasturxon paketlari (hamkor "To'yxona sozlamalari"da kiritadi: HallSettings.catering)
+// Ochiq endpoint: GET /api/v1/venues/{venue_id}/catering. Ixtiyoriy maydonlar backend qo'shgach to'ladi.
+export interface CateringDishSpotRead {
+  label: string;
+  /** Rasm kengligiga nisbatan foiz (0–100) */
+  x: number;
+  /** Rasm balandligiga nisbatan foiz (0–100) */
+  y: number;
+}
+
+export interface CateringPhotoRead {
+  url: string;
+  caption?: string | null;
+  spots?: CateringDishSpotRead[] | null;
+}
+
+export interface CateringPackageRead {
+  key: string;
+  name: string;
+  price_per_guest: string;
+  /** Tarkibi: massiv yoki har qatorda bitta taom (HallCateringSchema.items) */
+  items: string[] | string;
+  description?: string | null;
+  min_guests?: number | null;
+  table_size?: number | null;
+  is_popular?: boolean | null;
+  photos?: CateringPhotoRead[] | null;
 }
 
 export interface BookingCancel {

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { useState } from "react";
-import { Check, ChevronDown, Images, Users } from "lucide-react";
+import { Check, ChevronDown, Images, UtensilsCrossed, Users } from "lucide-react";
 import { formatSom } from "@/lib/format";
 import type { MenuPackage } from "./types";
 
@@ -16,6 +16,11 @@ interface PackageCardProps {
   onOpenPhoto: (index: number) => void;
 }
 
+/** Tanlangan mehmonlar soni paket minimalidan kam bo'lsa — paketni tanlab bo'lmaydi */
+export function packageAvailable(pkg: MenuPackage, guests: number): boolean {
+  return pkg.minGuests <= 0 || guests <= 0 || guests >= pkg.minGuests;
+}
+
 export default function PackageCard({
   pkg,
   selected,
@@ -27,6 +32,7 @@ export default function PackageCard({
 }: PackageCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
   const itemsId = `package-items-${pkg.id}`;
+  const available = packageAvailable(pkg, guests);
 
   const handlePhotoScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -40,7 +46,12 @@ export default function PackageCard({
         selected ? "ring-2 ring-[#E85102]" : "ring-1 ring-zinc-100 dark:ring-white/5"
       }`}
     >
-      {/* Rasm karuseli */}
+      {/* Rasm karuseli (bosilsa — stol rasmi va taomlar) */}
+      {pkg.photos.length === 0 ? (
+        <div className="h-[120px] bg-[#FFF5EF] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center" aria-hidden="true">
+          <UtensilsCrossed className="w-9 h-9" />
+        </div>
+      ) : (
       <div className="relative h-[200px] bg-zinc-100 dark:bg-white/5">
         <div
           onScroll={handlePhotoScroll}
@@ -54,20 +65,23 @@ export default function PackageCard({
               aria-label={`${pkg.name} paketi — ${idx + 1}-rasmni kattalashtirish`}
               className="relative w-full h-full shrink-0 snap-start cursor-zoom-in"
             >
-              <Image src={photo.src} alt={photo.caption} fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" />
+              <Image src={photo.src} alt={photo.caption} fill unoptimized sizes="(max-width: 480px) 100vw, 448px" className="object-cover" />
             </button>
           ))}
         </div>
 
-        <span className="pointer-events-none absolute left-3 bottom-3 h-[26px] px-2.5 rounded-lg bg-[#1C1410]/70 text-white text-xs font-semibold flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5" />
-          10 kishilik stol
-        </span>
+        {pkg.tableSize && (
+          <span className="pointer-events-none absolute left-3 bottom-3 h-[26px] px-2.5 rounded-lg bg-[#1C1410]/70 text-white text-xs font-semibold flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5" />
+            {pkg.tableSize} kishilik stol
+          </span>
+        )}
         <span className="pointer-events-none absolute right-3 bottom-3 h-[26px] px-2.5 rounded-lg bg-[#1C1410]/70 text-white text-xs font-semibold flex items-center gap-1.5">
           <Images className="w-3.5 h-3.5" />
           {photoIndex + 1} / {pkg.photos.length}
         </span>
       </div>
+      )}
 
       <div className="px-4 pt-4 pb-1">
         <div className="flex items-start gap-3">
@@ -80,15 +94,16 @@ export default function PackageCard({
                 </span>
               )}
             </div>
-            <p className="text-[13px] leading-[18px] text-zinc-500 dark:text-zinc-400">{pkg.tagline}</p>
+            {pkg.tagline && <p className="text-[13px] leading-[18px] text-zinc-500 dark:text-zinc-400">{pkg.tagline}</p>}
           </div>
 
           <button
             type="button"
             onClick={onSelect}
+            disabled={!available}
             aria-pressed={selected}
             aria-label={`${pkg.name} paketini tanlash`}
-            className="w-11 h-11 -mt-2 -mr-2.5 shrink-0 flex items-center justify-center cursor-pointer"
+            className="w-11 h-11 -mt-2 -mr-2.5 shrink-0 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
@@ -111,12 +126,22 @@ export default function PackageCard({
 
         <div className="flex items-center gap-1.5 mt-1.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           <Users className="w-4 h-4" />
-          <span>Kamida {pkg.minGuests} mehmon</span>
-          <span aria-hidden="true">·</span>
+          {pkg.minGuests > 0 && (
+            <>
+              <span>Kamida {pkg.minGuests} mehmon</span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <span>{pkg.items.length} band</span>
         </div>
 
-        {guests > 0 && (
+        {!available && (
+          <p className="mt-3 px-3 py-2.5 rounded-xl bg-[#FFF2EA] dark:bg-[#E85102]/10 text-[13px] font-semibold text-[#C94600] dark:text-[#FF8A4C]">
+            Bu paket kamida {pkg.minGuests} mehmon uchun. Siz {guests} mehmon tanlagansiz.
+          </p>
+        )}
+
+        {guests > 0 && available && (
           <div className="mt-3 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-white/5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{guests} mehmon uchun</span>
             <span className="text-[15px] font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">
@@ -125,6 +150,7 @@ export default function PackageCard({
           </div>
         )}
 
+        {pkg.items.length > 0 && (
         <button
           type="button"
           onClick={onToggleItems}
@@ -135,6 +161,7 @@ export default function PackageCard({
           <span>Ichidagi taomlar</span>
           <ChevronDown className={`w-5 h-5 transition-transform ${expanded ? "rotate-180" : ""}`} />
         </button>
+        )}
 
         {expanded && (
           <ul id={itemsId} className="pb-4 space-y-2.5">

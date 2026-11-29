@@ -4,13 +4,15 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { X, ChevronLeft, CheckCircle, Check, Sparkles, Users, Utensils, Pencil, Receipt, FileText, ImageOff } from "lucide-react";
-import { comingSoon } from "@/components/app-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { bookingService, venueService, type BookingOwnerDetail, type ServicePriceUnit, type VenueDetailRead, type VenueServiceRead } from "@/lib/api";
 import { bookingStatus, timeSlots, upcomingDates } from "@/lib/booking";
 import { addMinutes, digitsOnly, formatDate, formatSom, formatTime, parseISODate, toApiTime, toE164Uz, weekdayShort } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
+import MenuPackagesScreen from "@/components/toyxona-menu/menu-packages-screen";
+import { packageAvailable } from "@/components/toyxona-menu/package-card";
+import { toMenuPackage } from "@/components/toyxona-menu/types";
 
 /*
  * To'yxonani band qilish oqimi (dizayn avvalgidek):
@@ -107,6 +109,21 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
 
   // 3-qadam: dasturxon va xizmatlar
   const [cateringMode, setCateringMode] = useState<"custom" | "ready">("custom");
+  // Tayyor dasturxon: to'yxona paketlari (hamkor panelda kiritiladi), narx 2-qadamdagi mehmonlar soniga hisoblanadi
+  const cateringQuery = useApiQuery(isOpen ? `catering:${venueId}` : null, () => venueService.getCateringPackages(venueId));
+  const cateringPackages = cateringQuery.state.status === "success" ? cateringQuery.state.data.map(toMenuPackage) : [];
+  const [cateringKey, setCateringKey] = useState<string | null>(null);
+  const [packagesOpen, setPackagesOpen] = useState(false);
+  const [draftCateringKey, setDraftCateringKey] = useState<string | null>(null);
+  const chosenPackageRaw = cateringPackages.find((p) => p.id === cateringKey) ?? null;
+  // Mehmonlar soni o'zgarib, paket minimalidan kam bo'lib qolsa — tanlov bekor bo'ladi
+  const chosenPackage = chosenPackageRaw && packageAvailable(chosenPackageRaw, guestCount) ? chosenPackageRaw : null;
+  const readyCatering = cateringMode === "ready" && chosenPackage !== null;
+  const cateringTotal = readyCatering ? chosenPackage.pricePerGuest * guestCount : 0;
+  const openPackages = () => {
+    setDraftCateringKey(chosenPackage?.id ?? null);
+    setPackagesOpen(true);
+  };
   const servicesQuery = useApiQuery(isOpen ? `services:${venueId}` : null, () => venueService.getServices(venueId, venue.venue.venue_group_id));
   const activeServices = servicesQuery.state.status === "success" ? servicesQuery.state.data.filter((s) => s.is_active).sort((a, b) => a.sort_order - b.sort_order) : [];
   const [selectedServices, setSelectedServices] = useState<number[]>([]);
@@ -155,6 +172,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
         contact_name: `${user.first_name} ${user.last_name}`.trim(),
         contact_phone: toE164Uz(phoneDigits.slice(-9)),
         venue_service_ids: selectedServices,
+        catering_key: readyCatering ? chosenPackage.id : null,
       });
       setCreated(result);
       setCurrentStep(6);
@@ -165,7 +183,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
     }
   };
 
-  useTelegramBackButton(() => (currentStep === 6 ? onClose() : goBack()), isOpen);
+  useTelegramBackButton(() => (packagesOpen ? setPackagesOpen(false) : currentStep === 6 ? onClose() : goBack()), isOpen);
 
   if (!isOpen) return null;
 
@@ -545,7 +563,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 <div
                   onClick={() => setCateringMode("custom")}
                   className={`p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
-                    cateringMode === "custom"
+                    !readyCatering
                       ? "border-[#E85102] bg-[#FFF9F6] dark:bg-[#E85102]/10"
                       : isDark
                       ? "border-white/10 bg-[#252528] hover:border-white/20"
@@ -560,20 +578,23 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      cateringMode === "custom"
+                      !readyCatering
                         ? "bg-[#E85102] text-white shadow-sm"
                         : "border border-zinc-300 dark:border-white/20"
                     }`}
                   >
-                    {cateringMode === "custom" && <Check className="w-3 h-3 stroke-[3]" />}
+                    {!readyCatering && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                 </div>
 
-                {/* Option 2: Tayyor dasturxon */}
+                {/* Option 2: Tayyor dasturxon — paketlar ekrani ochiladi */}
                 <div
-                  onClick={() => comingSoon("Tayyor dasturxon paketlari")}
+                  role="button"
+                  tabIndex={0}
+                  onClick={openPackages}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && openPackages()}
                   className={`p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
-                    cateringMode === "ready"
+                    readyCatering
                       ? "border-[#E85102] bg-[#FFF9F6] dark:bg-[#E85102]/10"
                       : isDark
                       ? "border-white/10 bg-[#252528] hover:border-white/20"
@@ -581,19 +602,27 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   }`}
                 >
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Tayyor dasturxon</h4>
+                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
+                      Tayyor dasturxon{readyCatering ? ` · ${chosenPackage.name}` : ""}
+                    </h4>
                     <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 font-normal">
-                      Menyu paketlari tez orada
+                      {readyCatering
+                        ? `${guestCount} mehmon × ${formatSom(chosenPackage.pricePerGuest)} = ${formatSom(cateringTotal)}`
+                        : cateringQuery.state.status === "loading"
+                          ? "Paketlar yuklanmoqda…"
+                          : cateringPackages.length > 0
+                            ? `${cateringPackages.length} ta menyu paketi · tanlang`
+                            : "Menyu paketlari hali qo‘shilmagan"}
                     </p>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      cateringMode === "ready"
+                      readyCatering
                         ? "bg-[#E85102] text-white shadow-sm"
                         : "border border-zinc-300 dark:border-white/20"
                     }`}
                   >
-                    {cateringMode === "ready" && <Check className="w-3 h-3 stroke-[3]" />}
+                    {readyCatering && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                 </div>
               </div>
@@ -710,7 +739,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                       <Utensils className="w-3.5 h-3.5" />
                     </div>
                     <span>
-                      Dasturxonni o‘zimiz tayyorlaymiz
+                      {readyCatering ? `Tayyor dasturxon · ${chosenPackage.name} paketi` : "Dasturxonni o‘zimiz tayyorlaymiz"}
                     </span>
                   </div>
 
@@ -736,7 +765,18 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 </div>
 
                 <div className="p-4 rounded-3xl border border-zinc-100 dark:border-white/5 bg-white dark:bg-[#252528] shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3">
-                  {chosenServices.length === 0 && (
+                  {readyCatering && (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Tayyor dasturxon · {chosenPackage.name}</h4>
+                        <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
+                          {guestCount} mehmon × {formatSom(chosenPackage.pricePerGuest)}
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold text-zinc-900 dark:text-white text-right shrink-0">{formatSom(cateringTotal)}</span>
+                    </div>
+                  )}
+                  {chosenServices.length === 0 && !readyCatering && (
                     <p className="text-xs text-zinc-400 dark:text-zinc-500">Qo&apos;shimcha xizmat tanlanmadi</p>
                   )}
                   {chosenServices.map((service) => (
@@ -902,6 +942,34 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               </button>
             </div>
           </div>
+        )}
+
+        {/* Tayyor dasturxon: menyu paketlari ekrani (3-qadam ustida) */}
+        {packagesOpen && (
+          <MenuPackagesScreen
+            venueName={venue.venue.name}
+            capacityMax={venue.venue.capacity_max}
+            guests={guestCount}
+            state={
+              cateringQuery.state.status === "success"
+                ? { status: "success", packages: cateringPackages }
+                : cateringQuery.state.status === "error"
+                  ? { status: "error", retry: cateringQuery.retry }
+                  : { status: "loading" }
+            }
+            selectedId={draftCateringKey}
+            onSelect={setDraftCateringKey}
+            onClose={() => setPackagesOpen(false)}
+            onEditGuests={() => {
+              setPackagesOpen(false);
+              setCurrentStep(2);
+            }}
+            onConfirm={() => {
+              setCateringKey(draftCateringKey);
+              setCateringMode(draftCateringKey ? "ready" : "custom");
+              setPackagesOpen(false);
+            }}
+          />
         )}
       </div>
     </div>

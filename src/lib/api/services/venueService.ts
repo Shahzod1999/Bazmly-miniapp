@@ -1,4 +1,4 @@
-import { apiFetch } from "../config";
+import { apiFetch, isApiError } from "../config";
 import {
   VenueDetailRead,
   VenueListItem,
@@ -9,6 +9,7 @@ import {
   VenueZoneRead,
   MenuItemListItem,
   VenueServiceRead,
+  CateringPackageRead,
   ReviewListItem,
   ReviewAggregateRead,
   ReviewCreate,
@@ -85,6 +86,16 @@ export const venueService = {
       params: { group_id: groupId },
       skipAuth: true,
     });
+  },
+
+  // Tayyor dasturxon paketlari. Endpoint hali yo'q bo'lsa (404) — bo'sh ro'yxat
+  async getCateringPackages(venueId: number | string): Promise<CateringPackageRead[]> {
+    try {
+      return await apiFetch<CateringPackageRead[]>(`/api/v1/venues/${venueId}/catering`, { skipAuth: true });
+    } catch (err) {
+      if (isApiError(err) && (err.status === 404 || err.status === 405)) return [];
+      throw err;
+    }
   },
 
   // Venue Reviews

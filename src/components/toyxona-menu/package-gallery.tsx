@@ -11,6 +11,8 @@ interface PackageGalleryProps {
   initialIndex?: number;
   onClose: () => void;
   onSelectPackage: () => void;
+  /** false — mehmonlar soni paket minimalidan kam */
+  canSelect?: boolean;
 }
 
 export default function PackageGallery({
@@ -18,6 +20,7 @@ export default function PackageGallery({
   initialIndex = 0,
   onClose,
   onSelectPackage,
+  canSelect = true,
 }: PackageGalleryProps) {
   const [index, setIndex] = useState(initialIndex);
   const [activeSpot, setActiveSpot] = useState<number | null>(null);
@@ -83,7 +86,7 @@ export default function PackageGallery({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <Image src={photo.src} alt={photo.caption} fill priority sizes="(max-width: 480px) 100vw, 448px" className="object-cover" />
+        <Image src={photo.src} alt={photo.caption} fill unoptimized priority sizes="(max-width: 480px) 100vw, 448px" className="object-cover" />
 
         {spots.map((spot, i) => {
           const n = i + 1;
@@ -190,14 +193,14 @@ export default function PackageGallery({
                 i === index ? "outline-2 outline-solid outline-[#E85102] -outline-offset-2" : ""
               }`}
             >
-              <Image src={thumb.src} alt="" fill sizes="56px" className={`object-cover ${i === index ? "" : "opacity-55"}`} />
+              <Image src={thumb.src} alt="" fill unoptimized sizes="56px" className={`object-cover ${i === index ? "" : "opacity-55"}`} />
             </button>
           ))}
         </div>
       </div>
 
       {/* Pastki panel */}
-      <div className="shrink-0 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),20px)]">
+      <div className="shrink-0 px-4 pt-3 pb-[max(var(--tg-safe-bottom),20px)]">
         <div className="flex items-center justify-center gap-1.5 mb-2.5 text-xs font-medium text-[#B3A79F]">
           <CircleCheck className="w-3.5 h-3.5 text-[#3FC495]" />
           <span>Haqiqiy foto · to&apos;yxonaning o&apos;zi yuklagan</span>
@@ -205,9 +208,10 @@ export default function PackageGallery({
         <button
           type="button"
           onClick={onSelectPackage}
-          className="w-full h-14 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white text-base font-bold active:scale-[0.99] transition-all cursor-pointer"
+          disabled={!canSelect}
+          className="w-full h-14 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white text-base font-bold active:scale-[0.99] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {pkg.name} paketini tanlash
+          {canSelect ? `${pkg.name} paketini tanlash` : `Kamida ${pkg.minGuests} mehmon kerak`}
         </button>
       </div>
     </div>

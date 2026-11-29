@@ -12,6 +12,10 @@ interface PackageCompareSheetProps {
   onClose: () => void;
   onOpenGallery: (packageId: string) => void;
   onSelectPackage: (packageId: string) => void;
+  /** Ajratib ko'rsatiladigan paket (tanlangan yoki ommabop) */
+  highlightId?: string | null;
+  /** Paketni tanlash mumkinmi (mehmonlar soni yetarlimi) */
+  canSelect?: (packageId: string) => boolean;
 }
 
 export default function PackageCompareSheet({
@@ -20,8 +24,11 @@ export default function PackageCompareSheet({
   onClose,
   onOpenGallery,
   onSelectPackage,
+  highlightId,
+  canSelect = () => true,
 }: PackageCompareSheetProps) {
-  const highlightIndex = packages.findIndex((p) => p.popular);
+  const byId = highlightId ? packages.findIndex((p) => p.id === highlightId) : -1;
+  const highlightIndex = byId >= 0 ? byId : packages.findIndex((p) => p.popular);
   const highlighted = highlightIndex >= 0 ? packages[highlightIndex] : null;
 
   const cellBg = (i: number) => (i === highlightIndex ? "bg-[#FFF2EA] dark:bg-[#E85102]/10" : "");
@@ -81,7 +88,7 @@ export default function PackageCompareSheet({
                       aria-label={`${p.name} stolini kattalashtirish`}
                       className="relative block w-full h-12 rounded-lg overflow-hidden bg-zinc-100 dark:bg-white/5 cursor-zoom-in"
                     >
-                      {p.photos[0] && <Image src={p.photos[0].src} alt="" fill sizes="120px" className="object-cover" />}
+                      {p.photos[0] && <Image src={p.photos[0].src} alt="" fill unoptimized sizes="120px" className="object-cover" />}
                     </button>
                     <span className="block mt-1 text-sm font-bold text-zinc-900 dark:text-white">{p.name}</span>
                   </th>
@@ -117,8 +124,8 @@ export default function PackageCompareSheet({
           </table>
         </div>
 
-        {highlighted && (
-          <div className="shrink-0 px-4 pt-4 pb-[max(env(safe-area-inset-bottom),20px)]">
+        {highlighted && canSelect(highlighted.id) && (
+          <div className="shrink-0 px-4 pt-4 pb-[max(var(--tg-safe-bottom),20px)]">
             <button
               type="button"
               onClick={() => onSelectPackage(highlighted.id)}
