@@ -81,13 +81,14 @@ function IntroScreen({ onNext }: { onNext: () => void }) {
     <div className="fixed inset-0 z-[60] max-w-md mx-auto bg-black text-white flex flex-col overflow-hidden">
       {/* Figma "Onboarding" (2691:4851): fon rasmi va 440px doira ichidagi rasm (Figma'dan eksport) */}
       <Image src="/images/onboarding-bg.png" alt="" fill priority sizes="448px" className="object-cover pointer-events-none" aria-hidden="true" />
-      <div className="relative w-full aspect-[393/440] shrink-0 mt-[var(--tg-safe-top)]">
-        <Image src="/images/onboarding-hero.png" alt="" fill priority sizes="448px" className="object-cover" />
+      {/* Rasm bo'sh joyga moslashadi: past ekranlarda (Android) kichrayadi, tugma doim ko'rinadi */}
+      <div className="relative w-full flex-1 min-h-[140px] max-h-[min(calc(100vw*440/393),calc(448px*440/393))] mt-[var(--tg-safe-top)]">
+        <Image src="/images/onboarding-hero.png" alt="" fill priority sizes="448px" className="object-cover object-bottom" />
       </div>
-      <div className="relative flex-1 flex flex-col justify-between px-5 pt-[30px] pb-[max(86px,calc(var(--tg-safe-bottom)+52px))]">
+      <div className="relative shrink-0 flex flex-col px-5 pt-[clamp(16px,3.5dvh,30px)] pb-[max(20px,calc(var(--tg-safe-bottom)+16px))] [@media(min-height:820px)]:pb-[max(86px,calc(var(--tg-safe-bottom)+52px))]">
         <div>
-          <h1 className="text-[46px] leading-[54px] font-extrabold">Bazmlarni oson rejalashtiring</h1>
-          <p className="mt-5 text-xl leading-[25px] text-[#C8C8C8]">
+          <h1 className="text-[clamp(32px,min(11.5vw,6dvh),46px)] leading-[1.17] font-extrabold">Bazmlarni oson rejalashtiring</h1>
+          <p className="mt-[clamp(10px,2dvh,20px)] text-[clamp(16px,min(5vw,2.6dvh),20px)] leading-[1.25] text-[#C8C8C8]">
             Qidiruv va oson band qilish uchun ilovadan to‘liq ro‘yxatdan o‘ting
           </p>
         </div>
@@ -97,7 +98,7 @@ function IntroScreen({ onNext }: { onNext: () => void }) {
             hapticSelection();
             onNext();
           }}
-          className="mt-8 w-full h-14 rounded-[64px] bg-[#E85102] text-white text-xl leading-[22px] font-bold active:scale-[0.99] transition-transform"
+          className="mt-[clamp(16px,3.5dvh,32px)] w-full h-14 shrink-0 rounded-[64px] bg-[#E85102] text-white text-xl leading-[22px] font-bold active:scale-[0.99] transition-transform"
         >
           Ro‘yxatdan o‘tish
         </button>
@@ -107,20 +108,31 @@ function IntroScreen({ onNext }: { onNext: () => void }) {
 }
 
 /** Figma bo'yicha til ro'yxati: qidiruv va 3 ta til (onboarding va profil uchun umumiy) */
-export function LanguageList({ selected, onSelect }: { selected: string; onSelect: (code: string) => void }) {
+export function LanguageList({
+  selected,
+  onSelect,
+  light = false,
+}: {
+  selected: string;
+  onSelect: (code: string) => void;
+  /** Har doim oq fonda chiziladigan ekranlar uchun (onboarding): Telegram qorong'i mavzusi matnni oq qilib yubormasin */
+  light?: boolean;
+}) {
   const [query, setQuery] = useState("");
+  // light rejimida `dark:` klasslari olib tashlanadi (Android Telegram qorong'i mavzusida oq fonda oq matn bo'lardi)
+  const d = (cls: string) => (light ? "" : cls);
   const list = LANGUAGES.filter((l) => l.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div className="rounded-2xl border border-[#E3E2E2] dark:border-white/10 overflow-hidden">
-      <label className="flex items-center gap-2.5 px-4 h-[55px] border-b border-[#E3E2E2] dark:border-white/10">
-        <Search className="w-7 h-7 text-[#12110D] dark:text-white shrink-0" strokeWidth={2} aria-hidden="true" />
+    <div className={`rounded-2xl border border-[#E3E2E2] ${d("dark:border-white/10")} overflow-hidden`}>
+      <label className={`flex items-center gap-2.5 px-4 h-[55px] border-b border-[#E3E2E2] ${d("dark:border-white/10")}`}>
+        <Search className={`w-7 h-7 text-[#12110D] ${d("dark:text-white")} shrink-0`} strokeWidth={2} aria-hidden="true" />
         <span className="sr-only">Tilni qidirish</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Qidirish"
-          className="flex-1 min-w-0 bg-transparent text-xl font-medium outline-none text-[#12110D] dark:text-white placeholder:text-[#ACACAB]"
+          className={`flex-1 min-w-0 bg-transparent text-xl font-medium outline-none text-[#12110D] ${d("dark:text-white")} placeholder:text-[#ACACAB] appearance-none`}
         />
       </label>
 
@@ -138,15 +150,15 @@ export function LanguageList({ selected, onSelect }: { selected: string; onSelec
                 hapticSelection();
               }}
               className={`w-full flex items-center gap-3 px-3 text-left transition-colors ${
-                active ? "h-[49px] rounded-[20px] bg-[#FBF7EB] dark:bg-[#E85102]/15" : "h-[61px]"
+                active ? `h-[49px] rounded-[20px] bg-[#FBF7EB] ${d("dark:bg-[#E85102]/15")}` : "h-[61px]"
               }`}
             >
               <Image src={lang.flag} alt="" width={37} height={37} className="w-[37px] h-[37px] rounded-full object-cover shrink-0 bg-white" />
-              <span className="flex-1 text-xl font-medium text-[#12110D] dark:text-white">{lang.name}</span>
+              <span className={`flex-1 text-xl font-medium text-[#12110D] ${d("dark:text-white")}`}>{lang.name}</span>
               <span
                 aria-hidden="true"
                 className={`w-5 h-5 rounded-[28px] flex items-center justify-center shadow-[0_4px_20px_rgba(18,17,13,0.12)] ${
-                  active ? "bg-[#FF6A00] text-white" : "border border-[#E6E6E6] dark:border-white/20"
+                  active ? "bg-[#FF6A00] text-white" : `border border-[#E6E6E6] ${d("dark:border-white/20")}`
                 }`}
               >
                 {active && <Check className="w-3 h-3" strokeWidth={2.5} />}
@@ -181,7 +193,7 @@ function LanguageScreen({ onNext }: { onNext: () => void }) {
     <div className="fixed inset-0 z-[60] max-w-md mx-auto bg-white text-[#12110D] flex flex-col px-[18px] pt-[calc(var(--tg-safe-top)+16px)] pb-[calc(var(--tg-safe-bottom)+24px)]">
       <h1 className="text-2xl leading-[30px] font-bold text-black">Tizim tilini tanlang</h1>
       <div className="mt-5">
-        <LanguageList selected={selected} onSelect={setSelected} />
+        <LanguageList light selected={selected} onSelect={setSelected} />
       </div>
       <div className="flex-1" />
       <button

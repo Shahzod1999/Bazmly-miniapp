@@ -172,7 +172,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
   return (
     <div className="fixed inset-0 z-[70] flex justify-center bg-black/50 backdrop-blur-xs animate-fade-in">
       <div
-        className={`w-full max-w-md h-full overflow-hidden flex flex-col shadow-2xl relative pt-[var(--tg-safe-top)] transition-colors duration-300 ${
+        className={`w-full max-w-md h-full overflow-hidden flex flex-col shadow-2xl relative pt-[var(--tg-safe-top)] pb-[var(--tg-safe-bottom)] transition-colors duration-300 ${
           isDark ? "bg-[#1E1E1E] text-white" : "bg-white text-zinc-900"
         }`}
       >
@@ -445,7 +445,6 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               >
                 Keyingisi
               </button>
-              <div className="w-32 h-1 bg-black/20 dark:bg-white/20 rounded-full mx-auto mt-2.5" />
             </div>
           </div>
         )}
@@ -520,7 +519,6 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               >
                 Keyingisi
               </button>
-              <div className="w-32 h-1 bg-black/20 dark:bg-white/20 rounded-full mx-auto mt-2.5" />
             </div>
           </div>
         )}
@@ -667,7 +665,6 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               >
                 Keyingisi
               </button>
-              <div className="w-32 h-1 bg-black/20 dark:bg-white/20 rounded-full mx-auto mt-2" />
             </div>
           </div>
         )}
@@ -799,7 +796,6 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               >
                 {submitting ? "Yuborilmoqda..." : submitError ? "Qayta urinish" : "Band qilish"}
               </button>
-              <div className="w-32 h-1 bg-black/20 dark:bg-white/20 rounded-full mx-auto mt-2" />
             </div>
           </div>
         )}
@@ -904,7 +900,6 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               >
                 Chiptani ko‘rish
               </button>
-              <div className="w-32 h-1 bg-black/20 dark:bg-white/20 rounded-full mx-auto mt-2" />
             </div>
           </div>
         )}
