@@ -35,7 +35,7 @@ Faqat shu filialning faol paketlari, tartib bilan.
 | Maydon | Majburiy | Izoh |
 |---|---|---|
 | `key`, `name`, `price_per_guest` | ha | `HallCateringSchema` da bor |
-| `items` | ha | Massiv **yoki** hozirgidek matn (har qatorda bitta taom) — ikkalasini ham o'qiymiz |
+| `items` | ha | Massiv **yoki** hozirgidek matn — ikkalasini ham o'qiymiz. Hamkor panel har bo'limni bitta qator qilib saqlaydi: `Mevalar: Uzum, Anor`. Bo'limlar: Mevalar, Assorti, Salatlar, Asosiy taom, Shirinliklar, Ichimliklar. Boshqa qatorlar — bittadan taom. Matnni o'zgartirmasdan qaytaring |
 | `description` | yo'q | Kartadagi qisqa izoh |
 | `min_guests` | yo'q | Mehmonlar shundan kam bo'lsa paketni tanlab bo'lmaydi |
 | `table_size` | yo'q | Rasmdagi "10 kishilik stol" belgisi. `HallSettings.table_size` dan berish mumkin |

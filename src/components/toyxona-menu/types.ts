@@ -20,6 +20,12 @@ export interface PackagePhoto {
   spots?: DishSpot[];
 }
 
+/** Dasturxon bo'limi; label null — bo'limga ajratilmagan taomlar */
+export interface DishGroup {
+  label: string | null;
+  dishes: string[];
+}
+
 export interface MenuPackage {
   id: string;
   name: string;
@@ -31,6 +37,9 @@ export interface MenuPackage {
   tableSize?: number;
   popular?: boolean;
   photos: PackagePhoto[];
+  /** Taomlar bo'limlar bo'yicha (kartada shunday ko'rinadi) */
+  groups: DishGroup[];
+  /** Barcha taomlar, bo'limsiz — soni va solishtirish uchun */
   items: string[];
 }
 
@@ -43,14 +52,42 @@ export interface CompareRow {
 }
 
 
-function parseItems(items: CateringPackageRead["items"]): string[] {
-  const list = Array.isArray(items) ? items : (items ?? "").split(/\r?\n|;/);
-  return list.map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
+/** Hamkor paneldagi "Dasturxon tuzash" bo'limlari (bazmly-business: catering-packages.tsx SECTIONS bilan bir xil) */
+const SECTIONS = ["Mevalar", "Assorti", "Salatlar", "Asosiy taom", "Shirinliklar", "Ichimliklar"];
+
+/**
+ * Panel har bo'limni bitta qator qilib saqlaydi: "Mevalar: Uzum, Anor".
+ * Bo'lim nomi bilan boshlanmagan qator — bitta taom (eski paketlar).
+ */
+export function parseGroups(items: CateringPackageRead["items"]): DishGroup[] {
+  const lines = (Array.isArray(items) ? items : [items ?? ""]).flatMap((x) => x.split(/\r?\n/));
+  const bySection = new Map<string, string[]>();
+  const other: string[] = [];
+  const add = (list: string[], dish: string) => {
+    const name = dish.replace(/\s+/g, " ").trim();
+    if (name && !list.some((x) => x.toLowerCase() === name.toLowerCase())) list.push(name);
+  };
+  for (const raw of lines) {
+    const line = raw.replace(/^[\s•\-–*]+/, "").trim();
+    const colon = line.indexOf(":");
+    const head = colon > 0 ? line.slice(0, colon).trim().toLowerCase() : "";
+    const section = SECTIONS.find((s) => s.toLowerCase() === head);
+    if (!section) {
+      add(other, line);
+      continue;
+    }
+    const list = bySection.get(section) ?? [];
+    for (const dish of line.slice(colon + 1).split(",")) add(list, dish);
+    bySection.set(section, list);
+  }
+  const groups: DishGroup[] = SECTIONS.map((label) => ({ label, dishes: bySection.get(label) ?? [] }));
+  return [...groups, { label: null, dishes: other }].filter((g) => g.dishes.length > 0);
 }
 
 /** Backend paketini UI shakliga o'tkazish (faqat backend bergan ma'lumot) */
 export function toMenuPackage(raw: CateringPackageRead): MenuPackage {
   const tableSize = raw.table_size && raw.table_size > 0 ? raw.table_size : undefined;
+  const groups = parseGroups(raw.items);
   return {
     id: raw.key,
     name: raw.name,
@@ -59,7 +96,8 @@ export function toMenuPackage(raw: CateringPackageRead): MenuPackage {
     minGuests: raw.min_guests && raw.min_guests > 0 ? raw.min_guests : 0,
     tableSize,
     popular: Boolean(raw.is_popular),
-    items: parseItems(raw.items),
+    groups,
+    items: groups.flatMap((g) => g.dishes),
     photos: (raw.photos ?? [])
       .filter((p) => p.url)
       .map((p) => ({
@@ -78,8 +116,15 @@ export function compareRows(packages: MenuPackage[]): CompareRow[] {
   if (packages.some((p) => p.minGuests > 0)) {
     rows.push({ label: "Kamida mehmon", values: packages.map((p) => (p.minGuests > 0 ? String(p.minGuests) : false)) });
   }
+  // Har taom — alohida qator; tartib bo'limlar bo'yicha (barcha paketlarning mevalari, keyin assortilari, ...)
   const seen = new Map<string, string>();
-  for (const p of packages) for (const item of p.items) if (!seen.has(item.toLowerCase())) seen.set(item.toLowerCase(), item);
+  for (const label of [...SECTIONS, null]) {
+    for (const p of packages) {
+      for (const dish of p.groups.find((g) => g.label === label)?.dishes ?? []) {
+        if (!seen.has(dish.toLowerCase())) seen.set(dish.toLowerCase(), dish);
+      }
+    }
+  }
   for (const [key, label] of seen) {
     rows.push({ label, values: packages.map((p) => p.items.some((i) => i.toLowerCase() === key)) });
   }

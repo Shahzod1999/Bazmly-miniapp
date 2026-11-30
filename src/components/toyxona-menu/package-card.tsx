@@ -164,14 +164,24 @@ export default function PackageCard({
         )}
 
         {expanded && (
-          <ul id={itemsId} className="pb-4 space-y-2.5">
-            {pkg.items.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-zinc-800 dark:text-zinc-200">
-                <Check className="w-[18px] h-[18px] mt-px shrink-0 stroke-[2.5] text-[#0E6F4F] dark:text-[#3FC495]" />
-                <span>{item}</span>
-              </li>
+          <div id={itemsId} className="pb-4 space-y-4">
+            {pkg.groups.map((group) => (
+              <div key={group.label ?? "boshqa"}>
+                {/* Bo'limlarga ajratilmagan (eski) paketda sarlavha kerak emas */}
+                {pkg.groups.some((g) => g.label) && (
+                  <h4 className="mb-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{group.label ?? "Boshqa"}</h4>
+                )}
+                <ul className="space-y-2.5">
+                  {group.dishes.map((dish) => (
+                    <li key={dish} className="flex items-start gap-2.5 text-sm text-zinc-800 dark:text-zinc-200">
+                      <Check className="w-[18px] h-[18px] mt-px shrink-0 stroke-[2.5] text-[#0E6F4F] dark:text-[#3FC495]" />
+                      <span>{dish}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </article>
