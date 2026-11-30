@@ -1,6 +1,7 @@
 "use client";
 
 import { useTelegramBackButton } from "@/lib/telegram";
+import { useGoBack } from "@/lib/use-go-back";
 import React, { use, useState, useEffect } from "react";
 import Image from "next/image";
 import { comingSoon } from "@/components/app-toast";
@@ -54,7 +55,8 @@ export default function VenueDetailPage({ params }: Props) {
   const { theme } = useTheme();
   const { isAuthenticated, user } = useAuth();
   const isDark = theme === "dark";
-  useTelegramBackButton(() => router.back());
+  const goBack = useGoBack();
+  useTelegramBackButton(goBack);
 
   // Real backend states
   const [venueDetail, setVenueDetail] = useState<VenueDetailRead | null>(null);
@@ -362,7 +364,7 @@ export default function VenueDetailPage({ params }: Props) {
         </p>
         {!isHall && (
           <div className="flex gap-3">
-            <button type="button" onClick={() => router.back()} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
+            <button type="button" onClick={goBack} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
               Orqaga
             </button>
             <button type="button" onClick={retryLoad} className="px-5 py-3 rounded-2xl bg-[#E85102] text-white text-sm font-bold">
@@ -400,7 +402,7 @@ export default function VenueDetailPage({ params }: Props) {
         <div className="absolute inset-x-0 top-0 h-[75px] bg-gradient-to-b from-black/70 to-transparent pointer-events-none" />
 
         <div className="absolute top-[calc(var(--tg-safe-top)+16px)] left-5 right-5 flex items-center justify-between z-20">
-          <button onClick={() => router.back()} aria-label="Orqaga" className="w-8 h-8 flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer">
+          <button onClick={goBack} aria-label="Orqaga" className="w-8 h-8 flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer">
             <ArrowLeftIcon className="w-8 h-8" />
           </button>
           <div className="flex items-center gap-3.5">

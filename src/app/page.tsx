@@ -38,22 +38,45 @@ const BANNERS = [
   "/images/home/tuyxona3.webp",
 ];
 
+type HomeTab = "Umumiy" | "Restoranlar" | "To'yxonalar";
+const HOME_TABS: HomeTab[] = ["Umumiy", "Restoranlar", "To'yxonalar"];
+const TAB_KEY = "bazmly-home-tab";
+const PREVIEW_COUNT = 5;
+
+/** Tanlangan bo'lim shu seans davomida saqlanadi: muassasadan qaytganda o'sha bo'lim ochiladi */
+function readTab(): HomeTab {
+  if (typeof window === "undefined") return "Umumiy";
+  try {
+    return HOME_TABS.find((t) => t === sessionStorage.getItem(TAB_KEY)) ?? "Umumiy";
+  } catch {
+    return "Umumiy";
+  }
+}
+
+// Sahifalar orasida yurganda yo'qolmasin: filtrlar, ochilgan ro'yxat va yuklangan natijalar.
+// Natijalar darhol ko'rsatiladi (ro'yxatdagi joy saqlanadi), keyin fonda yangilanadi.
+const homeMemory = {
+  searchQuery: "",
+  guestCount: null as number | null,
+  expanded: {} as Partial<Record<HomeTab, boolean>>,
+  venues: new Map<string, VenueListItem[]>(),
+};
+
 export default function WelcomePage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   // Kirgan foydalanuvchi asosiy ekranni, kirmagan foydalanuvchi tanishtiruv ekranini ko'radi
   const mounted = !authLoading;
-  const [activeTab, setActiveTab] = useState<"Umumiy" | "Restoranlar" | "To'yxonalar">("Umumiy");
+  const [activeTab, setActiveTab] = useState<HomeTab>(readTab);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const { theme } = useTheme();
 
 
   // API dynamic states
-  const [venues, setVenues] = useState<VenueListItem[]>([]);
-  const [loadingVenues, setLoadingVenues] = useState(true);
-  const [venuesError, setVenuesError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [guestCountFilter, setGuestCountFilter] = useState<number | null>(null);
+  const [result, setResult] = useState<{ key: string; venues: VenueListItem[]; error: string | null } | null>(null);
+  const [searchQuery, setSearchQuery] = useState(homeMemory.searchQuery);
+  const [guestCountFilter, setGuestCountFilter] = useState<number | null>(homeMemory.guestCount);
+  const [expanded, setExpanded] = useState(homeMemory.expanded);
   const [recentLocations, setRecentLocations] = useState<UserAddressRead[]>([]);
   // Saqlangan tuman (faqat brauzerda o'qiladi)
   const [selectedDistrictId, setSelectedDistrictId] = useState<number | null>(() => {
@@ -175,10 +198,32 @@ export default function WelcomePage() {
   }, [showPartySheet, selectedDay, selectedTime]);
 
 
+  const selectTab = (tab: HomeTab) => {
+    setActiveTab(tab);
+    try {
+      sessionStorage.setItem(TAB_KEY, tab);
+    } catch {
+      // Saqlab bo'lmasa — bo'lim faqat joriy ekranda qoladi
+    }
+  };
+
+  // Filtrlarni sahifadan chiqib qaytganda tiklash uchun
+  useEffect(() => {
+    homeMemory.searchQuery = searchQuery;
+    homeMemory.guestCount = guestCountFilter;
+    homeMemory.expanded = expanded;
+  }, [searchQuery, guestCountFilter, expanded]);
+
   // Fetch Venues from Backend
+  const listKey = JSON.stringify([activeTab, searchQuery.trim(), selectedDistrictId, guestCountFilter]);
+  const current = result?.key === listKey ? result : null;
+  const venues = current?.venues ?? homeMemory.venues.get(listKey) ?? [];
+  const venuesError = current?.error ?? null;
+  const loadingVenues = !current && !homeMemory.venues.has(listKey);
+  const latestRequest = useRef(0);
+
   const loadVenues = useCallback(async () => {
-    setLoadingVenues(true);
-    setVenuesError(null);
+    const request = ++latestRequest.current;
     try {
       let vType: VenueTypeSlug | undefined;
       if (activeTab === "Restoranlar") vType = "restoran";
@@ -191,14 +236,16 @@ export default function WelcomePage() {
         guest_count: guestCountFilter || undefined,
         limit: 20,
       });
-      setVenues(res.items || []);
+      const items = res.items || [];
+      homeMemory.venues.set(listKey, items);
+      // Bo'lim almashtirilgan bo'lsa, eski bo'limning kechikkan javobi ko'rsatilmaydi
+      if (request === latestRequest.current) setResult({ key: listKey, venues: items, error: null });
     } catch (err) {
-      setVenues([]);
-      setVenuesError(err instanceof Error ? err.message : "Joylarni yuklab bo'lmadi");
-    } finally {
-      setLoadingVenues(false);
+      if (request !== latestRequest.current) return;
+      homeMemory.venues.delete(listKey);
+      setResult({ key: listKey, venues: [], error: err instanceof Error ? err.message : "Joylarni yuklab bo'lmadi" });
     }
-  }, [activeTab, searchQuery, selectedDistrictId, guestCountFilter]);
+  }, [activeTab, searchQuery, selectedDistrictId, guestCountFilter, listKey]);
 
   // Umumiy xabar 2.5 soniyadan keyin yopiladi
   useEffect(() => {
@@ -345,12 +392,6 @@ export default function WelcomePage() {
     return <div className="flex flex-col flex-1 bg-[var(--background)] animate-pulse" />;
   }
 
-  const horizontalTabs: ("Umumiy" | "Restoranlar" | "To'yxonalar")[] = [
-    "Umumiy",
-    "Restoranlar",
-    "To'yxonalar",
-  ];
-
   const displayName = user?.first_name ?? "";
 
 
@@ -491,13 +532,13 @@ export default function WelcomePage() {
 
             {/* Horizontal Tabs / Pills */}
             <div className="flex w-full gap-3 pb-1 -mr-5 pr-5 overflow-x-auto scrollbar-none">
-              {horizontalTabs.map((tab) => {
+              {HOME_TABS.map((tab) => {
                 const isActive = activeTab === tab;
                 return (
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => selectTab(tab)}
                     className={`shrink-0 min-w-[44%] h-10 text-center px-5 rounded-full text-base font-medium whitespace-nowrap transition-all duration-200 border ${
                       isActive
                         ? theme === "dark"
@@ -607,14 +648,18 @@ export default function WelcomePage() {
                   <span>{activeTab === "To'yxonalar" ? "Top to'yxonalar" : "Top Restoranlar"}</span>
                   {loadingVenues && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                 </h2>
-                <Link
-                  href="/feed"
-                  className={`text-sm font-medium hover:underline transition-colors ${
-                    theme === "dark" ? "text-white/40" : "text-[#E85102]"
-                  }`}
-                >
-                  Barchasini ko&apos;rish
-                </Link>
+                {venues.length > PREVIEW_COUNT && (
+                  <button
+                    type="button"
+                    aria-expanded={Boolean(expanded[activeTab])}
+                    onClick={() => setExpanded((prev) => ({ ...prev, [activeTab]: !prev[activeTab] }))}
+                    className={`text-sm font-medium hover:underline transition-colors ${
+                      theme === "dark" ? "text-white/40" : "text-[#E85102]"
+                    }`}
+                  >
+                    {expanded[activeTab] ? "Kamroq ko'rish" : <>Barchasini ko&apos;rish</>}
+                  </button>
+                )}
               </div>
 
               {/* Venues Content */}
@@ -643,7 +688,10 @@ export default function WelcomePage() {
                       <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">{venuesError}</p>
                       <button
                         type="button"
-                        onClick={loadVenues}
+                        onClick={() => {
+                          setResult(null);
+                          loadVenues();
+                        }}
                         className="px-4 py-2.5 rounded-xl bg-[#E85102] hover:bg-[#C94600] text-white text-xs font-bold shadow-md shadow-[#E85102]/20 transition-all cursor-pointer"
                       >
                         Qayta urinish
@@ -675,7 +723,9 @@ export default function WelcomePage() {
                         <button
                           type="button"
                           onClick={() => {
-                            setActiveTab("Umumiy");
+                            // Tanlangan bo'limda qolinadi — faqat filtrlar tozalanadi
+                            localStorage.removeItem("selectedDistrictId");
+                            localStorage.removeItem("selectedDistrictName");
                             setSelectedDistrictId(null);
                             setSelectedDistrictName("Toshkent shahri (Barcha tumanlar)");
                             setSearchQuery("");
@@ -698,7 +748,7 @@ export default function WelcomePage() {
                     {/* 2x2 Grid for Other Venues */}
                     {displayedVenues.length > 1 && (
                       <div className="grid grid-cols-2 gap-4">
-                        {displayedVenues.slice(1, 5).map((card) => (
+                        {displayedVenues.slice(1, expanded[activeTab] ? undefined : PREVIEW_COUNT).map((card) => (
                           <GridVenueCard key={card.id} venue={card} isToyxona={activeTab === "To'yxonalar"} dark={theme === "dark"} />
                         ))}
                       </div>

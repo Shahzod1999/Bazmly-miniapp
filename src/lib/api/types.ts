@@ -284,6 +284,7 @@ export interface VenueDetailRead {
 export interface VenueListItem {
   id: number;
   name: string;
+  venue_type?: VenueTypeSlug;
   tagline: string | null;
   status: VenueStatus;
   rating_avg: string;

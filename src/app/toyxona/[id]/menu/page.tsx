@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { venueService } from "@/lib/api";
 import { useTelegramBackButton } from "@/lib/telegram";
+import { useGoBack } from "@/lib/use-go-back";
 import { useApiQuery } from "@/lib/use-api";
 import MenuPackagesScreen from "@/components/toyxona-menu/menu-packages-screen";
 import { toMenuPackage } from "@/components/toyxona-menu/types";
@@ -13,7 +14,6 @@ import { toMenuPackage } from "@/components/toyxona-menu/types";
  * shuning uchun bu yerda narxlar 1 kishi uchun; "Bron qilish" to'yxona sahifasiga qaytaradi.
  */
 export default function ToyxonaMenuPage() {
-  const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const venueId = Number(id);
   const detail = useApiQuery(venueId > 0 ? `venue:${venueId}` : null, () => venueService.getVenueDetail(venueId));
@@ -21,7 +21,8 @@ export default function ToyxonaMenuPage() {
   const venue = detail.state.status === "success" ? detail.state.data.venue : null;
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  useTelegramBackButton(() => router.back());
+  const goBack = useGoBack(`/toyxona/${id}`);
+  useTelegramBackButton(goBack);
 
   return (
     <div className="fixed inset-0 z-[60] max-w-md mx-auto">
@@ -38,9 +39,9 @@ export default function ToyxonaMenuPage() {
         }
         selectedId={selectedId}
         onSelect={setSelectedId}
-        onClose={() => router.back()}
+        onClose={goBack}
         confirmLabel="Bron qilish"
-        onConfirm={() => router.push(`/toyxona/${id}`)}
+        onConfirm={goBack}
       />
     </div>
   );

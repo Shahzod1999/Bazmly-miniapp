@@ -16,7 +16,9 @@ interface CardProps {
 }
 
 function venueLink(venue: VenueListItem, isToyxona: boolean) {
-  return isToyxona ? `/toyxona/${venue.id}` : `/venue/${venue.id}`;
+  // "Umumiy" bo'limida turi backend'dan olinadi
+  const hall = venue.venue_type ? venue.venue_type === "toyxona" : isToyxona;
+  return hall ? `/toyxona/${venue.id}` : `/venue/${venue.id}`;
 }
 
 function Cover({ venue, rounded, hoverScale }: { venue: VenueListItem; rounded: string; hoverScale: string }) {

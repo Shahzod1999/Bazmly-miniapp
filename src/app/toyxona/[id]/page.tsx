@@ -1,6 +1,7 @@
 "use client";
 
 import { useTelegramBackButton } from "@/lib/telegram";
+import { useGoBack } from "@/lib/use-go-back";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -46,7 +47,8 @@ export default function ToyxonaDetailPage() {
   const isSaved = savedOverride ?? (favorites.state.status === "success" ? favorites.state.data.some((f) => f.venue.id === venueId) : false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
-  useTelegramBackButton(() => router.back(), !showBookingModal);
+  const goBack = useGoBack();
+  useTelegramBackButton(goBack, !showBookingModal);
 
   useEffect(() => {
     if (toastMessage) {
@@ -99,7 +101,7 @@ export default function ToyxonaDetailPage() {
           {detailQuery.state.status === "error" ? errorMessage(detailQuery.state.error, "To'yxona ma'lumotlarini yuklab bo'lmadi") : "To'yxona topilmadi"}
         </p>
         <div className="flex gap-3">
-          <button type="button" onClick={() => router.back()} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
+          <button type="button" onClick={goBack} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
             Orqaga
           </button>
           {detailQuery.state.status === "error" && (
@@ -161,7 +163,7 @@ export default function ToyxonaDetailPage() {
         {/* Top Navigation Buttons */}
         <div className="absolute top-5 left-4 right-4 flex items-center justify-between z-10">
           <button
-            onClick={() => router.back()}
+            onClick={goBack}
             className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shadow-md"
             aria-label="Orqaga"
           >
