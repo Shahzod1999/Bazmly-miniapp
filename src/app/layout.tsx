@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import BottomNav from "@/components/bottom-nav";
@@ -9,17 +9,6 @@ import SplashScreen from "@/components/splash-screen";
 import AppToast from "@/components/app-toast";
 import { AppGate } from "@/components/app-gate";
 import { TelegramProvider } from "@/components/telegram-provider";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "BAZMLY - Telegram Mini App",
@@ -41,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="uz"
-      className={`${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
