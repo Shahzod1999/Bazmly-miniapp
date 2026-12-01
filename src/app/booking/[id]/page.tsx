@@ -624,7 +624,7 @@ function BookingContent({ id }: { id: string }) {
                 <div className="flex justify-between items-center">
                   <span className="text-zinc-500 font-semibold">Chek raqami:</span>
                   <span className="text-zinc-900 dark:text-white font-extrabold font-mono">
-                    {createdBooking?.ticket_code}
+                    {createdBooking?.receipt_number}
                   </span>
                 </div>
 

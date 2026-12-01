@@ -26,7 +26,8 @@ async function fillTableForm(page: Page) {
 test("stol bron qilish — muvaffaqiyatli", async ({ page }) => {
   const api = await setup(page, { "POST /api/v1/bookings/table": { status: 201, body: tableBooking } });
   await fillTableForm(page);
-  await expect(page.getByText("BZ-77").first()).toBeVisible();
+  await expect(page.getByText("BZ-77")).toBeVisible();
+  await expect(page.getByText("R-000077")).toBeVisible();
   await expect(page.getByText("Tasdiq kutilmoqda")).toBeVisible();
   expect(api.find("POST /api/v1/bookings/table")?.body).toMatchObject({ venue_id: 10, table_id: 101, guests_count: 2 });
 });

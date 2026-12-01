@@ -69,8 +69,21 @@ test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }
   await mockApi(page, {
     ...base,
     "GET /api/v1/venues/20": { body: hallDetail },
+    "GET /api/v1/venues/20/services": { body: hallServices },
+    "GET /api/v1/venues/20/availability": { body: { venue_id: 20, dates: [] } },
     "GET /api/v1/venues/20/catering": { status: 500, body: { message: "Server xatosi" } },
   });
   await page.goto("/toyxona/20");
   await expect(page.getByRole("link", { name: /Menyu paketlari/ })).toContainText("Yuklab bo‘lmadi");
+
+  // Bron oynasining dasturxon qadami ham xatoni "qo'shilmagan" deb ko'rsatmaydi; bosilsa "Qayta urinish" chiqadi
+  await page.getByRole("button", { name: /Band qilish/ }).first().click();
+  await page.getByRole("button", { name: /-sana$/ }).nth(2).click();
+  await page.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await expect(page.getByText("Menyu paketlari hali qo‘shilmagan")).toHaveCount(0);
+  await page.getByText("Paketlarni yuklab bo‘lmadi", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Qayta urinish" })).toBeVisible();
 });

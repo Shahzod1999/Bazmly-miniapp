@@ -610,6 +610,8 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                         ? `${guestCount} mehmon × ${formatSom(chosenPackage.pricePerGuest)} = ${formatSom(cateringTotal)}`
                         : cateringQuery.state.status === "loading"
                           ? "Paketlar yuklanmoqda…"
+                          : cateringQuery.state.status === "error"
+                          ? "Paketlarni yuklab bo‘lmadi"
                           : cateringPackages.length > 0
                             ? `${cateringPackages.length} ta menyu paketi · tanlang`
                             : "Menyu paketlari hali qo‘shilmagan"}
