@@ -735,16 +735,27 @@ export default function WelcomePage() {
                   );
                 }
 
+                // To'yxonalar: har bir to'yxona — to'liq kenglikdagi katta karta, ketma-ket
+                if (activeTab === "To'yxonalar") {
+                  return (
+                    <div className="space-y-4">
+                      {displayedVenues.map((card) => (
+                        <FeaturedVenueCard key={card.id} venue={card} isToyxona dark={theme === "dark"} />
+                      ))}
+                    </div>
+                  );
+                }
+
                 return (
                   <div className="space-y-4">
                     {/* Large Featured Card (First Venue) */}
-                    <FeaturedVenueCard venue={displayedVenues[0]} isToyxona={activeTab === "To'yxonalar"} dark={theme === "dark"} />
+                    <FeaturedVenueCard venue={displayedVenues[0]} isToyxona={false} dark={theme === "dark"} />
 
                     {/* Qolgan muassasalar: ikki ustunli to'r */}
                     {displayedVenues.length > 1 && (
                       <div className="grid grid-cols-2 gap-4">
                         {displayedVenues.slice(1).map((card) => (
-                          <GridVenueCard key={card.id} venue={card} isToyxona={activeTab === "To'yxonalar"} dark={theme === "dark"} />
+                          <GridVenueCard key={card.id} venue={card} isToyxona={false} dark={theme === "dark"} />
                         ))}
                       </div>
                     )}

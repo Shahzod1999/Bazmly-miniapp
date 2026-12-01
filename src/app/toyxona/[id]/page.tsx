@@ -4,7 +4,6 @@ import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -16,6 +15,8 @@ import {
   MapPin,
   ArrowRight,
   Snowflake,
+  Mic,
+  Drama,
   Utensils,
   Wifi,
   CheckCircle,
@@ -48,8 +49,6 @@ export default function ToyxonaDetailPage() {
   const isSaved = savedOverride ?? (favorites.state.status === "success" ? favorites.state.data.some((f) => f.venue.id === venueId) : false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
-  const isHall = detail?.venue_type === "toyxona";
-  const catering = useApiQuery(isHall ? `catering:${venueId}` : null, () => venueService.getCateringPackages(venueId));
   const goBack = useGoBack();
   useTelegramBackButton(goBack, !showBookingModal);
 
@@ -138,14 +137,10 @@ export default function ToyxonaDetailPage() {
       : venue.capacity_max
       ? tr("{0} gacha odam", venue.capacity_max)
       : null;
-  const cateringLabel =
-    catering.state.status === "success"
-      ? catering.state.data.length > 0
-        ? tr("{0} ta paket", catering.state.data.length)
-        : tr("Hali qo‘shilmagan")
-      : catering.state.status === "error"
-      ? tr("Yuklab bo‘lmadi")
-      : tr("Yuklanmoqda…");
+  const amenities =
+    detail.amenities.length > 0
+      ? detail.amenities.map((a) => ({ label: a.name, type: a.slug, icon: a.icon_url }))
+      : DEFAULT_AMENITIES.map((a) => ({ ...a, label: tr(a.label), icon: null as string | null }));
   const address = `${venue.street}${venue.house_number ? `, ${venue.house_number}` : ""}`;
 
   return (
@@ -315,89 +310,29 @@ export default function ToyxonaDetailPage() {
         {/* Row 5: Tavsif */}
         <div className="space-y-1.5 pt-2">
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">{tr("Tavsif")}</h2>
-          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed whitespace-pre-line">
             {venue.description || venue.tagline || tr("Tavsif hali qo'shilmagan.")}
           </p>
         </div>
 
-        {/* Row 5b: To'yxona menyu paketlari */}
-        <Link
-          href={`/toyxona/${venueId}/menu`}
-          className={`flex items-center gap-3 p-3 rounded-2xl border active:scale-[0.99] transition-all ${
-            isDark
-              ? "bg-zinc-800/80 border-white/5 text-zinc-200"
-              : "bg-white border-zinc-100 text-zinc-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
-          }`}
-        >
-          <div className="w-16 h-16 rounded-xl shrink-0 bg-[#FFF4ED] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center" aria-hidden="true">
-            <Utensils className="w-7 h-7" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <span className="block text-sm font-bold text-zinc-900 dark:text-white">{tr("Menyu paketlari")}</span>
-            <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {cateringLabel}
-            </span>
-          </div>
-          <ArrowRight className="w-4 h-4 text-[#E85102] stroke-[2.5] shrink-0" />
-        </Link>
-
-        {/* Row 6: Amenities Grid (6 cards) */}
+        {/* Row 6: Qulayliklar (Figma: 2 ustun, 6 ta karta). Backend'da yo'q bo'lsa — to'yxonalarning asosiy qulayliklari */}
         <div className="grid grid-cols-2 gap-3 pt-2">
-          {detail.amenities.map((amenity) => ({ label: amenity.name, type: amenity.slug, icon: amenity.icon_url })).map((item, idx) => (
+          {amenities.map((item, idx) => (
             <div
-              key={idx}
-              className={`flex items-center gap-3 p-3 rounded-2xl border ${
-                isDark
-                  ? "bg-zinc-800/80 border-white/5 text-zinc-200"
-                  : "bg-white border-zinc-100 text-zinc-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
+              key={`${item.type}-${idx}`}
+              className={`flex items-center gap-3 min-h-[68px] px-3 py-3 rounded-[20px] border ${
+                isDark ? "bg-zinc-800/80 border-white/5 text-zinc-100" : "bg-white border-zinc-100 text-zinc-900"
               }`}
             >
-              <div className="w-10 h-10 rounded-2xl bg-[#FFF4ED] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0">
-                {item.type === "parking" && <span className="font-extrabold text-sm">P</span>}
-                {item.type === "audio" && (
-                  <svg
-                    className="w-5 h-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  >
-                    <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" />
-                  </svg>
-                )}
-                {item.type === "stage" && (
-                  <svg
-                    className="w-5 h-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="8" cy="11" r="5" />
-                    <path d="M6 10h.01M10 10h.01" />
-                    <path d="M6 13c.8 1 2 1 2.8 0" />
-                    <circle cx="16" cy="13" r="5" />
-                    <path d="M14 12h.01M18 12h.01" />
-                    <path d="M14 15c.8-.8 2-.8 2.8 0" />
-                  </svg>
-                )}
-                {item.type === "ac" && <Snowflake className="w-5 h-5 stroke-[2.2]" />}
-                {item.type === "kitchen" && <Utensils className="w-5 h-5 stroke-[2.2]" />}
-                {item.type === "wifi" && <Wifi className="w-5 h-5 stroke-[2.2]" />}
-                {!["parking", "audio", "stage", "ac", "kitchen", "wifi"].includes(item.type) &&
-                  (item.icon ? (
-                    <Image src={item.icon} alt="" width={20} height={20} unoptimized className="w-5 h-5 object-contain" />
-                  ) : (
-                    <CheckCircle className="w-5 h-5 stroke-[2.2]" />
-                  ))}
+              <div className="w-11 h-11 rounded-full bg-[#FFF4ED] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0" aria-hidden="true">
+                <AmenityIcon type={item.type} icon={item.icon} />
               </div>
-              <span className="text-xs font-semibold leading-tight">{item.label}</span>
+              {/* "Wi-Fi" chiziqcha joyidan bo'linmasin */}
+              <span className="text-[13px] font-medium leading-[17px]">{item.label.replace("Wi-Fi", "Wi\u2011Fi")}</span>
             </div>
           ))}
         </div>
+
       </div>
 
       {/* Booking Flow Modal when "Band qilish" is pressed */}
@@ -406,4 +341,37 @@ export default function ToyxonaDetailPage() {
       )}
     </div>
   );
+}
+
+/** Backend'da qulayliklar kiritilmagan to'yxonalar uchun (Figma) */
+const DEFAULT_AMENITIES = [
+  { type: "parking", label: "Keng avtoturargoh" },
+  { type: "audio", label: "Akustik tizim" },
+  { type: "stage", label: "Katta sahna" },
+  { type: "ac", label: "Konditsioner" },
+  { type: "kitchen", label: "Professional oshxona" },
+  { type: "wifi", label: "Yuqori tezlikdagi Wi-Fi" },
+] as const;
+
+function AmenityIcon({ type, icon }: { type: string; icon: string | null }) {
+  switch (type) {
+    case "parking":
+      return <span className="font-extrabold text-lg leading-none">P</span>;
+    case "audio":
+      return <Mic className="w-5 h-5 stroke-[2.4]" />;
+    case "stage":
+      return <Drama className="w-5 h-5 stroke-[2.2]" />;
+    case "ac":
+      return <Snowflake className="w-5 h-5 stroke-[2.4]" />;
+    case "kitchen":
+      return <Utensils className="w-5 h-5 stroke-[2.4]" />;
+    case "wifi":
+      return <Wifi className="w-5 h-5 stroke-[2.6]" />;
+    default:
+      return icon ? (
+        <Image src={icon} alt="" width={20} height={20} unoptimized className="w-5 h-5 object-contain" />
+      ) : (
+        <CheckCircle className="w-5 h-5 stroke-[2.2]" />
+      );
+  }
 }
