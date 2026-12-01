@@ -41,7 +41,8 @@ const BANNERS = [
 type HomeTab = "Umumiy" | "Restoranlar" | "To'yxonalar";
 const HOME_TABS: HomeTab[] = ["Umumiy", "Restoranlar", "To'yxonalar"];
 const TAB_KEY = "bazmly-home-tab";
-const PREVIEW_COUNT = 5;
+/** Bir so'rovdagi eng ko'p muassasa (backend chegarasi) */
+const PAGE_LIMIT = 100;
 
 /** Tanlangan bo'lim shu seans davomida saqlanadi: muassasadan qaytganda o'sha bo'lim ochiladi */
 function readTab(): HomeTab {
@@ -53,12 +54,11 @@ function readTab(): HomeTab {
   }
 }
 
-// Sahifalar orasida yurganda yo'qolmasin: filtrlar, ochilgan ro'yxat va yuklangan natijalar.
+// Sahifalar orasida yurganda yo'qolmasin: filtrlar va yuklangan natijalar.
 // Natijalar darhol ko'rsatiladi (ro'yxatdagi joy saqlanadi), keyin fonda yangilanadi.
 const homeMemory = {
   searchQuery: "",
   guestCount: null as number | null,
-  expanded: {} as Partial<Record<HomeTab, boolean>>,
   venues: new Map<string, VenueListItem[]>(),
 };
 
@@ -76,7 +76,6 @@ export default function WelcomePage() {
   const [result, setResult] = useState<{ key: string; venues: VenueListItem[]; error: string | null } | null>(null);
   const [searchQuery, setSearchQuery] = useState(homeMemory.searchQuery);
   const [guestCountFilter, setGuestCountFilter] = useState<number | null>(homeMemory.guestCount);
-  const [expanded, setExpanded] = useState(homeMemory.expanded);
   const [recentLocations, setRecentLocations] = useState<UserAddressRead[]>([]);
   // Saqlangan tuman (faqat brauzerda o'qiladi)
   const [selectedDistrictId, setSelectedDistrictId] = useState<number | null>(() => {
@@ -211,8 +210,7 @@ export default function WelcomePage() {
   useEffect(() => {
     homeMemory.searchQuery = searchQuery;
     homeMemory.guestCount = guestCountFilter;
-    homeMemory.expanded = expanded;
-  }, [searchQuery, guestCountFilter, expanded]);
+  }, [searchQuery, guestCountFilter]);
 
   // Fetch Venues from Backend
   const listKey = JSON.stringify([activeTab, searchQuery.trim(), selectedDistrictId, guestCountFilter]);
@@ -229,17 +227,25 @@ export default function WelcomePage() {
       if (activeTab === "Restoranlar") vType = "restoran";
       if (activeTab === "To'yxonalar") vType = "toyxona";
 
-      const res = await venueService.searchVenues({
-        query: searchQuery.trim() || undefined,
-        venue_type: vType,
-        district_id: selectedDistrictId || undefined,
-        guest_count: guestCountFilter || undefined,
-        limit: 20,
-      });
-      const items = res.items || [];
+      // Bo'limdagi barcha muassasalar: 100 tadan ko'p bo'lsa, keyingi sahifalar ham yuklanadi
+      const items: VenueListItem[] = [];
+      // Bo'lim almashtirilgan bo'lsa, eski bo'limning kechikkan javobi ko'rsatilmaydi (request tekshiruvi)
+      for (;;) {
+        const res = await venueService.searchVenues({
+          query: searchQuery.trim() || undefined,
+          venue_type: vType,
+          district_id: selectedDistrictId || undefined,
+          guest_count: guestCountFilter || undefined,
+          limit: PAGE_LIMIT,
+          offset: items.length || undefined,
+        });
+        if (request !== latestRequest.current) return;
+        const page = res.items || [];
+        items.push(...page);
+        if (page.length === 0 || items.length >= res.total) break;
+      }
       homeMemory.venues.set(listKey, items);
-      // Bo'lim almashtirilgan bo'lsa, eski bo'limning kechikkan javobi ko'rsatilmaydi
-      if (request === latestRequest.current) setResult({ key: listKey, venues: items, error: null });
+      setResult({ key: listKey, venues: items, error: null });
     } catch (err) {
       if (request !== latestRequest.current) return;
       homeMemory.venues.delete(listKey);
@@ -648,18 +654,6 @@ export default function WelcomePage() {
                   <span>{activeTab === "To'yxonalar" ? "Top to'yxonalar" : "Top Restoranlar"}</span>
                   {loadingVenues && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                 </h2>
-                {venues.length > PREVIEW_COUNT && (
-                  <button
-                    type="button"
-                    aria-expanded={Boolean(expanded[activeTab])}
-                    onClick={() => setExpanded((prev) => ({ ...prev, [activeTab]: !prev[activeTab] }))}
-                    className={`text-sm font-medium hover:underline transition-colors ${
-                      theme === "dark" ? "text-white/40" : "text-[#E85102]"
-                    }`}
-                  >
-                    {expanded[activeTab] ? "Kamroq ko'rish" : <>Barchasini ko&apos;rish</>}
-                  </button>
-                )}
               </div>
 
               {/* Venues Content */}
@@ -745,10 +739,10 @@ export default function WelcomePage() {
                     {/* Large Featured Card (First Venue) */}
                     <FeaturedVenueCard venue={displayedVenues[0]} isToyxona={activeTab === "To'yxonalar"} dark={theme === "dark"} />
 
-                    {/* 2x2 Grid for Other Venues */}
+                    {/* Qolgan muassasalar: ikki ustunli to'r */}
                     {displayedVenues.length > 1 && (
                       <div className="grid grid-cols-2 gap-4">
-                        {displayedVenues.slice(1, expanded[activeTab] ? undefined : PREVIEW_COUNT).map((card) => (
+                        {displayedVenues.slice(1).map((card) => (
                           <GridVenueCard key={card.id} venue={card} isToyxona={activeTab === "To'yxonalar"} dark={theme === "dark"} />
                         ))}
                       </div>
