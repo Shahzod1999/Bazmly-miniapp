@@ -47,3 +47,14 @@ for (const [lang, all, packages, fruit] of [
     await expect(page.getByRole("heading", { name: fruit })).toBeVisible();
   });
 }
+
+test("Yordam: to'lov, qaytarish va 24/7 va'dalari yo'q, Telegram havolasi bor", async ({ page }) => {
+  await mockTelegram(page);
+  const base = await signIn(page);
+  await mockApi(page, base);
+  await page.goto("/login");
+  await page.getByText("Yordam", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Yordam markazi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Telegram/ })).toHaveAttribute("href", "https://t.me/bazmly_support");
+  await expect(page.getByText(/3D-Secure|100%|48 soat|24 soat|kupon/i)).toHaveCount(0);
+});

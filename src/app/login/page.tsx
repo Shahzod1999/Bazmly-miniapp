@@ -37,28 +37,6 @@ import {
 } from "@/components/nav-icons";
 import { useAuth } from "@/contexts/AuthContext";
 
-
-
-
-const FAQS = [
-  {
-    q: "Qanday qilib restoran yoki marosim zalini bron qilish mumkin?",
-    a: "Loyiha bosh sahifasidagi 'Joylar' bo'limiga o'ting, o'zingizga yoqqan restoran yoki zalni tanlang. Sana, vaqt va stol raqamini belgilab, to'lovni tasdiqlang. Broningiz muvaffaqiyatli amalga oshgach, u 'Tarix' bo'limida faol holatda ko'rinadi."
-  },
-  {
-    q: "To'lovlar xavfsizmi va qanday amalga oshiriladi?",
-    a: "Barcha to'lovlar hamkor rasmiy to'lov tizimlari orqali 3D-Secure himoyasi bilan amalga oshiriladi. Humo yoki Uzcard bank kartangizni kiritib, SMS-kod orqali tasdiqlash yo'li bilan mutlaqo xavfsiz to'lov qilishingiz mumkin."
-  },
-  {
-    q: "Buyurtmani bekor qilsam, pulim qaytariladimi?",
-    a: "Ha, albatta. Agar tadbiringiz boshlanishiga 48 soatdan ko'proq vaqt qolgan bo'lsa, buyurtmani bekor qilishingiz mumkin va mablag'ingiz kartangizga 100% qaytarib beriladi. 48 soatdan kam vaqt qolganda esa bekor qilish imkoniyati mavjud emas."
-  },
-  {
-    q: "Promo-kodlar va kuponlardan qanday foydalanaman?",
-    a: "Mavjud kuponlarni 'Voucher' bo'limida ko'rishingiz mumkin. Buyurtmani rasmiylashtirish va to'lov sahifasida promo-kod kiritish oynasiga kupon kodini kiritsangiz, chegirma avtomatik ravishda buyurtma summasiga qo'llaniladi."
-  }
-];
-
 export default function LoginPage() {
   return (
     <Suspense fallback={<div className="flex flex-col flex-1 bg-[var(--background)] animate-pulse" />}>
@@ -98,7 +76,6 @@ function LoginContent() {
   const [showMessages, setShowMessages] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [tempLanguage, setTempLanguage] = useState<Lang>(lang);
 
   // Cards Management States
@@ -386,7 +363,6 @@ function LoginContent() {
                   <button
                     onClick={() => {
                       setShowHelp(false);
-                      setOpenFaq(null);
                     }}
                     className={`p-2 rounded-xl transition-all active:scale-95 ${
                       isDark ? "bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
@@ -412,78 +388,22 @@ function LoginContent() {
                   <div className="space-y-1">
                     <h2 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Qanday yordam bera olamiz?")}</h2>
                     <p className={`text-xs leading-relaxed font-medium ${isDark ? "text-white/60" : "text-zinc-650"}`}>
-                      {tr("BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilish bo'yicha savollaringizga javob oling.")}
+                      {tr("Restoran yoki to'yxona bron qilish bo'yicha savolingiz bo'lsa, bizga Telegram orqali yozing.")}
                     </p>
                   </div>
                 </div>
 
-                {/* FAQ Header */}
-                <div className="space-y-1 mt-1">
-                  <h3 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Tez-tez beriladigan savollar")}</h3>
-                  <p className={`text-xs font-medium ${isDark ? "text-white/40" : "text-zinc-500"}`}>{tr("Eng ko'p beriladigan savollarga javoblar")}</p>
-                </div>
-
-                {/* FAQ Accordions List */}
-                <div className="space-y-3">
-                  {FAQS.map((faq, idx) => {
-                    const isOpen = openFaq === idx;
-                    return (
-                      <div
-                        key={idx}
-                        className={`w-full border rounded-2xl overflow-hidden transition-all duration-300 shadow-md ${
-                          isDark ? "bg-[#393939] border-white/5" : "bg-zinc-100 border-zinc-200"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className={`w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition-colors ${
-                            isDark ? "hover:bg-white/5" : "hover:bg-zinc-200"
-                          }`}
-                        >
-                          <span className={`text-xs font-bold leading-snug ${isDark ? "text-white/90" : "text-zinc-900"}`}>{faq.q}</span>
-                          <ChevronDown className={`h-4.5 w-4.5 shrink-0 transition-transform duration-300 ${isDark ? "text-white/40" : "text-zinc-500"} ${isOpen ? "rotate-180 text-primary" : ""}`} />
-                        </button>
-                        
-                        <div
-                          className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                            isOpen ? `border-t ${isDark ? "border-white/5" : "border-zinc-200"}` : "max-h-0"
-                          }`}
-                        >
-                          <p className={`px-5 py-4 text-xs leading-relaxed font-medium ${
-                            isDark ? "text-white/60 bg-[#161618]" : "text-zinc-650 bg-zinc-50"
-                          }`}>
-                            {faq.a}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Support Contact Section */}
-                <div className={`w-full border rounded-3xl p-5 flex flex-col gap-4 shadow-xl mt-2 ${
-                  isDark ? "bg-[#221A15] border-[#E85102]/10" : "bg-[#E85102]/5 border-[#E85102]/15"
-                }`}>
-                  <div className="space-y-1">
-                    <h4 className={`text-sm font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Savolingizga javob topmadingizmi?")}</h4>
-                    <p className={`text-[11px] leading-relaxed font-medium ${isDark ? "text-white/60" : "text-zinc-650"}`}>
-                      Bizning mijozlarni qo&apos;llab-quvvatlash xizmati mutaxassislarimiz haftada 7 kun, 24 soat davomida sizga tezkor yordam berishga tayyor.
-                    </p>
-                  </div>
-                  
-                  <a
-                    href="https://t.me/bazmly_support"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-3.5 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition-all active:scale-98 shadow-lg shadow-[#E85102]/20"
-                  >
-                    <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15.82-.77 4.47-1.09 6.16-.13.72-.4 1-.66 1.03-.57.05-1-.38-1.55-.74-.86-.57-1.34-.86-2.18-1.41-.97-.64-.34-.99.21-1.56.14-.15 2.65-2.42 2.7-2.63.01-.03.01-.13-.05-.18-.06-.05-.14-.03-.21-.02-.09.02-1.54.98-4.36 2.88-.41.28-.79.42-1.12.41-.37-.01-1.08-.21-1.61-.38-.65-.21-1.17-.32-1.12-.68.02-.19.28-.38.77-.57 3.01-1.31 5.02-2.18 6.03-2.6 2.87-1.19 3.47-1.4 3.86-1.4.08 0 .28.02.4.12.1.09.13.21.14.31.01.07-.01.2-.02.26z"/>
-                    </svg>
-                    <span>{tr("Qo'llab-quvvatlash xizmati (Telegram)")}</span>
-                  </a>
-                </div>
+                <a
+                  href="https://t.me/bazmly_support"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3.5 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition-all active:scale-98 shadow-lg shadow-[#E85102]/20"
+                >
+                  <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15.82-.77 4.47-1.09 6.16-.13.72-.4 1-.66 1.03-.57.05-1-.38-1.55-.74-.86-.57-1.34-.86-2.18-1.41-.97-.64-.34-.99.21-1.56.14-.15 2.65-2.42 2.7-2.63.01-.03.01-.13-.05-.18-.06-.05-.14-.03-.21-.02-.09.02-1.54.98-4.36 2.88-.41.28-.79.42-1.12.41-.37-.01-1.08-.21-1.61-.38-.65-.21-1.17-.32-1.12-.68.02-.19.28-.38.77-.57 3.01-1.31 5.02-2.18 6.03-2.6 2.87-1.19 3.47-1.4 3.86-1.4.08 0 .28.02.4.12.1.09.13.21.14.31.01.07-.01.2-.02.26z"/>
+                  </svg>
+                  <span>{tr("Qo'llab-quvvatlash xizmati (Telegram)")}</span>
+                </a>
               </main>
             </div>
           ) : isEditing ? (
@@ -696,7 +616,6 @@ function LoginContent() {
                     {activeModal === "messages" && <Bell className="h-5 w-5" />}
                     {activeModal === "history" && <Clock className="h-5 w-5" />}
                     {activeModal === "languages" && <Globe className="h-5 w-5" />}
-                    {activeModal === "help" && <HelpCircle className="h-5 w-5" />}
                     {activeModal === "logout" && <LogOut className="h-5 w-5" />}
                     {activeModal === "friends" && <Share2 className="h-5 w-5" />}
                   </span>
@@ -704,7 +623,6 @@ function LoginContent() {
                     {activeModal === "messages" && tr("Xabarlar")}
                     {activeModal === "history" && tr("Bronlar Tarixi")}
                     {activeModal === "languages" && tr("Tizim Tili")}
-                    {activeModal === "help" && tr("Yordam Markazi")}
                     {activeModal === "logout" && tr("Akkauntdan chiqish")}
                     {activeModal === "friends" && tr("Do'stlarni chaqirish")}
                   </h3>
@@ -713,35 +631,6 @@ function LoginContent() {
                 {/* Modal Content */}
                 <div className="text-xs text-foreground/70 dark:text-white/70 space-y-3 leading-relaxed">
 
-
-
-                  {/* Help Content */}
-                  {activeModal === "help" && (
-                    <div className="space-y-4">
-                      <p>{tr("BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilishingiz mumkin.")}</p>
-                      
-                      <div className="space-y-2">
-                        <p className="font-bold text-foreground dark:text-white">{tr("Tez-tez beriladigan savollar:")}</p>
-                        <details className="bg-foreground/5 dark:bg-white/5 rounded-xl border border-foreground/5 dark:border-white/5 p-2 focus:outline-none">
-                          <summary className="font-bold text-[11px] cursor-pointer text-foreground dark:text-white">To&apos;lovlar xavfsizmi?</summary>
-                          <p className="mt-1 pl-2 text-[10px] text-foreground/60 dark:text-white/60">Barcha to&apos;lovlar rasmiy to&apos;lov tizimlari orqali 3D-Secure himoyasi bilan amalga oshiriladi.</p>
-                        </details>
-                        <details className="bg-foreground/5 dark:bg-white/5 rounded-xl border border-foreground/5 dark:border-white/5 p-2 focus:outline-none">
-                          <summary className="font-bold text-[11px] cursor-pointer text-foreground dark:text-white">Qanday bekor qilish mumkin?</summary>
-                          <p className="mt-1 pl-2 text-[10px] text-foreground/60 dark:text-white/60">Tadbirdan 48 soat oldin bekor qilinsa, pul mablag&apos;ingiz to&apos;liq qaytariladi.</p>
-                        </details>
-                      </div>
-
-                      <a
-                        href="https://t.me/bazmly_support"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-white shadow-md hover:bg-primary-hover transition-colors"
-                      >
-                        {tr("Qo'llab-quvvatlash guruhi bilan aloqa (Telegram)")}
-                      </a>
-                    </div>
-                  )}
 
 
                   {/* Logout Content */}
