@@ -103,6 +103,9 @@ export default function BookingTicketPage({ params }: Props) {
     const { booking } = detail;
     const venue = venueQuery.state.status === "success" ? venueQuery.state.data : null;
     const photo = venue?.photos.find((p) => p.is_cover)?.url ?? venue?.photos[0]?.url ?? null;
+    const deposit = Number(booking.deposit_amount) || 0;
+    // Backend'da depozit to'langani belgisi yo'q; ilovada onlayn to'lov yo'qligi aniq — faqat shu yoziladi
+    const depositPending = deposit > 0 && (booking.status === "pending" || booking.status === "confirmed");
     const qrAvailable = showsQr(booking.status) && !!detail.qr_token;
 
     content = (
@@ -168,6 +171,17 @@ export default function BookingTicketPage({ params }: Props) {
                 {formatSom(booking.total_amount)}
               </span>
             </div>
+
+            {deposit > 0 && (
+              <div className="mt-3.5 flex flex-col gap-1.5">
+                <Row label="Depozit:">{formatSom(deposit)}</Row>
+                {depositPending && (
+                  <p className="text-xs leading-4 text-[#E85102]">
+                    Depozit ilova orqali to‘lanmagan. To‘lash tartibini muassasadan bilib oling.
+                  </p>
+                )}
+              </div>
+            )}
 
             <p className="mt-4 text-center text-2xl leading-[22px] font-semibold text-[#1F1F1F]">{groupCode(booking.ticket_code)}</p>
           </div>
