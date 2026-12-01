@@ -67,7 +67,7 @@ interface RequestContactResult {
   response?: string;
 }
 
-type TelegramEvent = "themeChanged" | "viewportChanged" | "safeAreaChanged" | "contentSafeAreaChanged";
+type TelegramEvent = "themeChanged" | "viewportChanged" | "safeAreaChanged" | "contentSafeAreaChanged" | "fullscreenChanged";
 
 export interface TelegramWebApp {
   initData: string;

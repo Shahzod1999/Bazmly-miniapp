@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { getTelegramWebApp } from "@/lib/telegram";
+import { keepFullscreen } from "@/lib/telegram-fullscreen";
 
 /**
- * Telegram Mini App bilan bog'lanish: ready/expand, balandlik va safe area'ni CSS o'zgaruvchilariga yozish.
+ * Telegram Mini App bilan bog'lanish: ready/expand, to'liq ekran (har qanday yo'l bilan ochilganda), balandlik va safe area'ni CSS o'zgaruvchilariga yozish.
  * Ilova oddiy brauzerda ochilsa hech narsa qilmaydi.
  */
 export function TelegramProvider() {
@@ -18,6 +19,8 @@ export function TelegramProvider() {
     webApp.ready();
     webApp.expand();
     if (webApp.isVersionAtLeast("7.7")) webApp.disableVerticalSwipes?.();
+
+    const releaseFullscreen = keepFullscreen(webApp);
 
     const syncViewport = () => {
       const height = webApp.viewportStableHeight || webApp.viewportHeight;
@@ -46,10 +49,13 @@ export function TelegramProvider() {
     onTheme();
 
     webApp.onEvent("viewportChanged", syncViewport);
+    webApp.onEvent("fullscreenChanged", syncViewport);
     webApp.onEvent("safeAreaChanged", syncViewport);
     webApp.onEvent("contentSafeAreaChanged", syncViewport);
     webApp.onEvent("themeChanged", onTheme);
     return () => {
+      releaseFullscreen();
+      webApp.offEvent("fullscreenChanged", syncViewport);
       webApp.offEvent("viewportChanged", syncViewport);
       webApp.offEvent("safeAreaChanged", syncViewport);
       webApp.offEvent("contentSafeAreaChanged", syncViewport);
