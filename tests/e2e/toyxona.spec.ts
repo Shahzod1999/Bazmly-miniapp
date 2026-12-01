@@ -1,6 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { cateringPackages, hallBooking, hallDetail, hallServices, page as pageOf } from "../fixtures/data";
 import { mockApi, mockTelegram, signIn } from "../fixtures/mock-api";
+
+/** Band qilish oynasi: sana, vaqt, mehmonlar soni → 3-qadam (dasturxon) */
+async function openCateringStep(page: Page) {
+  await page.getByRole("button", { name: /Band qilish/ }).first().click();
+  await page.getByRole("button", { name: /-sana$/ }).nth(2).click();
+  await page.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+}
+
+const flowMocks = {
+  "GET /api/v1/venues/20": { body: hallDetail },
+  "GET /api/v1/venues/20/services": { body: hallServices },
+  "GET /api/v1/venues/20/availability": { body: { venue_id: 20, dates: [] } },
+};
 
 test("to'yxona: sahifa → band qilish oynasi → bron", async ({ page }) => {
   await mockTelegram(page);
@@ -33,30 +49,27 @@ test("to'yxona: sahifa → band qilish oynasi → bron", async ({ page }) => {
   expect(api.find("POST /api/v1/bookings/hall")?.body).toMatchObject({ venue_id: 20, guests_count: 100, venue_service_ids: [301] });
 });
 
-test("menyu paketlari yo'q (endpoint 404) — 'Tez orada' emas, haqiqiy holat", async ({ page }) => {
+test("to'yxona sahifasida 'Menyu paketlari' yo'q — paketlar band qilishda 'Tayyor dasturxon' orqali", async ({ page }) => {
   await mockTelegram(page);
   const base = await signIn(page);
-  await mockApi(page, { ...base, "GET /api/v1/venues/20": { body: hallDetail } });
+  await mockApi(page, { ...base, ...flowMocks });
   await page.goto("/toyxona/20");
-  const link = page.getByRole("link", { name: /Menyu paketlari/ });
-  await expect(link).toContainText("Hali qo‘shilmagan");
-  await link.click();
-  await expect(page).toHaveURL(/\/toyxona\/20\/menu$/);
+  await expect(page.getByRole("heading", { name: "Navro'z to'yxonasi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Menyu paketlari/ })).toHaveCount(0);
+
+  // Paketlar endpoint'i yo'q (404) — "Tez orada" emas, haqiqiy holat
+  await openCateringStep(page);
+  await page.getByText("Menyu paketlari hali qo‘shilmagan", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Paketlar hali qo‘shilmagan" })).toBeVisible();
 });
 
-test("menyu paketlari API'dan", async ({ page }) => {
+test("tayyor dasturxon: menyu paketlari API'dan", async ({ page }) => {
   await mockTelegram(page);
   const base = await signIn(page);
-  await mockApi(page, {
-    ...base,
-    "GET /api/v1/venues/20": { body: hallDetail },
-    "GET /api/v1/venues/20/catering": { body: cateringPackages },
-  });
+  await mockApi(page, { ...base, ...flowMocks, "GET /api/v1/venues/20/catering": { body: cateringPackages } });
   await page.goto("/toyxona/20");
-  const link = page.getByRole("link", { name: /Menyu paketlari/ });
-  await expect(link).toContainText("2 ta paket");
-  await link.click();
+  await openCateringStep(page);
+  await page.getByText("2 ta menyu paketi · tanlang", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Premium" })).toBeVisible();
   await page.getByRole("button", { name: "Ichidagi taomlar" }).first().click();
   await expect(page.getByRole("heading", { name: "Mevalar" })).toBeVisible();
@@ -96,21 +109,13 @@ test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }
   const base = await signIn(page);
   await mockApi(page, {
     ...base,
-    "GET /api/v1/venues/20": { body: hallDetail },
-    "GET /api/v1/venues/20/services": { body: hallServices },
-    "GET /api/v1/venues/20/availability": { body: { venue_id: 20, dates: [] } },
+    ...flowMocks,
     "GET /api/v1/venues/20/catering": { status: 500, body: { message: "Server xatosi" } },
   });
   await page.goto("/toyxona/20");
-  await expect(page.getByRole("link", { name: /Menyu paketlari/ })).toContainText("Yuklab bo‘lmadi");
 
-  // Bron oynasining dasturxon qadami ham xatoni "qo'shilmagan" deb ko'rsatmaydi; bosilsa "Qayta urinish" chiqadi
-  await page.getByRole("button", { name: /Band qilish/ }).first().click();
-  await page.getByRole("button", { name: /-sana$/ }).nth(2).click();
-  await page.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
-  await page.getByRole("button", { name: "Keyingisi" }).click();
-  await page.getByRole("radio").first().click();
-  await page.getByRole("button", { name: "Keyingisi" }).click();
+  // Bron oynasining dasturxon qadami xatoni "qo'shilmagan" deb ko'rsatmaydi; bosilsa "Qayta urinish" chiqadi
+  await openCateringStep(page);
   await expect(page.getByText("Menyu paketlari hali qo‘shilmagan")).toHaveCount(0);
   await page.getByText("Paketlarni yuklab bo‘lmadi", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Qayta urinish" })).toBeVisible();

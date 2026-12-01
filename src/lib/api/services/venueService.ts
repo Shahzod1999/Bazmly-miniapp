@@ -1,4 +1,5 @@
 import { apiFetch, isApiError } from "../config";
+import { withShowcaseDetail, withShowcaseListItem } from "@/lib/venue-showcase";
 import {
   VenueDetailRead,
   VenueListItem,
@@ -19,15 +20,16 @@ import {
 export const venueService = {
   // Search & Filter venues
   async searchVenues(params?: VenueSearchParams): Promise<Page<VenueListItem>> {
-    return apiFetch<Page<VenueListItem>>("/api/v1/venues/search", {
+    const page = await apiFetch<Page<VenueListItem>>("/api/v1/venues/search", {
       params,
       skipAuth: true,
     });
+    return { ...page, items: page.items.map(withShowcaseListItem) };
   },
 
   // Venue details
   async getVenueDetail(venueId: number | string): Promise<VenueDetailRead> {
-    return apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
+    return withShowcaseDetail(await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true }));
   },
 
   // Blocked dates for wedding hall / event booking
