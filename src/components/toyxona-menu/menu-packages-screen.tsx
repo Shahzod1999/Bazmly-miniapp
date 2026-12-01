@@ -6,6 +6,7 @@ import { formatSom } from "@/lib/format";
 import { hapticSelection } from "@/lib/telegram";
 import PackageCard, { packageAvailable } from "./package-card";
 import PackageCompareSheet from "./package-compare-sheet";
+import PackageFullMenu from "./package-full-menu";
 import PackageGallery from "./package-gallery";
 import { compareRows, type MenuPackage } from "./types";
 
@@ -49,6 +50,7 @@ export default function MenuPackagesScreen({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [gallery, setGallery] = useState<{ id: string; index: number } | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [menuId, setMenuId] = useState<string | null>(null);
 
   const packages = state.status === "success" ? state.packages : [];
   const selected = packages.find((p) => p.id === selectedId) ?? null;
@@ -173,6 +175,7 @@ export default function MenuPackagesScreen({
                 onSelect={() => pick(pkg.id)}
                 onToggleItems={() => setExpandedId((prev) => (prev === pkg.id ? null : pkg.id))}
                 onOpenPhoto={(index) => setGallery({ id: pkg.id, index })}
+                onOpenMenu={() => setMenuId(pkg.id)}
               />
             ))}
           </>
@@ -197,6 +200,22 @@ export default function MenuPackagesScreen({
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
+      )}
+
+      {menuId && packages.some((p) => p.id === menuId) && (
+        <PackageFullMenu
+          packages={packages}
+          packageId={menuId}
+          guests={guests}
+          selectedId={selectedId}
+          onChangePackage={setMenuId}
+          onOpenPhoto={(index) => setGallery({ id: menuId, index })}
+          onSelect={() => {
+            pick(menuId);
+            setMenuId(null);
+          }}
+          onClose={() => setMenuId(null)}
+        />
       )}
 
       {galleryPkg && galleryPkg.photos.length > 0 && (

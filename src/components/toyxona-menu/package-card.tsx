@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { useState } from "react";
-import { Check, ChevronDown, Images, UtensilsCrossed, Users } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Images, List, UtensilsCrossed, Users } from "lucide-react";
 import { formatSom } from "@/lib/format";
 import type { MenuPackage } from "./types";
 
@@ -14,6 +14,8 @@ interface PackageCardProps {
   onSelect: () => void;
   onToggleItems: () => void;
   onOpenPhoto: (index: number) => void;
+  /** Paketning to'liq menyusini ochish */
+  onOpenMenu?: () => void;
 }
 
 /** Tanlangan mehmonlar soni paket minimalidan kam bo'lsa — paketni tanlab bo'lmaydi */
@@ -29,6 +31,7 @@ export default function PackageCard({
   onSelect,
   onToggleItems,
   onOpenPhoto,
+  onOpenMenu,
 }: PackageCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
   const itemsId = `package-items-${pkg.id}`;
@@ -182,6 +185,18 @@ export default function PackageCard({
               </div>
             ))}
           </div>
+        )}
+
+        {onOpenMenu && pkg.items.length > 0 && (
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            className="mt-1 mb-4 w-full h-11 px-3.5 rounded-xl bg-[#FFF2EA] dark:bg-[#E85102]/10 text-[#B03D00] dark:text-[#FF8A4C] flex items-center gap-2 text-sm font-bold active:scale-[0.99] transition-all cursor-pointer"
+          >
+            <List className="w-[18px] h-[18px]" />
+            <span className="flex-1 text-left">To‘liq menyu · {pkg.items.length} band</span>
+            <ChevronRight className="w-[18px] h-[18px]" />
+          </button>
         )}
       </div>
     </article>

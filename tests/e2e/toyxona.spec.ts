@@ -63,6 +63,34 @@ test("menyu paketlari API'dan", async ({ page }) => {
   await expect(page.getByText("Uzum", { exact: true })).toBeVisible();
 });
 
+test("paketning to'liq menyusi: bo'limlar, 'Yangi' belgisi, paket almashtirish", async ({ page }) => {
+  await mockTelegram(page);
+  const base = await signIn(page);
+  await mockApi(page, {
+    ...base,
+    "GET /api/v1/venues/20": { body: hallDetail },
+    "GET /api/v1/venues/20/catering": { body: cateringPackages },
+  });
+  await page.goto("/toyxona/20/menu");
+  await page.getByRole("button", { name: /To‘liq menyu · 8 band/ }).click();
+
+  const menu = page.getByRole("dialog", { name: "Premium paketi menyusi" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("heading", { name: "Asosiy taom" })).toBeVisible();
+  // Standartda yo'q taomlar belgilanadi: Uzum, Anor, Kapreze, 2 rulet, Tartaletka
+  await expect(menu.getByText("6 ta band Standart paketida yo‘q")).toBeVisible();
+
+  await menu.getByRole("button", { name: "Salatlar", exact: true }).click();
+  await expect(menu.getByText("Kapreze", { exact: true })).toBeVisible();
+  await expect(menu.getByRole("heading", { name: "Mevalar" })).toHaveCount(0);
+
+  await menu.getByRole("button", { name: "Standart", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Standart paketi menyusi" })).toBeVisible();
+  await page.getByRole("button", { name: "Standart paketini tanlash" }).last().click();
+  await expect(page.getByRole("dialog", { name: /paketi menyusi/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Standart paketini tanlash" })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }) => {
   await mockTelegram(page);
   const base = await signIn(page);
