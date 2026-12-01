@@ -128,8 +128,30 @@ export const hallServices: VenueServiceRead[] = [
 ];
 
 export const cateringPackages: CateringPackageRead[] = [
-  { key: "premium", name: "Premium", price_per_guest: "350000", items: "Mevalar: Uzum, Anor\nSalatlar: Sezar" },
-  { key: "standart", name: "Standart", price_per_guest: "250000", items: ["Mevalar: Olma"] },
+  {
+    key: "premium",
+    name: "Premium",
+    price_per_guest: "350000",
+    items: "Mevalar: Uzum, Anor\nAssorti: Go'sht assortisi\nSalatlar: Sezar, Kapreze\nAsosiy taom: Mol go'shtli rulet, Tovuqli rulet\nShirinliklar: Tartaletka",
+    min_guests: 200,
+    table_size: 10,
+    is_popular: true,
+    photos: [
+      { url: "/images/toyxona-menu/stol-premium.webp", caption: "To'liq stol · 10 kishilik" },
+      { url: "/images/toyxona-menu/rulet-mol.webp", caption: "Mol go'shtli rulet" },
+      { url: "/images/toyxona-menu/rulet-tovuq.webp", caption: "Tovuqli rulet" },
+      { url: "/images/toyxona-menu/tartaletka.webp", caption: "Tartaletka" },
+      { url: "/images/toyxona-menu/samsa.webp", caption: "Samsa, sous bilan" },
+      { url: "/images/toyxona-menu/issiq-taom.webp", caption: "Issiq taom" },
+    ],
+  },
+  {
+    key: "standart",
+    name: "Standart",
+    price_per_guest: "250000",
+    items: ["Mevalar: Olma", "Assorti: Go'sht assortisi", "Salatlar: Sezar"],
+    photos: [{ url: "/images/toyxona-menu/issiq-taom.webp", caption: "Issiq taom" }],
+  },
 ];
 
 function bookingRead(overrides: Partial<BookingRead>): BookingRead {
