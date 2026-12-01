@@ -19,8 +19,8 @@ async function fillTableForm(page: Page) {
   await page.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
   await page.getByRole("button", { name: /^4-stol/ }).click();
   await page.getByRole("button", { name: "Keyingisi" }).click();
-  await page.getByRole("button", { name: "Tasdiqlash va davom etish" }).click();
-  await page.getByRole("button", { name: "Bron qilish" }).click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await page.getByRole("button", { name: "Tasdiqlash va band qilish" }).click();
 }
 
 test("stol bron qilish — muvaffaqiyatli", async ({ page }) => {
@@ -38,9 +38,11 @@ test("stol bron qilish — API xatosi, soxta chipta yo'q", async ({ page }) => {
   await expect(page.getByText("BZ-77")).toHaveCount(0);
 });
 
-test("chiptalar ro'yxati API'dan", async ({ page }) => {
-  await setup(page, { "GET /api/v1/bookings": { body: myBookings } });
-  await page.goto("/tickets");
+test("band qilingan joylar ro'yxati API'dan", async ({ page }) => {
+  await setup(page, { "GET /api/v1/bookings": { body: myBookings }, "GET /api/v1/bookings/77": { body: tableBooking } });
+  await page.goto("/feed");
   await expect(page.getByText("Afsona restorani")).toBeVisible();
-  await expect(page.getByText(/4-stol/)).toBeVisible();
+  await expect(page.getByText("Tasdiq kutilmoqda")).toBeVisible();
+  await expect(page.getByText("4 - stol")).toBeVisible();
+  await expect(page.getByText("R-000077")).toBeVisible();
 });

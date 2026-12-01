@@ -4,6 +4,7 @@ import type {
   BookingListItem,
   BookingOwnerDetail,
   BookingRead,
+  CateringPackageRead,
   Page,
   TokenPair,
   UserRead,
@@ -124,6 +125,11 @@ export const freeTables: AvailableTableRead[] = [
 
 export const hallServices: VenueServiceRead[] = [
   { id: 301, venue_group_id: 5, venue_id: 20, service_catalog_id: 1, name: "Karnay-surnay", price: "1500000", currency: "UZS", price_unit: "per_event", is_active: true, sort_order: 1 },
+];
+
+export const cateringPackages: CateringPackageRead[] = [
+  { key: "premium", name: "Premium", price_per_guest: "350000", items: "Mevalar: Uzum, Anor\nSalatlar: Sezar" },
+  { key: "standart", name: "Standart", price_per_guest: "250000", items: ["Mevalar: Olma"] },
 ];
 
 function bookingRead(overrides: Partial<BookingRead>): BookingRead {

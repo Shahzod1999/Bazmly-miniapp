@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { hallBooking, hallDetail, hallServices, page as pageOf } from "../fixtures/data";
+import { cateringPackages, hallBooking, hallDetail, hallServices, page as pageOf } from "../fixtures/data";
 import { mockApi, mockTelegram, signIn } from "../fixtures/mock-api";
 
 test("to'yxona: sahifa → band qilish oynasi → bron", async ({ page }) => {
@@ -33,10 +33,44 @@ test("to'yxona: sahifa → band qilish oynasi → bron", async ({ page }) => {
   expect(api.find("POST /api/v1/bookings/hall")?.body).toMatchObject({ venue_id: 20, guests_count: 100, venue_service_ids: [301] });
 });
 
-test("to'yxona menyu paketlari — 'Tez orada' (endpoint yo'q)", async ({ page }) => {
+test("menyu paketlari yo'q (endpoint 404) — 'Tez orada' emas, haqiqiy holat", async ({ page }) => {
   await mockTelegram(page);
   const base = await signIn(page);
   await mockApi(page, { ...base, "GET /api/v1/venues/20": { body: hallDetail } });
-  await page.goto("/toyxona/20/menu");
-  await expect(page.getByRole("heading", { name: "Tez orada" })).toBeVisible();
+  await page.goto("/toyxona/20");
+  const link = page.getByRole("link", { name: /Menyu paketlari/ });
+  await expect(link).toContainText("Hali qo‘shilmagan");
+  await link.click();
+  await expect(page).toHaveURL(/\/toyxona\/20\/menu$/);
+  await expect(page.getByRole("heading", { name: "Paketlar hali qo‘shilmagan" })).toBeVisible();
+});
+
+test("menyu paketlari API'dan", async ({ page }) => {
+  await mockTelegram(page);
+  const base = await signIn(page);
+  await mockApi(page, {
+    ...base,
+    "GET /api/v1/venues/20": { body: hallDetail },
+    "GET /api/v1/venues/20/catering": { body: cateringPackages },
+  });
+  await page.goto("/toyxona/20");
+  const link = page.getByRole("link", { name: /Menyu paketlari/ });
+  await expect(link).toContainText("2 ta paket");
+  await link.click();
+  await expect(page.getByRole("heading", { name: "Premium" })).toBeVisible();
+  await page.getByRole("button", { name: "Ichidagi taomlar" }).first().click();
+  await expect(page.getByRole("heading", { name: "Mevalar" })).toBeVisible();
+  await expect(page.getByText("Uzum", { exact: true })).toBeVisible();
+});
+
+test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }) => {
+  await mockTelegram(page);
+  const base = await signIn(page);
+  await mockApi(page, {
+    ...base,
+    "GET /api/v1/venues/20": { body: hallDetail },
+    "GET /api/v1/venues/20/catering": { status: 500, body: { message: "Server xatosi" } },
+  });
+  await page.goto("/toyxona/20");
+  await expect(page.getByRole("link", { name: /Menyu paketlari/ })).toContainText("Yuklab bo‘lmadi");
 });

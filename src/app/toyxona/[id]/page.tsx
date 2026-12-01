@@ -47,6 +47,8 @@ export default function ToyxonaDetailPage() {
   const isSaved = savedOverride ?? (favorites.state.status === "success" ? favorites.state.data.some((f) => f.venue.id === venueId) : false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const isHall = detail?.venue_type === "toyxona";
+  const catering = useApiQuery(isHall ? `catering:${venueId}` : null, () => venueService.getCateringPackages(venueId));
   const goBack = useGoBack();
   useTelegramBackButton(goBack, !showBookingModal);
 
@@ -135,6 +137,14 @@ export default function ToyxonaDetailPage() {
       : venue.capacity_max
       ? `${venue.capacity_max} gacha odam`
       : null;
+  const cateringLabel =
+    catering.state.status === "success"
+      ? catering.state.data.length > 0
+        ? `${catering.state.data.length} ta paket`
+        : "Hali qo‘shilmagan"
+      : catering.state.status === "error"
+      ? "Yuklab bo‘lmadi"
+      : "Yuklanmoqda…";
   const address = `${venue.street}${venue.house_number ? `, ${venue.house_number}` : ""}`;
 
   return (
@@ -324,7 +334,7 @@ export default function ToyxonaDetailPage() {
           <div className="flex-1 min-w-0">
             <span className="block text-sm font-bold text-zinc-900 dark:text-white">Menyu paketlari</span>
             <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Tez orada
+              {cateringLabel}
             </span>
           </div>
           <ArrowRight className="w-4 h-4 text-[#E85102] stroke-[2.5] shrink-0" />
