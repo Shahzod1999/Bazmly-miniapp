@@ -394,7 +394,7 @@ function LoginContent() {
                 </div>
 
                 <a
-                  href="https://t.me/bazmly_support"
+                  href="https://t.me/bazmly_supportbot"
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-3.5 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition-all active:scale-98 shadow-lg shadow-[#E85102]/20"
