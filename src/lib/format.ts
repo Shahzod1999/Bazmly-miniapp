@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 // Ilova bo'ylab yagona formatlash funksiyalari.
 
 const NBSP = " ";
@@ -9,25 +10,25 @@ export function formatSom(amount: number | string | null | undefined): string {
   const digits = Math.abs(safe)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-  return `${safe < 0 ? "-" : ""}${digits}${NBSP}so'm`;
+  return `${safe < 0 ? "-" : ""}${digits}${NBSP}${tr(tr("so'm"))}`;
 }
 
 const MONTHS = [
-  "yanvar",
-  "fevral",
-  "mart",
-  "aprel",
-  "may",
-  "iyun",
-  "iyul",
-  "avgust",
-  "sentabr",
-  "oktabr",
-  "noyabr",
-  "dekabr",
+  tr("yanvar"),
+  tr("fevral"),
+  tr("mart"),
+  tr("aprel"),
+  tr("may"),
+  tr("iyun"),
+  tr("iyul"),
+  tr("avgust"),
+  tr("sentabr"),
+  tr("oktabr"),
+  tr("noyabr"),
+  tr("dekabr"),
 ];
 
-const WEEKDAYS_SHORT = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
+const WEEKDAYS_SHORT = [tr("Yak"), tr("Dush"), tr("Sesh"), tr("Chor"), tr("Pay"), tr("Jum"), tr("Shan")];
 
 /** "2026-12-05" → Date (mahalliy vaqt bo'yicha, UTC siljishisiz) */
 export function parseISODate(iso: string): Date {
@@ -46,7 +47,7 @@ export function toISODate(date: Date): string {
 /** "2026-12-05" → "5-dekabr, 2026" */
 export function formatDate(iso: string, withYear = true): string {
   const date = parseISODate(iso);
-  const base = `${date.getDate()}-${MONTHS[date.getMonth()]}`;
+  const base = tr("{0}-{1}|sana", date.getDate(), MONTHS[date.getMonth()]);
   return withYear ? `${base}, ${date.getFullYear()}` : base;
 }
 
@@ -104,7 +105,7 @@ export function formatPhone(e164: string | null | undefined): string {
 export function formatDistance(meters: number | null | undefined): string {
   if (meters === null || meters === undefined) return "";
   if (meters < 1000) return `${Math.round(meters)} m`;
-  return `${(meters / 1000).toFixed(1).replace(".", ",")} km`;
+  return tr("{0} km", (meters / 1000).toFixed(1).replace(".", ","));
 }
 
 /** "4.80" → "4,8" */
@@ -120,5 +121,5 @@ export function formatDateTime(isoDateTime: string): string {
   if (Number.isNaN(date.getTime())) return "";
   const hh = String(date.getHours()).padStart(2, "0");
   const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${date.getDate()}-${MONTHS[date.getMonth()]}, ${hh}:${mm}`;
+  return `${tr("{0}-{1}|sana", date.getDate(), MONTHS[date.getMonth()])}, ${hh}:${mm}`;
 }

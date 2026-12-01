@@ -1,6 +1,7 @@
 "use client";
 
 // Figma "Confirmed" (57:2059): to'q sariq fon, chipta kartochkasi (yon o'yiqlar), narx, chipta kodi, QR, "Pdf yuborish".
+import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import React, { use, useEffect, useState } from "react";
 import Image from "next/image";
@@ -68,9 +69,9 @@ export default function BookingTicketPage({ params }: Props) {
       const updated = await bookingService.cancelBooking(bookingId);
       query.setData((prev) => ({ ...prev, booking: updated }));
       setConfirmCancel(false);
-      showToast("Bron bekor qilindi");
+      showToast(tr("Bron bekor qilindi"));
     } catch (err) {
-      showToast(errorMessage(err, "Bronni bekor qilib bo'lmadi"), "error");
+      showToast(errorMessage(err, tr("Bronni bekor qilib bo'lmadi")), "error");
     } finally {
       setCancelling(false);
     }
@@ -81,7 +82,7 @@ export default function BookingTicketPage({ params }: Props) {
       <button
         type="button"
         onClick={() => router.push("/feed")}
-        aria-label="Orqaga"
+        aria-label={tr("Orqaga")}
         className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center active:scale-90 transition-transform"
       >
         <ArrowLeftIcon className="w-5 h-5" />
@@ -93,11 +94,11 @@ export default function BookingTicketPage({ params }: Props) {
 
   let content: React.ReactNode;
   if (!valid || (query.state.status === "error" && isApiError(query.state.error) && (query.state.error.status === 404 || query.state.error.status === 403))) {
-    content = <Message title="Bron topilmadi" text="Bu bron mavjud emas yoki sizga tegishli emas." />;
+    content = <Message title={tr("Bron topilmadi")} text={tr("Bu bron mavjud emas yoki sizga tegishli emas.")} />;
   } else if (query.state.status === "error") {
-    content = <Message title="Ma'lumotni yuklab bo'lmadi" text={query.state.error.message} onRetry={query.retry} />;
+    content = <Message title={tr("Ma'lumotni yuklab bo'lmadi")} text={query.state.error.message} onRetry={query.retry} />;
   } else if (query.state.status === "loading" || authLoading || !user) {
-    content = <div className="mx-6 mt-7 h-[591px] rounded-3xl bg-white/20 animate-pulse" aria-label="Yuklanmoqda" />;
+    content = <div className="mx-6 mt-7 h-[591px] rounded-3xl bg-white/20 animate-pulse" aria-label={tr("Yuklanmoqda")} />;
   } else {
     const detail = query.state.data;
     const { booking } = detail;
@@ -128,7 +129,7 @@ export default function BookingTicketPage({ params }: Props) {
                   {venue && (
                     <span className={`flex items-center gap-1.5 font-bold ${venue.is_open_now ? "text-[#3ACD3F]" : "text-zinc-400"}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${venue.is_open_now ? "bg-[#39CC3F]" : "bg-zinc-400"}`} />
-                      {venue.is_open_now ? "Ochiq" : "Yopiq"}
+                      {venue.is_open_now ? tr("Ochiq") : tr("Yopiq")}
                     </span>
                   )}
                   {venue?.venue.phone && (
@@ -151,21 +152,21 @@ export default function BookingTicketPage({ params }: Props) {
 
             {/* Tafsilotlar */}
             <div className="mt-[15px] flex flex-col gap-3.5">
-              <Row label="Holat">{STATUS_TEXT[booking.status] ?? booking.status}</Row>
-              <Row label="Chek raqami:">{booking.receipt_number}</Row>
-              <Row label="Belgilandi:">
+              <Row label={tr("Holat")}>{STATUS_TEXT[booking.status] ?? booking.status}</Row>
+              <Row label={tr("Chek raqami:")}>{booking.receipt_number}</Row>
+              <Row label={tr("Belgilandi:")}>
                 <span className="inline-flex items-center gap-1.5">
                   {formatTime(booking.start_time)}
                   <span className="w-1 h-1 rounded-full bg-[#1E1E1E]" aria-hidden="true" />
                   {slashDate(booking.booking_date)}
                 </span>
               </Row>
-              <Row label="Mehmonlar:">{booking.guests_count} kishi</Row>
-              {venue?.venue.phone && <Row label="Restoran raqami:">{formatPhone(venue.venue.phone)}</Row>}
+              <Row label={tr("Mehmonlar:")}>{booking.guests_count}{" "}{tr("kishi")}</Row>
+              {venue?.venue.phone && <Row label={tr("Restoran raqami:")}>{formatPhone(venue.venue.phone)}</Row>}
             </div>
 
             <div className="mt-[19px] h-[39px] px-2.5 rounded-[40px] border border-[#E85102] bg-[#FFF7F2] flex items-center justify-between text-base text-[#E85102]">
-              <span>Narx:</span>
+              <span>{tr("Narx:")}</span>
               <span className="flex items-center gap-2.5 font-semibold">
                 <CardIcon className="w-6 h-6" />
                 {formatSom(booking.total_amount)}
@@ -174,10 +175,10 @@ export default function BookingTicketPage({ params }: Props) {
 
             {deposit > 0 && (
               <div className="mt-3.5 flex flex-col gap-1.5">
-                <Row label="Depozit:">{formatSom(deposit)}</Row>
+                <Row label={tr("Depozit:")}>{formatSom(deposit)}</Row>
                 {depositPending && (
                   <p className="text-xs leading-4 text-[#E85102]">
-                    Depozit ilova orqali to‘lanmagan. To‘lash tartibini muassasadan bilib oling.
+                    {tr("Depozit ilova orqali to‘lanmagan. To‘lash tartibini muassasadan bilib oling.")}
                   </p>
                 )}
               </div>
@@ -196,15 +197,15 @@ export default function BookingTicketPage({ params }: Props) {
           <div className="pt-[31px] pb-6 flex flex-col items-center gap-[22px]">
             <button
               type="button"
-              onClick={() => (qrAvailable ? setShowQr(true) : showToast("QR kod bron tasdiqlangach ochiladi"))}
-              aria-label="QR kodni ko'rsatish"
+              onClick={() => (qrAvailable ? setShowQr(true) : showToast(tr("QR kod bron tasdiqlangach ochiladi")))}
+              aria-label={tr("QR kodni ko'rsatish")}
               className={`w-[81px] h-[78px] rounded-[21.7px] flex items-center justify-center active:scale-95 transition-transform ${
                 qrAvailable ? "bg-[#E85102]" : "bg-[#E85102]/40"
               }`}
             >
               <QrGlyph className="w-14 h-[50px]" />
             </button>
-            <span className="text-xl leading-[22px] font-semibold text-[#1F1F1F]">QR</span>
+            <span className="text-xl leading-[22px] font-semibold text-[#1F1F1F]">{tr("QR")}</span>
           </div>
         </div>
 
@@ -212,19 +213,19 @@ export default function BookingTicketPage({ params }: Props) {
           <div className="mt-5 text-center">
             {confirmCancel ? (
               <div className="mx-6 rounded-2xl bg-white/15 p-3 flex flex-col gap-2.5 text-white">
-                <p className="text-sm font-medium">Bronni bekor qilasizmi?</p>
+                <p className="text-sm font-medium">{tr("Bronni bekor qilasizmi?")}</p>
                 <div className="flex gap-2.5">
                   <button type="button" onClick={() => setConfirmCancel(false)} disabled={cancelling} className="flex-1 h-10 rounded-xl bg-white/20 text-sm font-semibold">
-                    Yo&apos;q
+                    {tr("Yo'q")}
                   </button>
                   <button type="button" onClick={cancel} disabled={cancelling} className="flex-1 h-10 rounded-xl bg-white text-[#E85102] text-sm font-bold disabled:opacity-60">
-                    {cancelling ? "Bekor qilinmoqda..." : "Ha, bekor qilish"}
+                    {cancelling ? tr("Bekor qilinmoqda...") : tr("Ha, bekor qilish")}
                   </button>
                 </div>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirmCancel(true)} className="text-sm font-medium text-white/80 underline underline-offset-4">
-                Bronni bekor qilish
+                {tr("Bronni bekor qilish")}
               </button>
             )}
           </div>
@@ -233,11 +234,11 @@ export default function BookingTicketPage({ params }: Props) {
         {showQr && detail.qr_token && (
           <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-6" onClick={() => setShowQr(false)}>
             <div className="relative bg-white rounded-3xl p-6 flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
-              <button type="button" onClick={() => setShowQr(false)} aria-label="Yopish" className="absolute top-3 right-3 p-1.5 rounded-full bg-[#F2F2F2] text-black">
+              <button type="button" onClick={() => setShowQr(false)} aria-label={tr("Yopish")} className="absolute top-3 right-3 p-1.5 rounded-full bg-[#F2F2F2] text-black">
                 <X className="h-4 w-4" />
               </button>
               <BookingQr token={detail.qr_token} size={220} />
-              <span className="text-sm font-semibold text-[#4C4C4C]">Kirishda shu kodni ko&apos;rsating</span>
+              <span className="text-sm font-semibold text-[#4C4C4C]">{tr("Kirishda shu kodni ko'rsating")}</span>
             </div>
           </div>
         )}
@@ -257,10 +258,10 @@ export default function BookingTicketPage({ params }: Props) {
         <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto px-6 pb-[max(var(--tg-safe-bottom),16px)] pt-3 z-40">
           <button
             type="button"
-            onClick={() => comingSoon("PDF yuborish")}
+            onClick={() => comingSoon(tr("PDF yuborish"))}
             className="w-full h-14 rounded-[64px] bg-white text-[#F27423] text-xl leading-[22px] font-bold flex items-center justify-center gap-3.5 shadow-[0_10px_20px_rgba(183,86,23,0.4)] active:scale-[0.98] transition-transform"
           >
-            Pdf yuborish
+            {tr("Pdf yuborish")}
             <SendIcon className="w-6 h-6" />
           </button>
         </div>
@@ -276,11 +277,11 @@ function Message({ title, text, onRetry }: { title: string; text: string; onRetr
       <p className="text-sm text-[#4C4C4C]">{text}</p>
       <div className="flex justify-center gap-3 pt-2">
         <Link href="/feed" className="rounded-2xl border border-[#E85102] text-[#E85102] px-5 py-3 text-sm font-bold">
-          Bronlarim
+          {tr("Bronlarim")}
         </Link>
         {onRetry && (
           <button type="button" onClick={onRetry} className="rounded-2xl bg-[#E85102] px-5 py-3 text-sm font-bold text-white">
-            Qayta urinish
+            {tr("Qayta urinish")}
           </button>
         )}
       </div>

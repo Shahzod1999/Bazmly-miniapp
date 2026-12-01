@@ -1,9 +1,9 @@
 "use client";
 
+import { lang, setLang, tr, type Lang } from "@/lib/i18n";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, Loader2, Search } from "lucide-react";
-import { comingSoon } from "@/components/app-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatPhone } from "@/lib/format";
 import { hapticNotify, hapticSelection, openExternalLink, requestTelegramContact, useIsTelegram } from "@/lib/telegram";
@@ -16,24 +16,15 @@ import { errorMessage } from "@/lib/use-api";
  */
 
 export const ONBOARDED_KEY = "bazmly-onboarded";
-const LANG_KEY = "bazmly-lang";
 const BOT_URL = process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL || "";
 
 type Step = "logo" | "intro" | "language" | "auth";
 
-const LANGUAGES = [
+const LANGUAGES: { code: Lang; name: string; flag: string }[] = [
   { code: "uz", name: "O‘zbekcha", flag: "/icons/uzb.webp" },
   { code: "ru", name: "Русский", flag: "/icons/ru.webp" },
   { code: "en", name: "English", flag: "/icons/eng.webp" },
 ];
-
-function readFlag(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
 
 function writeFlag(key: string, value: string) {
   try {
@@ -87,9 +78,9 @@ function IntroScreen({ onNext }: { onNext: () => void }) {
       </div>
       <div className="relative shrink-0 flex flex-col px-5 pt-[clamp(16px,3.5dvh,30px)] pb-[max(20px,calc(var(--tg-safe-bottom)+16px))] [@media(min-height:820px)]:pb-[max(86px,calc(var(--tg-safe-bottom)+52px))]">
         <div>
-          <h1 className="text-[clamp(32px,min(11.5vw,6dvh),46px)] leading-[1.17] font-extrabold">Bazmlarni oson rejalashtiring</h1>
+          <h1 className="text-[clamp(32px,min(11.5vw,6dvh),46px)] leading-[1.17] font-extrabold">{tr("Bazmlarni oson rejalashtiring")}</h1>
           <p className="mt-[clamp(10px,2dvh,20px)] text-[clamp(16px,min(5vw,2.6dvh),20px)] leading-[1.25] text-[#C8C8C8]">
-            Qidiruv va oson band qilish uchun ilovadan to‘liq ro‘yxatdan o‘ting
+            {tr("Qidiruv va oson band qilish uchun ilovadan to‘liq ro‘yxatdan o‘ting")}
           </p>
         </div>
         <button
@@ -100,7 +91,7 @@ function IntroScreen({ onNext }: { onNext: () => void }) {
           }}
           className="mt-[clamp(16px,3.5dvh,32px)] w-full h-14 shrink-0 rounded-[64px] bg-[#E85102] text-white text-xl leading-[22px] font-bold active:scale-[0.99] transition-transform"
         >
-          Ro‘yxatdan o‘tish
+          {tr("Ro‘yxatdan o‘tish")}
         </button>
       </div>
     </div>
@@ -113,8 +104,8 @@ export function LanguageList({
   onSelect,
   light = false,
 }: {
-  selected: string;
-  onSelect: (code: string) => void;
+  selected: Lang;
+  onSelect: (code: Lang) => void;
   /** Har doim oq fonda chiziladigan ekranlar uchun (onboarding): Telegram qorong'i mavzusi matnni oq qilib yubormasin */
   light?: boolean;
 }) {
@@ -126,35 +117,35 @@ export function LanguageList({
     <div className={`rounded-2xl border border-[#E3E2E2] ${d("dark:border-white/10")} overflow-hidden`}>
       <label className={`flex items-center gap-2.5 px-4 h-[55px] border-b border-[#E3E2E2] ${d("dark:border-white/10")}`}>
         <Search className={`w-7 h-7 text-[#12110D] ${d("dark:text-white")} shrink-0`} strokeWidth={2} aria-hidden="true" />
-        <span className="sr-only">Tilni qidirish</span>
+        <span className="sr-only">{tr("Tilni qidirish")}</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Qidirish"
+          placeholder={tr("Qidirish")}
           className={`flex-1 min-w-0 bg-transparent text-xl font-medium outline-none text-[#12110D] ${d("dark:text-white")} placeholder:text-[#ACACAB] appearance-none`}
         />
       </label>
 
-      <div role="radiogroup" aria-label="Til" className="pt-2.5 pb-1 px-px">
-        {list.map((lang) => {
-          const active = lang.code === selected;
+      <div role="radiogroup" aria-label={tr("Til")} className="pt-2.5 pb-1 px-px">
+        {list.map((item) => {
+          const active = item.code === selected;
           return (
             <button
-              key={lang.code}
+              key={item.code}
               type="button"
               role="radio"
               aria-checked={active}
               onClick={() => {
-                onSelect(lang.code);
+                onSelect(item.code);
                 hapticSelection();
               }}
               className={`w-full flex items-center gap-3 px-3 text-left transition-colors ${
                 active ? `h-[49px] rounded-[20px] bg-[#FBF7EB] ${d("dark:bg-[#E85102]/15")}` : "h-[61px]"
               }`}
             >
-              <Image src={lang.flag} alt="" width={37} height={37} className="w-[37px] h-[37px] rounded-full object-cover shrink-0 bg-white" />
-              <span className={`flex-1 text-xl font-medium text-[#12110D] ${d("dark:text-white")}`}>{lang.name}</span>
+              <Image src={item.flag} alt="" width={37} height={37} className="w-[37px] h-[37px] rounded-full object-cover shrink-0 bg-white" />
+              <span className={`flex-1 text-xl font-medium text-[#12110D] ${d("dark:text-white")}`}>{item.name}</span>
               <span
                 aria-hidden="true"
                 className={`w-5 h-5 rounded-[28px] flex items-center justify-center shadow-[0_4px_20px_rgba(18,17,13,0.12)] ${
@@ -166,42 +157,32 @@ export function LanguageList({
             </button>
           );
         })}
-        {list.length === 0 && <p className="px-3 py-4 text-sm text-zinc-500">Hech narsa topilmadi</p>}
+        {list.length === 0 && <p className="px-3 py-4 text-sm text-zinc-500">{tr("Hech narsa topilmadi")}</p>}
       </div>
     </div>
   );
 }
 
-/** Tanlangan tilni saqlash. Hozircha ilova faqat o'zbek tilida — boshqalari "Tez orada". */
-export function applyLanguage(code: string): boolean {
-  if (code !== "uz") {
-    comingSoon("Bu til");
-    return false;
-  }
-  writeFlag(LANG_KEY, code);
-  return true;
-}
-
-export function savedLanguage(): string {
-  return readFlag(LANG_KEY) || "uz";
-}
-
 function LanguageScreen({ onNext }: { onNext: () => void }) {
-  const [selected, setSelected] = useState(savedLanguage);
+  const [selected, setSelected] = useState<Lang>(lang);
 
   return (
     <div className="fixed inset-0 z-[60] max-w-md mx-auto bg-white text-[#12110D] flex flex-col px-[18px] pt-[calc(var(--tg-safe-top)+16px)] pb-[calc(var(--tg-safe-bottom)+24px)]">
-      <h1 className="text-2xl leading-[30px] font-bold text-black">Tizim tilini tanlang</h1>
+      <h1 className="text-2xl leading-[30px] font-bold text-black">{tr("Tizim tilini tanlang")}</h1>
       <div className="mt-5">
         <LanguageList light selected={selected} onSelect={setSelected} />
       </div>
       <div className="flex-1" />
       <button
         type="button"
-        onClick={() => applyLanguage(selected) && onNext()}
+        onClick={() => {
+          // Til almashsa sahifa qayta yuklanadi; tanishtiruv qaytadan ko'rsatilmasin
+          writeFlag(ONBOARDED_KEY, "1");
+          if (!setLang(selected)) onNext();
+        }}
         className="w-full h-[55px] rounded-[20px] bg-[#E85102] text-[#FCFCFD] text-2xl font-medium active:scale-[0.99] transition-transform"
       >
-        Davom etish
+        {tr("Davom etish")}
       </button>
     </div>
   );
@@ -232,7 +213,7 @@ function AuthScreen() {
   if (loading) {
     return (
       <div className="fixed inset-0 z-[60] max-w-md mx-auto bg-white flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#E85102]" aria-label="Yuklanmoqda" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#E85102]" aria-label={tr("Yuklanmoqda")} />
       </div>
     );
   }
@@ -240,10 +221,10 @@ function AuthScreen() {
   // Telegram tashqarisida — kirish imkoni yo'q
   if (!isTelegram && !user) {
     return (
-      <ScreenShell title="Telegram orqali kiring" subtitle="Bazmly Telegram ilovasi ichida ishlaydi. Kirish uchun ilovani Telegram'da oching.">
+      <ScreenShell title={tr("Telegram orqali kiring")} subtitle={tr("Bazmly Telegram ilovasi ichida ishlaydi. Kirish uchun ilovani Telegram'da oching.")}>
         {BOT_URL && (
           <PrimaryButton onClick={() => openExternalLink(BOT_URL)} disabled={false}>
-            Telegram&apos;da ochish
+            {tr("Telegram'da ochish")}
           </PrimaryButton>
         )}
       </ScreenShell>
@@ -253,10 +234,10 @@ function AuthScreen() {
   // Telegram ichida, lekin kirish amalga oshmadi
   if (!user) {
     return (
-      <ScreenShell title="Telegram orqali kirish" subtitle="Bron qilish uchun Telegram akkauntingiz bilan kiring.">
+      <ScreenShell title={tr("Telegram orqali kirish")} subtitle={tr("Bron qilish uchun Telegram akkauntingiz bilan kiring.")}>
         {(error || telegramError) && <ErrorText>{error || telegramError}</ErrorText>}
-        <PrimaryButton disabled={busy} onClick={() => run(loginWithTelegram, "Telegram orqali kirib bo'lmadi")}>
-          {busy ? "Kirilmoqda..." : "Telegram orqali kirish"}
+        <PrimaryButton disabled={busy} onClick={() => run(loginWithTelegram, tr("Telegram orqali kirib bo'lmadi"))}>
+          {busy ? tr("Kirilmoqda...") : tr("Telegram orqali kirish")}
         </PrimaryButton>
       </ScreenShell>
     );
@@ -267,20 +248,20 @@ function AuthScreen() {
 
   const sharePhone = async () => {
     const contact = await requestTelegramContact();
-    if (!contact) throw new Error("Telefon raqami ulashilmadi. Bron qilish uchun raqam kerak.");
+    if (!contact) throw new Error(tr("Telefon raqami ulashilmadi. Bron qilish uchun raqam kerak."));
     await shareTelegramContact(contact);
   };
 
   // "Akkaunt yaratish": ism (kerak bo'lsa) va telefon raqami Telegram'dan
   return (
-    <ScreenShell title="Akkaunt yaratish" subtitle="Muassasa bron bo‘yicha siz bilan bog‘lanishi uchun telefon raqamingiz kerak.">
+    <ScreenShell title={tr("Akkaunt yaratish")} subtitle={tr("Muassasa bron bo‘yicha siz bilan bog‘lanishi uchun telefon raqamingiz kerak.")}>
       {needsName && (
         <label className="block">
-          <span className="sr-only">Ismingiz</span>
+          <span className="sr-only">{tr("Ismingiz")}</span>
           <input
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            placeholder="Ismingiz"
+            placeholder={tr("Ismingiz")}
             className="w-full h-[55px] px-4 rounded-[20px] border border-[#D0D5DD] bg-[#FDFAFE] text-xl font-medium text-[#101828] outline-none placeholder:text-[#98A2B3] focus:border-[#E85102]"
           />
         </label>
@@ -294,7 +275,7 @@ function AuthScreen() {
           {user.phone ? (
             <span className="text-[#101828] truncate">{formatPhone(user.phone).replace(/^\+998\s?/, "")}</span>
           ) : (
-            <span className="text-[#98A2B3] truncate">Telefon raqami</span>
+            <span className="text-[#98A2B3] truncate">{tr("Telefon raqami")}</span>
           )}
         </div>
       </div>
@@ -306,10 +287,10 @@ function AuthScreen() {
           run(async () => {
             if (needsName) await completeProfile({ first_name: firstName.trim() });
             if (needsPhone) await sharePhone();
-          }, "Akkaunt yaratib bo'lmadi")
+          }, tr("Akkaunt yaratib bo'lmadi"))
         }
       >
-        {busy ? "Kuting..." : needsPhone ? "Telegram raqamini ulashish" : "Davom etish"}
+        {busy ? tr("Kuting...") : needsPhone ? tr("Telegram raqamini ulashish") : tr("Davom etish")}
       </PrimaryButton>
     </ScreenShell>
   );

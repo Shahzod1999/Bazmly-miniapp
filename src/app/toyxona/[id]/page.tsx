@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
 import React, { useState, useEffect } from "react";
@@ -62,9 +63,9 @@ export default function ToyxonaDetailPage() {
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setToastMessage("Havola buferga nusxalandi!");
+      setToastMessage(tr("Havola buferga nusxalandi!"));
     } catch {
-      setToastMessage("Havolani nusxalab bo'lmadi");
+      setToastMessage(tr("Havolani nusxalab bo'lmadi"));
     }
   };
 
@@ -76,9 +77,9 @@ export default function ToyxonaDetailPage() {
     try {
       const res = await engagementService.toggleFavorite(venueId);
       setSavedOverride(res.is_favorite);
-      setToastMessage(res.is_favorite ? "Sevimlilarga saqlandi ❤️" : "Saqlanganlardan olib tashlandi");
+      setToastMessage(res.is_favorite ? tr("Sevimlilarga saqlandi ❤️") : tr("Saqlanganlardan olib tashlandi"));
     } catch (err) {
-      setToastMessage(errorMessage(err, "Saqlab bo'lmadi"));
+      setToastMessage(errorMessage(err, tr("Saqlab bo'lmadi")));
     }
   };
 
@@ -100,15 +101,15 @@ export default function ToyxonaDetailPage() {
     return (
       <div className="w-full min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="text-sm font-bold">
-          {detailQuery.state.status === "error" ? errorMessage(detailQuery.state.error, "To'yxona ma'lumotlarini yuklab bo'lmadi") : "To'yxona topilmadi"}
+          {detailQuery.state.status === "error" ? errorMessage(detailQuery.state.error, tr("To'yxona ma'lumotlarini yuklab bo'lmadi")) : tr("To'yxona topilmadi")}
         </p>
         <div className="flex gap-3">
           <button type="button" onClick={goBack} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
-            Orqaga
+            {tr("Orqaga")}
           </button>
           {detailQuery.state.status === "error" && (
             <button type="button" onClick={detailQuery.retry} className="px-5 py-3 rounded-2xl bg-[#E85102] text-white text-sm font-bold">
-              Qayta urinish
+              {tr("Qayta urinish")}
             </button>
           )}
         </div>
@@ -133,18 +134,18 @@ export default function ToyxonaDetailPage() {
   const discount = Number(venue.discount_percent || 0);
   const capacity =
     venue.capacity_min && venue.capacity_max
-      ? `${venue.capacity_min} - ${venue.capacity_max} gacha odam`
+      ? tr("{0} - {1} gacha odam", venue.capacity_min, venue.capacity_max)
       : venue.capacity_max
-      ? `${venue.capacity_max} gacha odam`
+      ? tr("{0} gacha odam", venue.capacity_max)
       : null;
   const cateringLabel =
     catering.state.status === "success"
       ? catering.state.data.length > 0
-        ? `${catering.state.data.length} ta paket`
-        : "Hali qo‘shilmagan"
+        ? tr("{0} ta paket", catering.state.data.length)
+        : tr("Hali qo‘shilmagan")
       : catering.state.status === "error"
-      ? "Yuklab bo‘lmadi"
-      : "Yuklanmoqda…";
+      ? tr("Yuklab bo‘lmadi")
+      : tr("Yuklanmoqda…");
   const address = `${venue.street}${venue.house_number ? `, ${venue.house_number}` : ""}`;
 
   return (
@@ -175,7 +176,7 @@ export default function ToyxonaDetailPage() {
           <button
             onClick={goBack}
             className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shadow-md"
-            aria-label="Orqaga"
+            aria-label={tr("Orqaga")}
           >
             <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
           </button>
@@ -183,14 +184,14 @@ export default function ToyxonaDetailPage() {
             <button
               onClick={handleShare}
               className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shadow-md"
-              aria-label="Ulashish"
+              aria-label={tr("Ulashish")}
             >
               <Share2 className="w-5 h-5" />
             </button>
             <button
               onClick={handleToggleSave}
               className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shadow-md"
-              aria-label="Saqlash"
+              aria-label={tr("Saqlash")}
             >
               <Bookmark
                 className={`w-5 h-5 ${isSaved ? "fill-[#E85102] text-[#E85102]" : "text-white"}`}
@@ -215,7 +216,7 @@ export default function ToyxonaDetailPage() {
                       : "border-white/80 opacity-85 hover:opacity-100"
                   }`}
                 >
-                  <Image src={thumb} alt={`${idx + 1}-rasm`} width={44} height={44} unoptimized className="w-full h-full object-cover" />
+                  <Image src={thumb} alt={tr("{0}-rasm", idx + 1)} width={44} height={44} unoptimized className="w-full h-full object-cover" />
                 </button>
               );
             })}
@@ -230,7 +231,7 @@ export default function ToyxonaDetailPage() {
           {discount > 0 ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF8EE] border border-[#A7E9BE] text-[#16A34A] text-xs font-semibold">
               <BadgePercent className="w-3.5 h-3.5" />
-              <span>{Math.round(discount)}% chegirma</span>
+              <span>{Math.round(discount)}{tr("% chegirma")}</span>
             </div>
           ) : (
             <span />
@@ -238,7 +239,7 @@ export default function ToyxonaDetailPage() {
 
           <div className="flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
             <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
-            <span>{rating ? `${rating} (${venue.reviews_count} ta sharh)` : "Hali baholanmagan"}</span>
+            <span>{rating ? tr("{0} ({1} ta sharh)", rating, venue.reviews_count) : tr("Hali baholanmagan")}</span>
           </div>
         </div>
 
@@ -249,7 +250,7 @@ export default function ToyxonaDetailPage() {
           </h1>
           <div className="flex items-center gap-1.5 text-sm font-bold text-[#16A34A] dark:text-[#22C55E]">
             <span className={`w-2 h-2 rounded-full ${detail.is_open_now ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />
-            <span className={detail.is_open_now ? "" : "text-zinc-500"}>{detail.is_open_now ? "Ochiq" : "Yopiq"}</span>
+            <span className={detail.is_open_now ? "" : "text-zinc-500"}>{detail.is_open_now ? tr("Ochiq") : tr("Yopiq")}</span>
           </div>
         </div>
 
@@ -269,7 +270,7 @@ export default function ToyxonaDetailPage() {
               <circle cx="12" cy="12" r="2" />
               <path d="M6 12h.01M18 12h.01" />
             </svg>
-            <span>{venue.base_price ? `${formatSom(venue.base_price)} · 1 kishi` : "Narx kelishiladi"}</span>
+            <span>{venue.base_price ? tr("{0} · 1 kishi", formatSom(venue.base_price)) : tr("Narx kelishiladi")}</span>
           </div>
 
           {capacity && (
@@ -283,7 +284,7 @@ export default function ToyxonaDetailPage() {
             <div className="flex items-center gap-2.5">
               <div className="inline-flex items-center gap-1 bg-[#16A34A] text-white px-2.5 py-0.5 rounded-lg text-xs font-bold">
                 <span className="text-xs font-black">%</span>
-                <span>Depozitlik{venue.deposit_percent ? ` (${Math.round(Number(venue.deposit_percent))}%)` : ""}</span>
+                <span>{tr("Depozitlik")}{venue.deposit_percent ? ` (${Math.round(Number(venue.deposit_percent))}%)` : ""}</span>
               </div>
             </div>
           )}
@@ -297,7 +298,7 @@ export default function ToyxonaDetailPage() {
         {/* Row 4: Jami narx & Band qilish Button */}
         <div className="pt-2 pb-1 flex items-center justify-between gap-4">
           <div>
-            <span className="text-xs text-zinc-400 block font-normal">Narx (1 kishi)</span>
+            <span className="text-xs text-zinc-400 block font-normal">{tr("Narx (1 kishi)")}</span>
             <span className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
               {venue.base_price ? formatSom(venue.base_price) : "—"}
             </span>
@@ -306,16 +307,16 @@ export default function ToyxonaDetailPage() {
             onClick={openBooking}
             className="px-6 py-3.5 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all shadow-md shadow-[#E85102]/25 cursor-pointer"
           >
-            <span>Band qilish</span>
+            <span>{tr("Band qilish")}</span>
             <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </div>
 
         {/* Row 5: Tavsif */}
         <div className="space-y-1.5 pt-2">
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">Tavsif</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">{tr("Tavsif")}</h2>
           <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            {venue.description || venue.tagline || "Tavsif hali qo'shilmagan."}
+            {venue.description || venue.tagline || tr("Tavsif hali qo'shilmagan.")}
           </p>
         </div>
 
@@ -332,7 +333,7 @@ export default function ToyxonaDetailPage() {
             <Utensils className="w-7 h-7" />
           </div>
           <div className="flex-1 min-w-0">
-            <span className="block text-sm font-bold text-zinc-900 dark:text-white">Menyu paketlari</span>
+            <span className="block text-sm font-bold text-zinc-900 dark:text-white">{tr("Menyu paketlari")}</span>
             <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               {cateringLabel}
             </span>

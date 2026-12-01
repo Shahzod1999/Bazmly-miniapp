@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -127,13 +128,13 @@ export default function FeedPage() {
         localStorage.setItem("feedDistrictId", String(selectedDistrictId));
       }
       setShowLocationSelect(false);
-      showToast("Manzil muvaffaqiyatli tasdiqlandi!");
+      showToast(tr("Manzil muvaffaqiyatli tasdiqlandi!"));
     }
   };
 
   const handleAutoLocationFeed = async () => {
     if (!navigator.geolocation) {
-      showToast("Geolokatsiya qo'llab-quvvatlanmaydi");
+      showToast(tr("Geolokatsiya qo'llab-quvvatlanmaydi"));
       return;
     }
     setLoadingGeo(true);
@@ -151,16 +152,16 @@ export default function FeedPage() {
           localStorage.setItem("feedLocation", formattedLoc);
           localStorage.setItem("feedDistrictId", String(nearest.district_id));
           setShowLocationSelect(false);
-          showToast(`Manzil aniqlandi: ${nearest.district_name}`);
+          showToast(tr("Manzil aniqlandi: {0}", nearest.district_name));
         } catch {
-          showToast("Eng yaqin tuman topilmadi");
+          showToast(tr("Eng yaqin tuman topilmadi"));
         } finally {
           setLoadingGeo(false);
         }
       },
       () => {
         setLoadingGeo(false);
-        showToast("Geolokatsiyaga ruxsat berilmadi");
+        showToast(tr("Geolokatsiyaga ruxsat berilmadi"));
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
@@ -204,7 +205,7 @@ export default function FeedPage() {
                 isDark ? "text-white" : "text-zinc-900"
               }`}
             >
-              Manzil
+              {tr("Manzil")}
             </h1>
             <div className="w-9 h-9" />
           </div>
@@ -228,16 +229,16 @@ export default function FeedPage() {
                 </div>
                 <div>
                   <span className={`text-xs font-bold block ${isDark ? "text-white" : "text-zinc-900"}`}>
-                    Joylashuvni avtomatik aniqlash (GPS)
+                    {tr("Joylashuvni avtomatik aniqlash (GPS)")}
                   </span>
-                  <span className="text-[10px] text-zinc-400">Eng yaqin viloyat va tuman</span>
+                  <span className="text-[10px] text-zinc-400">{tr("Eng yaqin viloyat va tuman")}</span>
                 </div>
               </button>
 
               {/* Qaysi viloyat */}
               <div className="space-y-2 text-left">
                 <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>
-                  Qaysi viloyat
+                  {tr("Qaysi viloyat")}
                 </label>
                 <div className="relative">
                   <button
@@ -252,7 +253,7 @@ export default function FeedPage() {
                         : "border-zinc-200 bg-zinc-100 text-zinc-900 hover:border-zinc-300"
                     }`}
                   >
-                    <span>{selectedRegionName || "Belgilash"}</span>
+                    <span>{selectedRegionName || tr("Belgilash")}</span>
                     <ChevronDown
                       className={`h-4.5 w-4.5 transition-transform duration-300 ${
                         isDark ? "text-white/40" : "text-zinc-400"
@@ -297,7 +298,7 @@ export default function FeedPage() {
               {/* Tumanni kiriting */}
               <div className="space-y-2 text-left">
                 <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>
-                  Tumanni kiriting
+                  {tr("Tumanni kiriting")}
                 </label>
                 <div className="relative">
                   <button
@@ -321,8 +322,8 @@ export default function FeedPage() {
                   >
                     <span>
                       {loadingGeo
-                        ? "Yuklanmoqda..."
-                        : selectedDistrictName || "Belgilash"}
+                        ? tr("Yuklanmoqda...")
+                        : selectedDistrictName || tr("Belgilash")}
                     </span>
                     <ChevronDown
                       className={`h-4.5 w-4.5 transition-transform duration-300 ${
@@ -370,7 +371,7 @@ export default function FeedPage() {
                   onClick={handleConfirmLocation}
                   className="w-full py-4 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-sm tracking-wide transition-all active:scale-98 shadow-lg shadow-[#E85102]/20 cursor-pointer"
                 >
-                  Tasdiqlash
+                  {tr("Tasdiqlash")}
                 </button>
               ) : (
                 <button
@@ -378,7 +379,7 @@ export default function FeedPage() {
                   onClick={() => setShowLocationSelect(false)}
                   className="w-full py-4 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-sm tracking-wide transition-all active:scale-98 shadow-lg shadow-[#E85102]/20 cursor-pointer"
                 >
-                  Ortga
+                  {tr("Ortga")}
                 </button>
               )}
             </div>
@@ -389,7 +390,7 @@ export default function FeedPage() {
         <div className={`flex flex-col flex-1 bg-[var(--background)] ${isDark ? "text-white" : "text-zinc-900"}`}>
           {/* Sarlavha (Figma: "Band qilingan" 20/Bold, shahar 16/Medium) */}
           <div className="flex items-center justify-between px-5 pt-4 h-[48px] box-content">
-            <h1 className={`text-xl leading-[22px] font-bold ${isDark ? "text-white" : "text-black"}`}>Band qilingan</h1>
+            <h1 className={`text-xl leading-[22px] font-bold ${isDark ? "text-white" : "text-black"}`}>{tr("Band qilingan")}</h1>
             <button
               type="button"
               onClick={() => setShowLocationSelect(true)}
@@ -398,7 +399,7 @@ export default function FeedPage() {
               }`}
             >
               <LocationPinIcon className="h-[19px] w-[19px] shrink-0" />
-              <span>{currentLocation.split(", ").pop()}</span>
+              <span>{tr(currentLocation.split(", ").pop() ?? "")}</span>
             </button>
           </div>
 
@@ -407,33 +408,33 @@ export default function FeedPage() {
             {!authLoading && !isAuthenticated ? (
               <div className="flex flex-col items-center justify-center py-20 gap-3 text-center">
                 <Ticket className="h-10 w-10 text-zinc-400" />
-                <p className="text-sm font-bold">Bronlaringizni ko&apos;rish uchun akkauntga kiring</p>
+                <p className="text-sm font-bold">{tr("Bronlaringizni ko'rish uchun akkauntga kiring")}</p>
                 <Link href="/login?next=%2Ffeed" className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold">
-                  Kirish
+                  {tr("Kirish")}
                 </Link>
               </div>
             ) : bookingsQuery.state.status === "error" ? (
               <div role="alert" className="flex flex-col items-center justify-center py-20 gap-3 text-center">
-                <p className="text-sm font-bold">Bronlarni yuklab bo&apos;lmadi</p>
+                <p className="text-sm font-bold">{tr("Bronlarni yuklab bo'lmadi")}</p>
                 <p className="text-xs text-zinc-400">{bookingsQuery.state.error.message}</p>
                 <button type="button" onClick={bookingsQuery.retry} className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold">
-                  Qayta urinish
+                  {tr("Qayta urinish")}
                 </button>
               </div>
             ) : loadingBookings ? (
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                <p className="text-xs text-zinc-400">Bronlar yuklanmoqda...</p>
+                <p className="text-xs text-zinc-400">{tr("Bronlar yuklanmoqda...")}</p>
               </div>
             ) : bookings.length > 0 ? (
               bookings.map((booking) => <BookingCard key={booking.id} booking={booking} dark={isDark} />)
             ) : (
               <div className="flex flex-col items-center justify-center py-20 gap-3 text-center">
                 <Ticket className="h-10 w-10 text-zinc-400" />
-                <p className="text-sm font-bold">Hali band qilingan joylar yo&apos;q</p>
-                <p className="text-xs text-zinc-400 max-w-xs">Restoran yoki to&apos;yxonani band qilganingizda shu yerda ko&apos;rinadi.</p>
+                <p className="text-sm font-bold">{tr("Hali band qilingan joylar yo'q")}</p>
+                <p className="text-xs text-zinc-400 max-w-xs">{tr("Restoran yoki to'yxonani band qilganingizda shu yerda ko'rinadi.")}</p>
                 <Link href="/" className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold">
-                  Joy tanlash
+                  {tr("Joy tanlash")}
                 </Link>
               </div>
             )}

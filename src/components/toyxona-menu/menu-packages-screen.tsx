@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useState } from "react";
 import { ArrowRight, ChevronLeft, Columns3, UtensilsCrossed } from "lucide-react";
 import { formatSom } from "@/lib/format";
@@ -45,7 +46,7 @@ export default function MenuPackagesScreen({
   onConfirm,
   onClose,
   onEditGuests,
-  confirmLabel = "Tanlash",
+  confirmLabel = tr("Tanlash"),
 }: MenuPackagesScreenProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [gallery, setGallery] = useState<{ id: string; index: number } | null>(null);
@@ -66,7 +67,7 @@ export default function MenuPackagesScreen({
     hapticSelection();
   };
 
-  const subtitle = [venueName, capacityMax ? `${capacityMax} kishigacha` : null].filter(Boolean).join(" · ");
+  const subtitle = [venueName, capacityMax ? tr("{0} kishigacha", capacityMax) : null].filter(Boolean).join(" · ");
 
   return (
     <div className="absolute inset-0 z-40 flex flex-col bg-[#F7F5F3] dark:bg-[#1E1E1E] text-zinc-900 dark:text-white animate-fade-in pt-[var(--tg-safe-top)] pb-[var(--tg-safe-bottom)]">
@@ -76,20 +77,20 @@ export default function MenuPackagesScreen({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Orqaga"
+            aria-label={tr("Orqaga")}
             className="w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-all cursor-pointer"
           >
             <ChevronLeft className="w-6 h-6 stroke-[2.2]" />
           </button>
           <div className="flex-1 min-w-0 text-center">
-            <h2 className="text-[17px] leading-[22px] font-bold">Menyu paketlari</h2>
+            <h2 className="text-[17px] leading-[22px] font-bold">{tr("Menyu paketlari")}</h2>
             {subtitle && <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={() => packages.length > 1 && setCompareOpen(true)}
             disabled={packages.length < 2}
-            aria-label="Paketlarni solishtirish"
+            aria-label={tr("Paketlarni solishtirish")}
             className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-0"
           >
             <Columns3 className="w-6 h-6" />
@@ -102,8 +103,8 @@ export default function MenuPackagesScreen({
         {guests > 0 && (
         <section className="px-4 py-3.5 rounded-2xl bg-white dark:bg-[#252528] shadow-[0_2px_12px_rgba(28,20,16,0.06)] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-[15px] font-bold">Mehmonlar soni: {guests} kishi</h3>
-            <p className="text-[13px] text-zinc-500 dark:text-zinc-400">Jami summa avtomatik hisoblanadi</p>
+            <h3 className="text-[15px] font-bold">{tr("Mehmonlar soni:")}{" "}{guests}{" "}{tr("kishi")}</h3>
+            <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{tr("Jami summa avtomatik hisoblanadi")}</p>
           </div>
           {onEditGuests && (
             <button
@@ -111,14 +112,14 @@ export default function MenuPackagesScreen({
               onClick={onEditGuests}
               className="shrink-0 h-9 px-3.5 rounded-full bg-[#F5F5F7] dark:bg-white/10 text-[13px] font-semibold cursor-pointer active:scale-95 transition-all"
             >
-              O‘zgartirish
+              {tr("O‘zgartirish")}
             </button>
           )}
         </section>
         )}
 
         {state.status === "loading" && (
-          <div className="space-y-4" aria-label="Yuklanmoqda">
+          <div className="space-y-4" aria-label={tr("Yuklanmoqda")}>
             {[0, 1].map((i) => (
               <div key={i} className="h-[340px] rounded-2xl bg-white dark:bg-[#252528] animate-pulse" />
             ))}
@@ -127,9 +128,9 @@ export default function MenuPackagesScreen({
 
         {state.status === "error" && (
           <div className="px-5 py-8 rounded-2xl bg-white dark:bg-[#252528] text-center space-y-3">
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Paketlarni yuklab bo‘lmadi.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{tr("Paketlarni yuklab bo‘lmadi.")}</p>
             <button type="button" onClick={state.retry} className="text-sm font-bold text-[#E85102] cursor-pointer">
-              Qayta urinish
+              {tr("Qayta urinish")}
             </button>
           </div>
         )}
@@ -139,9 +140,9 @@ export default function MenuPackagesScreen({
             <div className="w-14 h-14 rounded-2xl bg-[#FFF2EA] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center" aria-hidden="true">
               <UtensilsCrossed className="w-7 h-7" />
             </div>
-            <h3 className="text-base font-bold">Paketlar hali qo‘shilmagan</h3>
+            <h3 className="text-base font-bold">{tr("Paketlar hali qo‘shilmagan")}</h3>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              To‘yxona tayyor dasturxon paketlarini kiritgach, shu yerda chiqadi. Hozircha “O‘zimiz tayyorlaymiz” bilan bron qilishingiz mumkin.
+              {tr("To‘yxona tayyor dasturxon paketlarini kiritgach, shu yerda chiqadi. Hozircha “O‘zimiz tayyorlaymiz” bilan bron qilishingiz mumkin.")}
             </p>
           </div>
         )}
@@ -150,8 +151,8 @@ export default function MenuPackagesScreen({
           <>
             <div className="flex items-end justify-between gap-3">
               <div>
-                <h3 className="text-xl font-extrabold tracking-tight">{packages.length} ta paket</h3>
-                <p className="text-[13px] text-zinc-500 dark:text-zinc-400">Narxlar 1 kishi uchun, xizmat haqi bilan</p>
+                <h3 className="text-xl font-extrabold tracking-tight">{packages.length}{" "}{tr("ta paket")}</h3>
+                <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{tr("Narxlar 1 kishi uchun, xizmat haqi bilan")}</p>
               </div>
               {packages.length > 1 && (
                 <button
@@ -160,7 +161,7 @@ export default function MenuPackagesScreen({
                   className="shrink-0 h-11 px-3.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#252528] flex items-center gap-2 text-sm font-semibold cursor-pointer active:scale-95 transition-all"
                 >
                   <Columns3 className="w-5 h-5" />
-                  Solishtirish
+                  {tr("Solishtirish")}
                 </button>
               )}
             </div>
@@ -187,7 +188,7 @@ export default function MenuPackagesScreen({
         <div className="shrink-0 px-4 py-3 rounded-t-3xl bg-white dark:bg-[#252528] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-[13px] text-zinc-500 dark:text-zinc-400 truncate">
-              {guests > 0 ? `${selected.name} · ${guests} mehmon × ${formatSom(selected.pricePerGuest)}` : `${selected.name} · 1 kishi uchun`}
+              {guests > 0 ? tr("{0} · {1} mehmon × {2}", selected.name, guests, formatSom(selected.pricePerGuest)) : tr("{0} · 1 kishi uchun", selected.name)}
             </p>
             <p className="text-xl font-extrabold tracking-tight truncate">{formatSom(selected.pricePerGuest * Math.max(1, guests))}</p>
           </div>

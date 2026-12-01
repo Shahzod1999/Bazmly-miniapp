@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useState } from "react";
 import { useParams } from "next/navigation";
 import { venueService } from "@/lib/api";
@@ -40,7 +41,7 @@ export default function ToyxonaMenuPage() {
         selectedId={selectedId}
         onSelect={setSelectedId}
         onClose={goBack}
-        confirmLabel="Bron qilish"
+        confirmLabel={tr("Bron qilish")}
         onConfirm={goBack}
       />
     </div>

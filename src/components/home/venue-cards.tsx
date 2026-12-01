@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +47,7 @@ function StatusRow({ venue, small }: { venue: VenueListItem; small?: boolean }) 
   return (
     <div className={`flex items-center gap-1.5 ${small ? "text-xs" : "text-sm"} font-semibold ${open ? "text-[#16A34A] dark:text-[#22C55E]" : "text-zinc-500 dark:text-zinc-400"}`}>
       <span className={`${small ? "w-1.5 h-1.5" : "w-2 h-2"} rounded-full ${open ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />
-      <span>{open ? "Ochiq" : "Yopiq"}</span>
+      <span>{open ? tr("Ochiq") : tr("Yopiq")}</span>
     </div>
   );
 }
@@ -57,7 +58,7 @@ function DiscountBadge({ venue }: { venue: VenueListItem }) {
   return (
     <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16A34A] text-white text-xs font-bold shadow-md">
       <span className="w-3.5 h-3.5 rounded border border-white flex items-center justify-center text-xs leading-none font-black">%</span>
-      <span>{Math.round(discount)}% chegirma</span>
+      <span>{Math.round(discount)}{tr("% chegirma")}</span>
     </div>
   );
 }
@@ -89,7 +90,7 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
               <div className="flex items-center gap-1.5 text-sm shrink-0">
                 <Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                 <span className={`font-semibold ${dark ? "text-white" : "text-zinc-900"}`}>{rating}</span>
-                <span className={dark ? "text-zinc-400" : "text-zinc-500"}>({venue.reviews_count} ta sharh)</span>
+                <span className={dark ? "text-zinc-400" : "text-zinc-500"}>({venue.reviews_count}{" "}{tr("ta sharh)")}</span>
               </div>
             )}
           </div>
@@ -101,14 +102,14 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
               {distance && (
                 <div className={`flex items-center gap-1.5 text-sm font-normal ${dark ? "text-zinc-300" : "text-zinc-600"}`}>
                   <Map className="h-4 w-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <span>{distance} uzoqda</span>
+                  <span>{distance}{" "}{tr("uzoqda")}</span>
                 </div>
               )}
               {distance && venue.requires_deposit && <span className="text-zinc-300 dark:text-zinc-600 select-none">|</span>}
               {venue.requires_deposit && (
                 <div className="inline-flex items-center gap-1.5 bg-[#22C55E] text-white px-2.5 py-0.5 rounded-full text-xs font-semibold shadow-xs">
                   <div className="w-3.5 h-3.5 rounded-[4px] border-[1.2px] border-white flex items-center justify-center text-xs font-bold leading-none shrink-0">%</div>
-                  <span>Depozitlik</span>
+                  <span>{tr("Depozitlik")}</span>
                 </div>
               )}
             </div>
@@ -126,13 +127,13 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
               <div>
                 {price && (
                   <>
-                    <span className="text-xs text-zinc-400 block font-medium">Narx (1 kishi):</span>
+                    <span className="text-xs text-zinc-400 block font-medium">{tr("Narx (1 kishi):")}</span>
                     <span className="text-base font-extrabold text-[#E85102]">{price}</span>
                   </>
                 )}
               </div>
               <div className="py-2.5 px-5 rounded-full bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-md shadow-[#E85102]/25">
-                <span>Band qilish</span>
+                <span>{tr("Band qilish")}</span>
                 <ChevronRight className="w-3.5 h-3.5 stroke-[3]" />
               </div>
             </div>
@@ -185,13 +186,13 @@ export function GridVenueCard({ venue, isToyxona, dark }: CardProps) {
               : venue.requires_deposit && (
                   <div className="inline-flex items-center gap-1 bg-[#22C55E] text-white px-2 py-0.5 rounded-full text-xs font-semibold">
                     <span>%</span>
-                    <span>Depozit</span>
+                    <span>{tr("Depozit")}</span>
                   </div>
                 )}
           </div>
 
           <div className="w-full py-2 text-xs font-bold rounded-full flex items-center justify-center gap-1.5 bg-[#E85102] hover:bg-[#C94600] text-white active:scale-95 transition-all shadow-sm shadow-[#E85102]/20 mt-1">
-            <span>{isToyxona ? "Band qilish" : "Ko'rish"}</span>
+            <span>{isToyxona ? tr("Band qilish") : tr("Ko'rish")}</span>
             <ArrowRight className="h-3.5 w-3.5 stroke-[2.5] text-white" />
           </div>
         </div>

@@ -3,6 +3,7 @@
 // Figma "Sharhlar" (3905:44343) — "User Review" kartochkasi.
 // Figma'dagi komponent 1.65 baravar kichraytirilgan (matn 8.5–9px), shuning uchun shrift o'qiladigan
 // o'lchamga qaytarilgan; ranglar, joylashuv va tuzilish Figma'dagidek.
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import { useState } from "react";
 import type { ReviewListItem } from "@/lib/api";
@@ -13,7 +14,7 @@ export function ReviewCard({ review, dark }: { review: ReviewListItem; dark: boo
   const [expanded, setExpanded] = useState(false);
   const text = review.comment?.trim() ?? "";
   const long = text.length > 160;
-  const name = [review.author.first_name, review.author.last_name].filter(Boolean).join(" ") || "Foydalanuvchi";
+  const name = [review.author.first_name, review.author.last_name].filter(Boolean).join(" ") || tr("Foydalanuvchi");
   const ink = dark ? "text-white" : "text-[#323232]";
 
   return (
@@ -43,8 +44,8 @@ export function ReviewCard({ review, dark }: { review: ReviewListItem; dark: boo
             )}
             {review.is_verified && (
               <span
-                title="Tasdiqlangan"
-                aria-label="Tasdiqlangan"
+                title={tr("Tasdiqlangan")}
+                aria-label={tr("Tasdiqlangan")}
                 className={`shrink-0 h-5 px-1.5 rounded-[4px] text-xs flex items-center ${dark ? "bg-[#5C5C5C] text-white" : "bg-[#DDDAED] text-[#323232]"}`}
               >
                 ✓
@@ -68,7 +69,7 @@ export function ReviewCard({ review, dark }: { review: ReviewListItem; dark: boo
               onClick={() => setExpanded((v) => !v)}
               className={`self-end text-[13px] font-medium ${dark ? "text-[#B79CD6]" : "text-[#72479C]"}`}
             >
-              {expanded ? "Yopish" : "Ko‘proq o‘qish"}
+              {expanded ? tr("Yopish") : tr("Ko‘proq o‘qish")}
             </button>
           )}
         </div>

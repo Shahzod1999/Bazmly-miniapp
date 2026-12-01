@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { PhoneCheckResult, PhoneLogin, PhoneRegister, UserProfileUpdate, UserRead } from "@/lib/api/types";
 import { authService, userService, getAccessToken, getRefreshToken, clearTokens, isApiError } from "@/lib/api";
@@ -76,7 +77,7 @@ async function restoreSession(): Promise<SessionResult> {
       clearTokens();
       return {
         user: null,
-        telegramError: err instanceof Error ? err.message : "Telegram orqali kirib bo'lmadi",
+        telegramError: err instanceof Error ? err.message : tr("Telegram orqali kirib bo'lmadi"),
       };
     }
   }
@@ -135,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithTelegram = useCallback(async () => {
     const webApp = getTelegramWebApp();
-    if (!webApp) throw new Error("Ilova Telegram ichida ochilmagan");
+    if (!webApp) throw new Error(tr("Ilova Telegram ichida ochilmagan"));
     await authService.loginTelegram(webApp.initData);
     const profile = await userService.getMe();
     setUser(profile);

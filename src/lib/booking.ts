@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import type { VenueWorkingHoursRead } from "@/lib/api";
 import { addMinutes, parseISODate, toISODate } from "@/lib/format";
 
@@ -53,13 +54,13 @@ export function timeSlots(
 export type StatusTone = "success" | "warning" | "danger" | "muted";
 
 export const BOOKING_STATUS: Record<string, { label: string; tone: StatusTone }> = {
-  pending: { label: "Tasdiq kutilmoqda", tone: "warning" },
-  confirmed: { label: "Tasdiqlangan", tone: "success" },
-  checked_in: { label: "Kelgan", tone: "success" },
-  completed: { label: "Yakunlangan", tone: "muted" },
-  cancelled: { label: "Bekor qilingan", tone: "danger" },
-  rejected: { label: "Rad etilgan", tone: "danger" },
-  no_show: { label: "Kelinmagan", tone: "danger" },
+  pending: { label: tr("Tasdiq kutilmoqda"), tone: "warning" },
+  confirmed: { label: tr("Tasdiqlangan"), tone: "success" },
+  checked_in: { label: tr("Kelgan"), tone: "success" },
+  completed: { label: tr("Yakunlangan"), tone: "muted" },
+  cancelled: { label: tr("Bekor qilingan"), tone: "danger" },
+  rejected: { label: tr("Rad etilgan"), tone: "danger" },
+  no_show: { label: tr("Kelinmagan"), tone: "danger" },
 };
 
 export function bookingStatus(status: string): { label: string; tone: StatusTone } {

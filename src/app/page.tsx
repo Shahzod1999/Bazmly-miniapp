@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -249,7 +250,7 @@ export default function WelcomePage() {
     } catch (err) {
       if (request !== latestRequest.current) return;
       homeMemory.venues.delete(listKey);
-      setResult({ key: listKey, venues: [], error: err instanceof Error ? err.message : "Joylarni yuklab bo'lmadi" });
+      setResult({ key: listKey, venues: [], error: err instanceof Error ? err.message : tr("Joylarni yuklab bo'lmadi") });
     }
   }, [activeTab, searchQuery, selectedDistrictId, guestCountFilter, listKey]);
 
@@ -344,14 +345,14 @@ export default function WelcomePage() {
     localStorage.setItem("selectedDistrictName", label);
     setShowLocationSearch(false);
     setLocationSearchInput("");
-    setToastMessage(`Manzil tanlandi: ${label}`);
+    setToastMessage(tr("Manzil tanlandi: {0}", label));
 
   };
 
   // Auto GPS Location Handler
   const handleAutoLocation = async () => {
     if (!navigator.geolocation) {
-      setToastMessage("Geolokatsiya qo'llab-quvvatlanmaydi");
+      setToastMessage(tr("Geolokatsiya qo'llab-quvvatlanmaydi"));
       return;
     }
 
@@ -379,16 +380,16 @@ export default function WelcomePage() {
 
           setShowLocationSearch(false);
           setLocationSearchInput("");
-          setToastMessage(`Manzil aniqlandi: ${nearest.district_name}`);
+          setToastMessage(tr("Manzil aniqlandi: {0}", nearest.district_name));
         } catch {
-          setToastMessage("Eng yaqin tuman topilmadi");
+          setToastMessage(tr("Eng yaqin tuman topilmadi"));
         } finally {
           setGeoDetecting(false);
         }
       },
       () => {
         setGeoDetecting(false);
-        setToastMessage("Geolokatsiyaga ruxsat berilmadi");
+        setToastMessage(tr("Geolokatsiyaga ruxsat berilmadi"));
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
@@ -416,7 +417,7 @@ export default function WelcomePage() {
                 theme === "dark" ? "text-white" : "text-zinc-900"
               }`}
             >
-              Hayrli kun! {displayName}
+              {tr("Hayrli kun!")}{" "}{displayName}
             </h1>
 
             <Link
@@ -424,7 +425,7 @@ export default function WelcomePage() {
               className={`w-10 h-10 -mr-2 shrink-0 rounded-full flex items-center justify-center transition-all active:scale-95 ${
                 theme === "dark" ? "text-white/80 hover:text-white" : "text-zinc-900 hover:text-primary"
               }`}
-              aria-label="Bronlarim"
+              aria-label={tr("Bronlarim")}
             >
               <BookmarkCheck className="h-7 w-7 stroke-[1.6]" />
             </Link>
@@ -453,7 +454,7 @@ export default function WelcomePage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Qidirish"
+                  placeholder={tr("Qidirish")}
                   className={`w-full pl-2.5 pr-4 h-full bg-transparent text-base font-normal outline-none ${
                     theme === "dark"
                       ? "text-white placeholder:text-zinc-500"
@@ -477,7 +478,7 @@ export default function WelcomePage() {
                 className={`w-11 h-11 rounded-[14px] bg-[#E85102] hover:bg-[#C94600] text-white shadow-sm shadow-[#E85102]/20 transition-all active:scale-95 flex items-center justify-center cursor-pointer shrink-0 ${
                   guestCountFilter ? "ring-2 ring-white ring-offset-1" : ""
                 }`}
-                aria-label="Filter"
+                aria-label={tr("Filter")}
               >
                 <svg
                   className="w-6 h-6"
@@ -498,7 +499,7 @@ export default function WelcomePage() {
                 {selectedDistrictId !== null && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E85102]/10 border border-[#E85102]/20 text-[#E85102] text-xs font-bold">
                     <MapPin className="h-3 w-3" />
-                    <span className="truncate max-w-[140px]">{selectedDistrictName.split(", ").pop() || "Tuman"}</span>
+                    <span className="truncate max-w-[140px]">{tr(selectedDistrictName.split(", ").pop() || "Tuman")}</span>
                     <button
                       type="button"
                       onClick={() => handleSelectDistrict(null, "Toshkent shahri (Barcha tumanlar)")}
@@ -510,7 +511,7 @@ export default function WelcomePage() {
                 )}
                 {guestCountFilter && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E85102]/10 border border-[#E85102]/20 text-[#E85102] text-xs font-bold">
-                    <span>{guestCountFilter} kishi</span>
+                    <span>{guestCountFilter}{" "}{tr("kishi")}</span>
                     <button
                       type="button"
                       onClick={() => setGuestCountFilter(null)}
@@ -555,7 +556,7 @@ export default function WelcomePage() {
                         : "bg-white border-[#E85102] text-zinc-900 hover:bg-[#E85102]/5"
                     }`}
                   >
-                    {tab}
+                    {tr(tab)}
                   </button>
                 );
               })}
@@ -569,16 +570,16 @@ export default function WelcomePage() {
                     theme === "dark" ? "text-white" : "text-zinc-900"
                   }`}
                 >
-                  Eng yaxshi takliflar
+                  {tr("Eng yaxshi takliflar")}
                 </h2>
                 <button
                   type="button"
-                  onClick={() => comingSoon("Aksiyalar")}
+                  onClick={() => comingSoon(tr("Aksiyalar"))}
                   className={`text-sm font-medium hover:underline transition-colors ${
                     theme === "dark" ? "text-white/40" : "text-[#E85102]"
                   }`}
                 >
-                  Barchasini ko&apos;rish
+                  {tr("Barchasini ko'rish")}
                 </button>
               </div>
 
@@ -586,8 +587,8 @@ export default function WelcomePage() {
               <div className="relative group">
                 <button
                   type="button"
-                  aria-label="Aksiyalar"
-                  onClick={() => comingSoon("Aksiyalar")}
+                  aria-label={tr("Aksiyalar")}
+                  onClick={() => comingSoon(tr("Aksiyalar"))}
                   className={`block w-full aspect-[16/9] rounded-[20px] overflow-hidden border relative ${
                     theme === "dark" ? "bg-[#393939] border-white/5" : "bg-white border-zinc-100"
                   }`}
@@ -605,7 +606,7 @@ export default function WelcomePage() {
                       <Image
                         key={banner}
                         src={banner}
-                        alt={`Aksiya ${index + 1}`}
+                        alt={tr("Aksiya {0}", index + 1)}
                         fill
                         sizes="(max-width: 448px) 100vw, 448px"
                         priority={index === 0}
@@ -651,7 +652,7 @@ export default function WelcomePage() {
                     theme === "dark" ? "text-white" : "text-zinc-900"
                   }`}
                 >
-                  <span>{activeTab === "To'yxonalar" ? "Top to'yxonalar" : "Top Restoranlar"}</span>
+                  <span>{activeTab === "To'yxonalar" ? tr("Top to'yxonalar") : tr("Top Restoranlar")}</span>
                   {loadingVenues && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                 </h2>
               </div>
@@ -678,7 +679,7 @@ export default function WelcomePage() {
                     <div role="alert" className={`py-12 px-6 text-center space-y-3 rounded-3xl border border-dashed ${
                       theme === "dark" ? "border-white/10 bg-white/[0.02]" : "border-zinc-200 bg-zinc-50"
                     }`}>
-                      <h3 className="text-sm font-bold text-foreground dark:text-white">Joylarni yuklab bo&apos;lmadi</h3>
+                      <h3 className="text-sm font-bold text-foreground dark:text-white">{tr("Joylarni yuklab bo'lmadi")}</h3>
                       <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">{venuesError}</p>
                       <button
                         type="button"
@@ -688,7 +689,7 @@ export default function WelcomePage() {
                         }}
                         className="px-4 py-2.5 rounded-xl bg-[#E85102] hover:bg-[#C94600] text-white text-xs font-bold shadow-md shadow-[#E85102]/20 transition-all cursor-pointer"
                       >
-                        Qayta urinish
+                        {tr("Qayta urinish")}
                       </button>
                     </div>
                   );
@@ -704,14 +705,14 @@ export default function WelcomePage() {
                         <Search className="h-6 w-6" />
                       </div>
                       <h3 className="text-sm font-bold text-foreground dark:text-white">
-                        Mos keluvchi muassasa topilmadi
+                        {tr("Mos keluvchi muassasa topilmadi")}
                       </h3>
                       <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
                         {selectedDistrictId !== null
-                          ? "Tanlangan tumanda hali muassasalar mavjud emas. Barcha tumanlar bo'yicha ko'rishni xohlaysizmi?"
+                          ? tr("Tanlangan tumanda hali muassasalar mavjud emas. Barcha tumanlar bo'yicha ko'rishni xohlaysizmi?")
                           : searchQuery
-                          ? `"${searchQuery}" so'rovi bo'yicha hech qanday natija topilmadi.`
-                          : "Ushbu toifada hozircha muassasalar mavjud emas."}
+                          ? tr("\"{0}\" so'rovi bo'yicha hech qanday natija topilmadi.", searchQuery)
+                          : tr("Ushbu toifada hozircha muassasalar mavjud emas.")}
                       </p>
                       {(selectedDistrictId !== null || searchQuery || guestCountFilter) && (
                         <button
@@ -727,7 +728,7 @@ export default function WelcomePage() {
                           }}
                           className="px-4 py-2.5 rounded-xl bg-[#E85102] hover:bg-[#C94600] text-white text-xs font-bold shadow-md shadow-[#E85102]/20 transition-all cursor-pointer"
                         >
-                          Barcha muassasalarni ko&apos;rish
+                          {tr("Barcha muassasalarni ko'rish")}
                         </button>
                       )}
                     </div>
@@ -771,7 +772,7 @@ export default function WelcomePage() {
 
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold text-foreground/50 dark:text-zinc-500 uppercase tracking-widest">
-                Partiya sozlamalari
+                {tr("Partiya sozlamalari")}
               </span>
               <button
                 onClick={() => setShowPartySheet(false)}
@@ -782,7 +783,7 @@ export default function WelcomePage() {
             </div>
 
             <div className="space-y-3.5 text-left">
-              <h3 className="font-extrabold text-sm text-foreground dark:text-white">Partiya soni (mehmonlar)</h3>
+              <h3 className="font-extrabold text-sm text-foreground dark:text-white">{tr("Partiya soni (mehmonlar)")}</h3>
               <div className="flex justify-between items-center gap-3">
                 {[1, 2, 3, 4, 5, 8].map((num) => {
                   const isSelected = partySize === num;
@@ -805,7 +806,7 @@ export default function WelcomePage() {
 
             <div className="space-y-3.5 text-left">
               <h3 className="font-extrabold text-sm text-foreground dark:text-white">
-                Kun va vaqt <span className="text-xs font-semibold text-zinc-400">(saralash tez orada)</span>
+                {tr("Kun va vaqt")}{" "}<span className="text-xs font-semibold text-zinc-400">{tr("(saralash tez orada)")}</span>
               </h3>
 
               <div className="grid grid-cols-2 gap-6 py-4 bg-foreground/5 dark:bg-zinc-900/60 rounded-2xl relative border border-brand-light-border dark:border-white/5 overflow-hidden h-[120px] select-none">
@@ -832,7 +833,7 @@ export default function WelcomePage() {
                           isActive ? "text-foreground dark:text-white scale-110" : "text-foreground/40 dark:text-zinc-600"
                         }`}
                       >
-                        {day}
+                        {tr(day)}
                       </div>
                     );
                   })}
@@ -875,7 +876,7 @@ export default function WelcomePage() {
               }}
               className="w-full py-4.5 bg-[#E85102] hover:bg-[#C94600] text-white font-extrabold text-sm rounded-[24px] shadow-lg shadow-[#E85102]/20 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer"
             >
-              Izlash ({partySize} kishi)
+              {tr("Izlash (")}{partySize}{" "}{tr("kishi)")}
             </button>
           </div>
         </div>
@@ -902,7 +903,7 @@ export default function WelcomePage() {
                 type="text"
                 value={locationSearchInput}
                 onChange={(e) => setLocationSearchInput(e.target.value)}
-                placeholder="Viloyat yoki tuman qidirish..."
+                placeholder={tr("Viloyat yoki tuman qidirish...")}
                 className="w-full bg-transparent border-0 p-0 pl-2.5 text-sm font-bold text-foreground dark:text-white focus:ring-0 outline-none placeholder:text-foreground/30 dark:placeholder:text-zinc-600"
               />
               {locationSearchInput && (
@@ -932,9 +933,9 @@ export default function WelcomePage() {
             </div>
             <div>
               <span className="text-sm font-black text-foreground dark:text-white block">
-                {geoDetecting ? "Joylashuv aniqlanmoqda..." : "Manzilni avtomatik aniqlash"}
+                {geoDetecting ? tr("Joylashuv aniqlanmoqda...") : tr("Manzilni avtomatik aniqlash")}
               </span>
-              <span className="text-[10px] text-zinc-400">GPS koordinata orqali eng yaqin tuman</span>
+              <span className="text-[10px] text-zinc-400">{tr("GPS koordinata orqali eng yaqin tuman")}</span>
             </div>
           </button>
 
@@ -956,8 +957,8 @@ export default function WelcomePage() {
                     <Globe className="h-4.5 w-4.5" />
                   </div>
                   <div className="text-left">
-                    <span className="text-sm font-bold block">Barcha tumanlar</span>
-                    <span className="text-[10px] opacity-60">Barcha restoran va to&apos;yxonalarni ko&apos;rish</span>
+                    <span className="text-sm font-bold block">{tr("Barcha tumanlar")}</span>
+                    <span className="text-[10px] opacity-60">{tr("Barcha restoran va to'yxonalarni ko'rish")}</span>
                   </div>
                 </div>
                 {selectedDistrictId === null && <Check className="h-4 w-4 text-[#E85102]" />}
@@ -967,7 +968,7 @@ export default function WelcomePage() {
             {recentLocations.length > 0 && !locationSearchInput.trim() && (
               <div className="space-y-2.5">
                 <h3 className="text-xs font-extrabold text-foreground/40 dark:text-zinc-400 tracking-wider uppercase">
-                  Oxirgi manzillar
+                  {tr("Oxirgi manzillar")}
                 </h3>
                 <div className="space-y-1">
                   {recentLocations.map((loc) => (
@@ -987,7 +988,7 @@ export default function WelcomePage() {
             {/* Barcha viloyatlar va tumanlar */}
             <div className="space-y-3">
               <h3 className="text-xs font-extrabold text-foreground/40 dark:text-zinc-400 tracking-wider uppercase">
-                {locationSearchInput.trim() ? "Qidiruv natijalari" : "Viloyatlar va tumanlar"}
+                {locationSearchInput.trim() ? tr("Qidiruv natijalari") : tr("Viloyatlar va tumanlar")}
               </h3>
 
               <div className="space-y-2">
@@ -1037,7 +1038,7 @@ export default function WelcomePage() {
                             {isLoadingDistricts ? (
                               <div className="py-4 flex items-center justify-center gap-2 text-xs text-zinc-400">
                                 <Loader2 className="h-4 w-4 animate-spin text-[#E85102]" />
-                                <span>Tumanlar yuklanmoqda...</span>
+                                <span>{tr("Tumanlar yuklanmoqda...")}</span>
                               </div>
                             ) : districts.length > 0 ? (
                               districts.map((district) => {
@@ -1059,7 +1060,7 @@ export default function WelcomePage() {
                                 );
                               })
                             ) : (
-                              <p className="py-2 text-center text-xs text-zinc-400">Tumanlar topilmadi</p>
+                              <p className="py-2 text-center text-xs text-zinc-400">{tr("Tumanlar topilmadi")}</p>
                             )}
                           </div>
                         )}

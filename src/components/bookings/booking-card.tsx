@@ -2,6 +2,7 @@
 
 // Figma "Joylar" (2265:1986) — band qilingan joy kartochkasi.
 // Ro'yxat endpoint'ida yo'q ma'lumotlar (rasm, telefon, manzil, chek raqami) joy va bron tafsilotlaridan olinadi.
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,12 +13,12 @@ import { formatPhone, formatTime, parseISODate } from "@/lib/format";
 import { ClockIcon, LocationIcon, PhoneIcon } from "@/components/nav-icons";
 
 export const STATUS_TEXT: Record<string, string> = {
-  pending: "Tasdiq kutilmoqda",
-  confirmed: "Band qilish tasdiqlandi",
-  checked_in: "Mehmon keldi",
-  completed: "Yakunlangan",
-  cancelled: "Bekor qilingan",
-  no_show: "Kelinmadi",
+  pending: tr("Tasdiq kutilmoqda"),
+  confirmed: tr("Band qilish tasdiqlandi"),
+  checked_in: tr("Mehmon keldi"),
+  completed: tr("Yakunlangan"),
+  cancelled: tr("Bekor qilingan"),
+  no_show: tr("Kelinmadi"),
 };
 
 const ACTIVE = new Set(["pending", "confirmed"]);
@@ -45,9 +46,9 @@ function useTimeLeft(date: string, start: string, enabled: boolean): string | nu
   const days = Math.floor(mins / 1440);
   const hours = Math.floor((mins % 1440) / 60);
   const rest = mins % 60;
-  if (days > 0) return `${days} kun ${hours} soat`;
-  if (hours > 0) return `${hours} soat ${rest} daqiqa`;
-  return `${rest} daqiqa`;
+  if (days > 0) return tr("{0} kun {1} soat", days, hours);
+  if (hours > 0) return tr("{0} soat {1} daqiqa", hours, rest);
+  return tr("{0} daqiqa", rest);
 }
 
 function Row({ label, children, dark }: { label: string; children: React.ReactNode; dark: boolean }) {
@@ -96,7 +97,7 @@ export function BookingCard({ booking, dark }: { booking: BookingListItem; dark:
             <div className="flex items-center gap-2">
               <span className={venue?.is_open_now === false ? "text-zinc-400 font-bold" : "text-[#3ACD3F] font-bold flex items-center gap-1.5"}>
                 {venue?.is_open_now !== false && <span className="w-1.5 h-1.5 rounded-full bg-[#39CC3F]" aria-hidden="true" />}
-                {venue ? (venue.is_open_now ? "Ochiq" : "Yopiq") : "…"}
+                {venue ? (venue.is_open_now ? tr("Ochiq") : tr("Yopiq")) : "…"}
               </span>
             </div>
             {venue?.venue.phone && (
@@ -117,9 +118,9 @@ export function BookingCard({ booking, dark }: { booking: BookingListItem; dark:
 
       {/* Bron tafsilotlari */}
       <div className="mt-[15px] flex flex-col gap-2.5">
-        <Row label="Holat" dark={dark}>{STATUS_TEXT[booking.status] ?? booking.status}</Row>
-        {detail?.receipt_number && <Row label="Chek raqami:" dark={dark}>{detail.receipt_number}</Row>}
-        <Row label="Belgilandi:" dark={dark}>
+        <Row label={tr("Holat")} dark={dark}>{STATUS_TEXT[booking.status] ?? booking.status}</Row>
+        {detail?.receipt_number && <Row label={tr("Chek raqami:")} dark={dark}>{detail.receipt_number}</Row>}
+        <Row label={tr("Belgilandi:")} dark={dark}>
           <span className="inline-flex items-center gap-1.5">
             {formatTime(booking.start_time)}
             <span className={`w-1 h-1 rounded-full ${dark ? "bg-white" : "bg-[#1E1E1E]"}`} aria-hidden="true" />
@@ -127,15 +128,15 @@ export function BookingCard({ booking, dark }: { booking: BookingListItem; dark:
           </span>
         </Row>
         {booking.table_number ? (
-          <Row label="Stol raqami:" dark={dark}>{booking.table_number} - stol</Row>
+          <Row label={tr("Stol raqami:")} dark={dark}>{booking.table_number}{" "}{tr("- stol")}</Row>
         ) : (
-          <Row label="Mehmonlar:" dark={dark}>{booking.guests_count} kishi</Row>
+          <Row label={tr("Mehmonlar:")} dark={dark}>{booking.guests_count}{" "}{tr("kishi")}</Row>
         )}
-        {venue?.venue.phone && <Row label="Restoran raqami:" dark={dark}>{formatPhone(venue.venue.phone)}</Row>}
+        {venue?.venue.phone && <Row label={tr("Restoran raqami:")} dark={dark}>{formatPhone(venue.venue.phone)}</Row>}
 
         {timeLeft && (
           <div className="mt-[5px] h-9 px-6 flex items-center justify-between rounded-[40px] border border-[#E85102] text-[#E85102] text-base leading-[22px]">
-            <span>Qoldi:</span>
+            <span>{tr("Qoldi:")}</span>
             <span className="flex items-center gap-2.5 font-semibold">
               <ClockIcon className="h-6 w-6" />
               {timeLeft}

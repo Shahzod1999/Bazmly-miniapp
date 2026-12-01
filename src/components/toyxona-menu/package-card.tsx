@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import React, { useState } from "react";
 import { Check, ChevronDown, ChevronRight, Images, List, UtensilsCrossed, Users } from "lucide-react";
@@ -65,7 +66,7 @@ export default function PackageCard({
               key={`${photo.src}-${idx}`}
               type="button"
               onClick={() => onOpenPhoto(idx)}
-              aria-label={`${pkg.name} paketi — ${idx + 1}-rasmni kattalashtirish`}
+              aria-label={tr("{0} paketi — {1}-rasmni kattalashtirish", pkg.name, idx + 1)}
               className="relative w-full h-full shrink-0 snap-start cursor-zoom-in"
             >
               <Image src={photo.src} alt={photo.caption} fill unoptimized sizes="(max-width: 480px) 100vw, 448px" className="object-cover" />
@@ -76,7 +77,7 @@ export default function PackageCard({
         {pkg.tableSize && (
           <span className="pointer-events-none absolute left-3 bottom-3 h-[26px] px-2.5 rounded-lg bg-[#1C1410]/70 text-white text-xs font-semibold flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" />
-            {pkg.tableSize} kishilik stol
+            {pkg.tableSize}{" "}{tr("kishilik stol")}
           </span>
         )}
         <span className="pointer-events-none absolute right-3 bottom-3 h-[26px] px-2.5 rounded-lg bg-[#1C1410]/70 text-white text-xs font-semibold flex items-center gap-1.5">
@@ -93,7 +94,7 @@ export default function PackageCard({
               <h3 className="text-[17px] leading-6 font-bold text-zinc-900 dark:text-white">{pkg.name}</h3>
               {pkg.popular && (
                 <span className="h-5 px-2 inline-flex items-center rounded-md bg-[#FFF2EA] text-[#E85102] dark:bg-[#E85102]/15 dark:text-[#E85102] text-xs font-semibold">
-                  Ommabop
+                  {tr("Ommabop")}
                 </span>
               )}
             </div>
@@ -105,7 +106,7 @@ export default function PackageCard({
             onClick={onSelect}
             disabled={!available}
             aria-pressed={selected}
-            aria-label={`${pkg.name} paketini tanlash`}
+            aria-label={tr("{0} paketini tanlash", pkg.name)}
             className="w-11 h-11 -mt-2 -mr-2.5 shrink-0 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span
@@ -121,7 +122,7 @@ export default function PackageCard({
         </div>
 
         <div className="flex items-baseline gap-1.5 mt-3">
-          <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">1 kishi —</span>
+          <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{tr("1 kishi —")}</span>
           <span className="text-[22px] leading-7 font-extrabold tracking-tight text-[#E85102] dark:text-[#E85102]">
             {formatSom(pkg.pricePerGuest)}
           </span>
@@ -131,22 +132,22 @@ export default function PackageCard({
           <Users className="w-4 h-4" />
           {pkg.minGuests > 0 && (
             <>
-              <span>Kamida {pkg.minGuests} mehmon</span>
+              <span>{tr("Kamida")}{" "}{pkg.minGuests}{" "}{tr("mehmon")}</span>
               <span aria-hidden="true">·</span>
             </>
           )}
-          <span>{pkg.items.length} band</span>
+          <span>{pkg.items.length}{" "}{tr("band")}</span>
         </div>
 
         {!available && (
           <p className="mt-3 px-3 py-2.5 rounded-xl bg-[#FFF2EA] dark:bg-[#E85102]/10 text-[13px] font-semibold text-[#C94600] dark:text-[#FF8A4C]">
-            Bu paket kamida {pkg.minGuests} mehmon uchun. Siz {guests} mehmon tanlagansiz.
+            {tr("Bu paket kamida")}{" "}{pkg.minGuests}{" "}{tr("mehmon uchun. Siz")}{" "}{guests}{" "}{tr("mehmon tanlagansiz.")}
           </p>
         )}
 
         {guests > 0 && available && (
           <div className="mt-3 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-white/5 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{guests} mehmon uchun</span>
+            <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{guests}{" "}{tr("mehmon uchun")}</span>
             <span className="text-[15px] font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">
               {formatSom(pkg.pricePerGuest * guests)}
             </span>
@@ -161,7 +162,7 @@ export default function PackageCard({
           aria-controls={itemsId}
           className="mt-3 w-full h-12 border-t border-zinc-100 dark:border-white/10 flex items-center justify-between text-sm font-semibold text-zinc-900 dark:text-white cursor-pointer"
         >
-          <span>Ichidagi taomlar</span>
+          <span>{tr("Ichidagi taomlar")}</span>
           <ChevronDown className={`w-5 h-5 transition-transform ${expanded ? "rotate-180" : ""}`} />
         </button>
         )}
@@ -172,7 +173,7 @@ export default function PackageCard({
               <div key={group.label ?? "boshqa"}>
                 {/* Bo'limlarga ajratilmagan (eski) paketda sarlavha kerak emas */}
                 {pkg.groups.some((g) => g.label) && (
-                  <h4 className="mb-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{group.label ?? "Boshqa"}</h4>
+                  <h4 className="mb-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{tr(group.label ?? "Boshqa")}</h4>
                 )}
                 <ul className="space-y-2.5">
                   {group.dishes.map((dish) => (
@@ -194,7 +195,7 @@ export default function PackageCard({
             className="mt-1 mb-4 w-full h-11 px-3.5 rounded-xl bg-[#FFF2EA] dark:bg-[#E85102]/10 text-[#B03D00] dark:text-[#FF8A4C] flex items-center gap-2 text-sm font-bold active:scale-[0.99] transition-all cursor-pointer"
           >
             <List className="w-[18px] h-[18px]" />
-            <span className="flex-1 text-left">To‘liq menyu · {pkg.items.length} band</span>
+            <span className="flex-1 text-left">{tr("To‘liq menyu ·")}{" "}{pkg.items.length}{" "}{tr("band")}</span>
             <ChevronRight className="w-[18px] h-[18px]" />
           </button>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { use, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -45,11 +46,11 @@ interface Props {
 
 
 // Figma stepper (Select date 55:1006): 4 bosqich, 24px doiralar, 88px oraliq, 2px chiziq
-const STEPS = ["Restoranni belgilang", "Kun va vaqtni belgilang", "Menu", "Ma‘lumotlarni tasdiqlash"];
+const STEPS = [tr("Restoranni belgilang"), tr("Kun va vaqtni belgilang"), tr("Menu"), tr("Ma‘lumotlarni tasdiqlash")];
 
 function ProgressBar({ step }: { step: number }) {
   return (
-    <div className="relative mx-auto w-[288px] h-[67px] select-none" aria-label={`${step}-bosqich, jami ${STEPS.length}`}>
+    <div className="relative mx-auto w-[288px] h-[67px] select-none" aria-label={tr("{0}-bosqich, jami {1}", step, STEPS.length)}>
       <span className="absolute left-2 right-2 top-[12px] h-0.5 bg-[#DADADA] dark:bg-white/10" aria-hidden="true" />
       <span
         className="absolute left-2 top-[12px] h-0.5 bg-[#E85102] transition-all duration-300"
@@ -191,10 +192,10 @@ function BookingContent({ id }: { id: string }) {
   if (detailQuery.state.status === "error") {
     return (
       <div className="flex flex-col items-center justify-center gap-4 px-6 py-24 text-center">
-        <p className="text-sm font-bold text-zinc-700 dark:text-zinc-200">Muassasa ma&apos;lumotlarini yuklab bo&apos;lmadi</p>
+        <p className="text-sm font-bold text-zinc-700 dark:text-zinc-200">{tr("Muassasa ma'lumotlarini yuklab bo'lmadi")}</p>
         <p className="text-xs text-zinc-500">{detailQuery.state.error.message}</p>
         <button type="button" onClick={detailQuery.retry} className="px-5 py-3 rounded-2xl bg-[#E85102] text-white text-sm font-bold">
-          Qayta urinish
+          {tr("Qayta urinish")}
         </button>
       </div>
     );
@@ -210,13 +211,13 @@ function BookingContent({ id }: { id: string }) {
   const handleCompletePayment = async () => {
     if (!selectedDate || !selectedTime || !endTime || !selectedTable) {
       setBookingStep("params");
-      triggerToast("Sana, vaqt va stolni tanlang");
+      triggerToast(tr("Sana, vaqt va stolni tanlang"));
       return;
     }
     const phoneDigits = digitsOnly(phoneNumber);
     if (!fullName.trim() || phoneDigits.length < 9) {
       setBookingStep("details");
-      triggerToast("Ism va telefon raqamini to'liq kiriting");
+      triggerToast(tr("Ism va telefon raqamini to'liq kiriting"));
       return;
     }
     setLoading(true);
@@ -235,9 +236,9 @@ function BookingContent({ id }: { id: string }) {
       });
       setCreatedBookingDetail(detailRes);
       setBookingStep("ticket");
-      triggerToast("Bron yuborildi!");
+      triggerToast(tr("Bron yuborildi!"));
     } catch (err) {
-      setSubmitError(errorMessage(err, "Bron qilishda xatolik yuz berdi"));
+      setSubmitError(errorMessage(err, tr("Bron qilishda xatolik yuz berdi")));
     } finally {
       setLoading(false);
     }
@@ -258,7 +259,7 @@ function BookingContent({ id }: { id: string }) {
           type="button"
           onClick={goBack}
           className="w-8 h-8 flex items-center justify-center text-black dark:text-white active:scale-90 transition-transform cursor-pointer"
-          aria-label="Orqaga"
+          aria-label={tr("Orqaga")}
         >
           <ArrowLeftIcon className="w-8 h-8" />
         </button>
@@ -285,11 +286,11 @@ function BookingContent({ id }: { id: string }) {
           <div className="mt-[30px] flex flex-col gap-[30px] text-left">
             {/* Necha kishi uchun */}
             <div className="px-6 flex items-center justify-between gap-6">
-              <h3 className="text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">Necha kishi uchun</h3>
+              <h3 className="text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("Necha kishi uchun")}</h3>
               <div className="flex items-center gap-4">
                 <button
                   type="button"
-                  aria-label="Kamaytirish"
+                  aria-label={tr("Kamaytirish")}
                   onClick={() => setGuests((prev) => Math.max(1, prev - 1))}
                   className="w-9 h-9 rounded-[14px] bg-[#F2F2F2] dark:bg-white/10 text-black dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                 >
@@ -298,7 +299,7 @@ function BookingContent({ id }: { id: string }) {
                 <span className="min-w-[18px] text-center text-2xl leading-[22px] font-semibold text-black dark:text-white">{guests}</span>
                 <button
                   type="button"
-                  aria-label="Ko'paytirish"
+                  aria-label={tr("Ko'paytirish")}
                   onClick={() => setGuests((prev) => prev + 1)}
                   className="w-9 h-9 rounded-2xl bg-[#F2F2F2] dark:bg-white/10 text-black dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                 >
@@ -310,18 +311,18 @@ function BookingContent({ id }: { id: string }) {
             {/* Joyni belgilash (stol) */}
             <div className="flex flex-col gap-6">
               <div className="px-5 flex items-center justify-between">
-                <h3 className="text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">Joyni belgilash</h3>
+                <h3 className="text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("Joyni belgilash")}</h3>
                 {loadingTables && <Loader2 className="h-4 w-4 animate-spin text-[#E85102]" />}
               </div>
               <div className="px-5 flex items-center gap-5 min-h-[86px] overflow-x-auto scrollbar-none">
-                {!tablesKey && <p className="text-base text-[#B3B3B3]">Avval sana va vaqtni tanlang</p>}
+                {!tablesKey && <p className="text-base text-[#B3B3B3]">{tr("Avval sana va vaqtni tanlang")}</p>}
                 {tablesQuery.state.status === "error" && (
                   <button type="button" onClick={tablesQuery.retry} className="text-base font-bold text-[#E85102]">
-                    Stollarni yuklab bo&apos;lmadi. Qayta urinish
+                    {tr("Stollarni yuklab bo'lmadi. Qayta urinish")}
                   </button>
                 )}
                 {tablesQuery.state.status === "success" && freeTables.length === 0 && (
-                  <p className="text-base text-[#B3B3B3]">Bu vaqtda bo&apos;sh stol yo&apos;q</p>
+                  <p className="text-base text-[#B3B3B3]">{tr("Bu vaqtda bo'sh stol yo'q")}</p>
                 )}
                 {freeTables.map((table) => {
                   const isSelected = selectedTable === table.id;
@@ -331,7 +332,7 @@ function BookingContent({ id }: { id: string }) {
                       type="button"
                       onClick={() => setSelectedTable(table.id)}
                       aria-pressed={isSelected}
-                      aria-label={`${table.number}-stol, ${table.seats} o'rin`}
+                      aria-label={tr("{0}-stol, {1} o'rin", table.number, table.seats)}
                       className={`shrink-0 h-[86px] min-w-[57px] px-4 rounded-xl flex items-center justify-center text-[40px] leading-[22px] font-bold transition-colors active:scale-95 cursor-pointer ${
                         isSelected ? "bg-[#E85102] text-white" : "text-[#E85102]"
                       }`}
@@ -345,7 +346,7 @@ function BookingContent({ id }: { id: string }) {
 
             {/* Sanani belgilash */}
             <div className="flex flex-col gap-6">
-              <h3 className="px-5 text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">Sanani belgilash</h3>
+              <h3 className="px-5 text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("Sanani belgilash")}</h3>
               <div className="px-5 flex gap-3 overflow-x-auto scrollbar-none">
                 {dates.map((iso) => {
                   const d = parseISODate(iso);
@@ -374,10 +375,10 @@ function BookingContent({ id }: { id: string }) {
 
             {/* Vaqtni belgilash */}
             <div className="flex flex-col gap-6">
-              <h3 className="px-5 text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">Vaqtni belgilash</h3>
+              <h3 className="px-5 text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("Vaqtni belgilash")}</h3>
               <div className="px-5 flex gap-3 overflow-x-auto scrollbar-none min-h-[44px]">
-                {!selectedDate && <p className="text-base text-[#B3B3B3] self-center">Avval sanani tanlang</p>}
-                {selectedDate && times.length === 0 && <p className="text-base text-[#B3B3B3] self-center">Bu kuni bo&apos;sh vaqt yo&apos;q</p>}
+                {!selectedDate && <p className="text-base text-[#B3B3B3] self-center">{tr("Avval sanani tanlang")}</p>}
+                {selectedDate && times.length === 0 && <p className="text-base text-[#B3B3B3] self-center">{tr("Bu kuni bo'sh vaqt yo'q")}</p>}
                 {times.map((t) => {
                   const isSelected = selectedTime === t;
                   return (
@@ -408,7 +409,7 @@ function BookingContent({ id }: { id: string }) {
               type="button"
               onClick={() => {
                 if (!selectedDate || !selectedTime || !selectedTable) {
-                  triggerToast("Sana, vaqt va stolni tanlang");
+                  triggerToast(tr("Sana, vaqt va stolni tanlang"));
                   return;
                 }
                 setBookingStep("details");
@@ -417,7 +418,7 @@ function BookingContent({ id }: { id: string }) {
                 selectedDate && selectedTime && selectedTable ? "bg-[#E85102]" : "bg-[#FADCCC]"
               }`}
             >
-              Keyingisi
+              {tr("Keyingisi")}
             </button>
           </div>
         </div>
@@ -429,10 +430,10 @@ function BookingContent({ id }: { id: string }) {
           <ProgressBar step={4} />
 
           <div className="mt-10 px-6 flex flex-col gap-8 text-left">
-            <h1 className="text-2xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">Ma&apos;lumotlarni to&apos;ldiring</h1>
+            <h1 className="text-2xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("Ma'lumotlarni to'ldiring")}</h1>
 
             <label className="flex flex-col gap-6">
-              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">Ism/Familiya</span>
+              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">{tr("Ism/Familiya")}</span>
               <span className="flex flex-col gap-6">
                 <span className="flex items-center gap-3">
                   <UserIcon className="w-6 h-6 shrink-0 text-[#292D32] dark:text-white" />
@@ -441,7 +442,7 @@ function BookingContent({ id }: { id: string }) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full bg-transparent p-0 text-xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white outline-none placeholder:text-[#1F1F1F] dark:placeholder:text-white/40"
-                    placeholder="Ism/Familiya"
+                    placeholder={tr("Ism/Familiya")}
                   />
                 </span>
                 <span className="h-px bg-[#D9D9D9] dark:bg-white/10" />
@@ -449,7 +450,7 @@ function BookingContent({ id }: { id: string }) {
             </label>
 
             <label className="flex flex-col gap-6">
-              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">Telefon raqam</span>
+              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">{tr("Telefon raqam")}</span>
               <span className="flex flex-col gap-6">
                 <span className="flex items-center gap-3">
                   <CallIcon className="w-6 h-6 shrink-0 text-[#292D32] dark:text-white" />
@@ -466,10 +467,9 @@ function BookingContent({ id }: { id: string }) {
             </label>
 
             <div className="flex flex-col gap-6">
-              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">Ma&apos;lumot</span>
+              <span className="text-base leading-[22px] text-[#1F1F1F] dark:text-white/80">{tr("Ma'lumot")}</span>
               <p className="rounded-2xl bg-[#F2F2F2] dark:bg-white/10 p-6 text-base leading-[26px] text-[#1F1F1F] dark:text-white">
-                Band qilingan vaqtgacha yetib kelishingizni so&apos;raymiz. Kechikish {venueDetail?.venue.late_grace_minutes ?? 15} daqiqadan oshsa, band avtomatik
-                bekor qilinishi mumkin.
+                {tr("Band qilingan vaqtgacha yetib kelishingizni so'raymiz. Kechikish")}{" "}{venueDetail?.venue.late_grace_minutes ?? 15}{" "}{tr("daqiqadan oshsa, band avtomatik bekor qilinishi mumkin.")}
               </p>
             </div>
           </div>
@@ -482,7 +482,7 @@ function BookingContent({ id }: { id: string }) {
               disabled={!fullName.trim() || digitsOnly(phoneNumber).length < 9}
               className="w-full h-14 rounded-[64px] text-xl leading-[22px] font-bold text-white bg-[#E85102] disabled:bg-[#FADCCC] transition-colors active:scale-[0.98] cursor-pointer"
             >
-              Keyingisi
+              {tr("Keyingisi")}
             </button>
           </div>
         </div>
@@ -494,7 +494,7 @@ function BookingContent({ id }: { id: string }) {
           <ProgressBar step={4} />
 
           <div className="mt-10 px-6 flex flex-col gap-8">
-            <h1 className="text-2xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">To&apos;lov usuli</h1>
+            <h1 className="text-2xl leading-[22px] font-bold text-[#1F1F1F] dark:text-white">{tr("To'lov usuli")}</h1>
 
             <div className="flex flex-col gap-4">
               {/* Karta */}
@@ -502,30 +502,30 @@ function BookingContent({ id }: { id: string }) {
                 <CardIcon className="w-[41px] h-[41px] text-[#E85102]" />
                 <button
                   type="button"
-                  onClick={() => comingSoon("Onlayn to'lov")}
+                  onClick={() => comingSoon(tr("Onlayn to'lov"))}
                   className="h-11 px-3.5 rounded-[20px] bg-[#FF6A00] text-white flex items-center gap-2.5 self-start shadow-[0_0_60px_rgba(255,255,255,0.5)] active:scale-[0.98] transition-transform cursor-pointer"
                 >
                   <span className="w-[27px] h-[27px] rounded-full bg-white text-black flex items-center justify-center">
                     <PlusIcon className="w-[13px] h-[13px]" />
                   </span>
-                  <span className="text-xl leading-[22px] font-medium">Karta qo&apos;shish</span>
+                  <span className="text-xl leading-[22px] font-medium">{tr("Karta qo'shish")}</span>
                 </button>
               </div>
 
               {/* To'lov tafsilotlari */}
               <div className="rounded-[20px] bg-[#F2F2F2] dark:bg-white/10 px-3.5 py-3 flex flex-col gap-5">
                 <div className="flex flex-col gap-1.5 px-0.5">
-                  <span className="text-sm leading-8 font-medium text-[#181818] dark:text-white">To&apos;lov</span>
+                  <span className="text-sm leading-8 font-medium text-[#181818] dark:text-white">{tr("To'lov")}</span>
                   <button
                     type="button"
-                    onClick={() => comingSoon("Promokodlar")}
+                    onClick={() => comingSoon(tr("Promokodlar"))}
                     className="flex items-center justify-between gap-4 cursor-pointer"
                   >
                     <span className="flex items-center gap-4">
                       <span className="w-7 h-7 rounded-[17.5px] bg-[#742CFF] text-white flex items-center justify-center">
                         <PercentSquareIcon className="w-[18px] h-[18px]" />
                       </span>
-                      <span className="text-xl leading-8 font-semibold text-black dark:text-white">Promokod</span>
+                      <span className="text-xl leading-8 font-semibold text-black dark:text-white">{tr("Promokod")}</span>
                     </span>
                     <ArrowRightIcon className="w-5 h-5 rotate-90 text-black dark:text-white" />
                   </button>
@@ -534,16 +534,16 @@ function BookingContent({ id }: { id: string }) {
                 <div className="rounded-[10px] bg-white dark:bg-[#2C2C2E] px-2 py-1.5">
                   <div className="px-1.5 py-1.5 flex flex-col gap-1">
                     <span className="text-xs leading-[17px] text-[#494949] dark:text-white/60">
-                      {dateLabel(selectedDate)} • {selectedTime} · {guests} kishi{selectedTableInfo ? ` · ${selectedTableInfo.number}-stol` : ""}
+                      {dateLabel(selectedDate)} • {selectedTime} · {guests}{" "}{tr("kishi")}{selectedTableInfo ? tr(" · {0}-stol", selectedTableInfo.number) : ""}
                     </span>
                     <span className="flex items-center justify-between gap-3">
-                      <span className="text-base leading-[22px] text-[#181818] dark:text-white">Jami to&apos;lov:</span>
+                      <span className="text-base leading-[22px] text-[#181818] dark:text-white">{tr("Jami to'lov:")}</span>
                       <span className="text-xl leading-7 font-semibold text-[#181818] dark:text-white">
-                        {preorderCount > 0 ? formatPrice(preorderTotal) : "Muassasada"}
+                        {preorderCount > 0 ? formatPrice(preorderTotal) : tr("Muassasada")}
                       </span>
                     </span>
                     {preorderCount > 0 && (
-                      <span className="text-xs leading-[17px] text-[#494949] dark:text-white/60">Oldindan buyurtma: {preorderCount} ta</span>
+                      <span className="text-xs leading-[17px] text-[#494949] dark:text-white/60">{tr("Oldindan buyurtma:")}{" "}{preorderCount}{" "}{tr("ta")}</span>
                     )}
                   </div>
                 </div>
@@ -569,12 +569,12 @@ function BookingContent({ id }: { id: string }) {
               {loading ? (
                 <>
                   <Loader2 className="animate-spin h-5 w-5" />
-                  Bron qilinmoqda...
+                  {tr("Bron qilinmoqda...")}
                 </>
               ) : submitError ? (
-                "Qayta urinish"
+                tr("Qayta urinish")
               ) : (
-                "Tasdiqlash va band qilish"
+                tr("Tasdiqlash va band qilish")
               )}
             </button>
           </div>
@@ -596,7 +596,7 @@ function BookingContent({ id }: { id: string }) {
                 <h3 className="text-lg font-black text-white leading-tight">{venueName}</h3>
 
                 <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold text-white/80 mt-1">
-                  {venueDetail?.is_open_now ? <span className="text-[#10B981]">Ochiq</span> : <span>Yopiq</span>}
+                  {venueDetail?.is_open_now ? <span className="text-[#10B981]">{tr("Ochiq")}</span> : <span>{tr("Yopiq")}</span>}
                 </div>
               </div>
             </div>
@@ -615,33 +615,33 @@ function BookingContent({ id }: { id: string }) {
 
               <div className="space-y-3 text-xs text-left">
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold">Holat:</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Holat:")}</span>
                   <span className={`font-extrabold ${createdBooking?.status === "confirmed" ? "text-emerald-600 dark:text-emerald-400" : "text-[#E85102]"}`}>
                     {createdBooking ? bookingStatus(createdBooking.status).label : ""}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold">Chek raqami:</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Chek raqami:")}</span>
                   <span className="text-zinc-900 dark:text-white font-extrabold font-mono">
                     {createdBooking?.receipt_number}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold">Belgilandi:</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Belgilandi:")}</span>
                   <span className="text-zinc-900 dark:text-white font-extrabold">
                     {createdBooking ? `${formatTime(createdBooking.start_time)} • ${formatDate(createdBooking.booking_date)}` : ""}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 font-semibold">Stol raqami:</span>
-                  <span className="text-zinc-900 dark:text-white font-extrabold">{selectedTableInfo ? `${selectedTableInfo.number} - stol` : "—"}</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Stol raqami:")}</span>
+                  <span className="text-zinc-900 dark:text-white font-extrabold">{selectedTableInfo ? tr("{0} - stol", selectedTableInfo.number) : "—"}</span>
                 </div>
 
                 <div className="flex justify-between items-center pt-1.5">
-                  <span className="text-zinc-500 font-semibold">Jami summa:</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Jami summa:")}</span>
                   <div className="px-3 py-1 bg-[#E85102] text-white font-black rounded-lg text-xs tracking-wide shadow-md shadow-[#E85102]/15">
                     {formatPrice(createdBooking?.total_amount ?? 0)}
                   </div>
@@ -666,7 +666,7 @@ function BookingContent({ id }: { id: string }) {
                 className="px-4.5 py-3 rounded-full bg-[#E85102]/10 border border-[#E85102]/20 flex items-center gap-2.5 text-[#E85102] hover:bg-[#E85102]/20 active:scale-95 transition-all text-[11px] font-extrabold uppercase tracking-wide cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>QR kod orqali ko&apos;rish</span>
+                <span>{tr("QR kod orqali ko'rish")}</span>
               </button>
             </div>
           </div>
@@ -676,7 +676,7 @@ function BookingContent({ id }: { id: string }) {
               href="/feed"
               className="w-full py-4 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-extrabold text-sm tracking-wide transition-all active:scale-[0.98] shadow-lg shadow-[#E85102]/20 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Band qilingan joylarga o&apos;tish</span>
+              <span>{tr("Band qilingan joylarga o'tish")}</span>
               <ChevronRight className="h-4 w-4" />
             </Link>
 
@@ -684,7 +684,7 @@ function BookingContent({ id }: { id: string }) {
               onClick={() => router.push("/")}
               className="w-full py-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/5 hover:border-zinc-300 dark:hover:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-bold text-xs tracking-wide transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Bosh sahifaga qaytish</span>
+              <span>{tr("Bosh sahifaga qaytish")}</span>
             </button>
           </div>
         </div>
@@ -702,7 +702,7 @@ function BookingContent({ id }: { id: string }) {
 
             <div className="text-center">
               <p className="text-zinc-900 text-xs font-black tracking-tight leading-relaxed">
-                Ushbu QR kodni sotuvchiga ko&apos;rsating
+                {tr("Ushbu QR kodni sotuvchiga ko'rsating")}
               </p>
               <p className="text-zinc-400 font-mono text-[10px] mt-1">
                 {createdBooking?.ticket_code}
@@ -716,7 +716,7 @@ function BookingContent({ id }: { id: string }) {
             onClick={() => setBookingStep("ticket")}
             className="w-full py-4.5 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white font-extrabold text-sm tracking-wide transition-all active:scale-[0.98] shadow-xl shadow-[#E85102]/20 select-none shrink-0 cursor-pointer"
           >
-            Ortga
+            {tr("Ortga")}
           </button>
         </div>
       )}

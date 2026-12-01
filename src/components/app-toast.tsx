@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle, Clock } from "lucide-react";
 
@@ -19,7 +20,7 @@ export function showToast(message: string, tone: ToastTone = "success") {
 
 /** Backend'da hali yo'q funksiyalar uchun */
 export function comingSoon(feature?: string) {
-  showToast(feature ? `${feature} tez orada qo'shiladi` : "Tez orada", "info");
+  showToast(feature ? tr("{0} tez orada qo'shiladi", feature) : tr("Tez orada"), "info");
 }
 
 export default function AppToast() {

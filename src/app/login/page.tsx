@@ -1,11 +1,12 @@
 "use client";
 
+import { lang, setLang, tr, type Lang } from "@/lib/i18n";
 import { errorMessage } from "@/lib/use-api";
 import React, { Suspense, useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { comingSoon } from "@/components/app-toast";
-import { LanguageList, applyLanguage, savedLanguage } from "@/components/onboarding/onboarding-flow";
+import { LanguageList } from "@/components/onboarding/onboarding-flow";
 import { useTheme } from "@/components/theme-provider";
 import {
   Globe,
@@ -74,7 +75,6 @@ function LoginContent() {
   const [saving, setLoading] = useState(false);
   
   // Registration / Profile States
-  const [selectedLang, setSelectedLang] = useState(savedLanguage);
   const nextParam = useSearchParams().get("next");
   const nextPath = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
 
@@ -99,7 +99,7 @@ function LoginContent() {
   const [showHistory, setShowHistory] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [tempLanguage, setTempLanguage] = useState("uz");
+  const [tempLanguage, setTempLanguage] = useState<Lang>(lang);
 
   // Cards Management States
 
@@ -161,11 +161,11 @@ function LoginContent() {
 
   const handleSaveProfile = async () => {
     if (!editName.trim()) {
-      showToast("Ism va familiyangiz bo'sh bo'lishi mumkin emas!");
+      showToast(tr("Ism va familiyangiz bo'sh bo'lishi mumkin emas!"));
       return;
     }
     const nameParts = editName.trim().split(/\s+/);
-    const firstName = nameParts[0] || "Foydalanuvchi";
+    const firstName = nameParts[0] || tr("Foydalanuvchi");
     const lastName = nameParts.slice(1).join(" ") || "";
     const cleanLocation = editLocation.trim() || "Tashkent, Tashkent city";
     setLoading(true);
@@ -174,12 +174,12 @@ function LoginContent() {
         first_name: firstName,
         last_name: lastName,
       });
-      showToast("Profil muvaffaqiyatli saqlandi!");
+      showToast(tr("Profil muvaffaqiyatli saqlandi!"));
       setLocation(cleanLocation);
       localStorage.setItem("location", cleanLocation);
       setIsEditing(false);
     } catch (err) {
-      showToast(errorMessage(err, "Profilni saqlashda xatolik!"));
+      showToast(errorMessage(err, tr("Profilni saqlashda xatolik!")));
     } finally {
       setLoading(false);
     }
@@ -190,9 +190,9 @@ function LoginContent() {
     try {
       await deleteAccount();
       setActiveModal(null);
-      showToast("Akkaunt muvaffaqiyatli o'chirildi.");
+      showToast(tr("Akkaunt muvaffaqiyatli o'chirildi."));
     } catch (err) {
-      showToast(errorMessage(err, "Akkauntni o'chirishda xatolik yuz berdi."));
+      showToast(errorMessage(err, tr("Akkauntni o'chirishda xatolik yuz berdi.")));
     } finally {
       setLoading(false);
     }
@@ -201,7 +201,7 @@ function LoginContent() {
   const handleLogout = async () => {
     await logout();
     setActiveModal(null);
-    showToast("Akkauntdan chiqildi.");
+    showToast(tr("Akkauntdan chiqildi."));
   };
 
 
@@ -211,35 +211,35 @@ function LoginContent() {
 
   const menuItems = [
     {
-      label: "Xabarlar",
+      label: tr("Xabarlar"),
       icon: BellIcon,
       action: () => setShowMessages(true),
     },
     {
-      label: "Mening kartalarim",
+      label: tr("Mening kartalarim"),
       icon: WalletIcon,
-      action: () => comingSoon("Kartalar"),
+      action: () => comingSoon(tr("Kartalar")),
     },
     {
-      label: "Tarix",
+      label: tr("Tarix"),
       icon: ClockIcon,
       action: () => setShowHistory(true),
     },
     {
-      label: "Tillar",
+      label: tr("Tillar"),
       icon: LanguageIcon,
       action: () => {
-        setTempLanguage(selectedLang || "uz");
+        setTempLanguage(lang);
         setShowLanguages(true);
       },
     },
     {
-      label: "Yordam",
+      label: tr("Yordam"),
       icon: HelpIcon,
       action: () => setShowHelp(true),
     },
     {
-      label: "Chiqish",
+      label: tr("Chiqish"),
       icon: LogoutIcon,
       action: () => setActiveModal("logout_profile"),
     },
@@ -279,7 +279,7 @@ function LoginContent() {
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Til sozlamalari</h1>
+                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Til sozlamalari")}</h1>
                 <div className="w-9 h-9" />
               </div>
 
@@ -288,8 +288,8 @@ function LoginContent() {
                 <div className="space-y-6">
                   {/* Subtitle */}
                   <div className="space-y-1 text-left">
-                    <h2 className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white" : "text-zinc-900"}`}>Ilovani o&apos;zingizga qulay</h2>
-                    <p className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white/95" : "text-zinc-800"}`}>tilda boshqaring</p>
+                    <h2 className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Ilovani o'zingizga qulay")}</h2>
+                    <p className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white/95" : "text-zinc-800"}`}>{tr("tilda boshqaring")}</p>
                   </div>
 
                   {/* Til ro'yxati (Figma) */}
@@ -301,13 +301,12 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (!applyLanguage(tempLanguage)) return;
-                      setSelectedLang(tempLanguage);
+                      if (setLang(tempLanguage)) return; // sahifa yangi tilda qayta yuklanadi
                       setShowLanguages(false);
                     }}
                     className="w-full py-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold text-sm tracking-wide transition-all active:scale-98 shadow-lg shadow-primary/20"
                   >
-                    Tasdiqlash
+                    {tr("Tasdiqlash")}
                   </button>
                 </div>
               </main>
@@ -325,7 +324,7 @@ function LoginContent() {
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Xabarlar</h1>
+                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Xabarlar")}</h1>
                 <div className="w-9 h-9" />
               </div>
 
@@ -333,8 +332,8 @@ function LoginContent() {
               <main className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-6 max-w-md mx-auto w-full text-left">
                 {/* Subtitle */}
                 <div className="space-y-1">
-                  <h2 className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white" : "text-zinc-900"}`}>Ilovamiz bo&apos;yicha yangiliklarni</h2>
-                  <p className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white/95" : "text-zinc-800"}`}>kuzatib boring</p>
+                  <h2 className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Ilovamiz bo'yicha yangiliklarni")}</h2>
+                  <p className={`text-xl font-bold tracking-tight leading-tight ${isDark ? "text-white/95" : "text-zinc-800"}`}>{tr("kuzatib boring")}</p>
                 </div>
 
                 {/* Notifications List (API) */}
@@ -357,7 +356,7 @@ function LoginContent() {
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
-                  <h1 className={`text-xl font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Band qilingan</h1>
+                  <h1 className={`text-xl font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Band qilingan")}</h1>
                 </div>
                 
                 {/* Location pin with Toshkent */}
@@ -395,7 +394,7 @@ function LoginContent() {
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
-                  <h1 className={`text-xl font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Yordam markazi</h1>
+                  <h1 className={`text-xl font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Yordam markazi")}</h1>
                 </div>
               </div>
 
@@ -411,17 +410,17 @@ function LoginContent() {
                     <HelpCircle className="h-6 w-6" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Qanday yordam bera olamiz?</h2>
+                    <h2 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Qanday yordam bera olamiz?")}</h2>
                     <p className={`text-xs leading-relaxed font-medium ${isDark ? "text-white/60" : "text-zinc-650"}`}>
-                      BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilish bo&apos;yicha savollaringizga javob oling.
+                      {tr("BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilish bo'yicha savollaringizga javob oling.")}
                     </p>
                   </div>
                 </div>
 
                 {/* FAQ Header */}
                 <div className="space-y-1 mt-1">
-                  <h3 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Tez-tez beriladigan savollar</h3>
-                  <p className={`text-xs font-medium ${isDark ? "text-white/40" : "text-zinc-500"}`}>Eng ko&apos;p beriladigan savollarga javoblar</p>
+                  <h3 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Tez-tez beriladigan savollar")}</h3>
+                  <p className={`text-xs font-medium ${isDark ? "text-white/40" : "text-zinc-500"}`}>{tr("Eng ko'p beriladigan savollarga javoblar")}</p>
                 </div>
 
                 {/* FAQ Accordions List */}
@@ -467,7 +466,7 @@ function LoginContent() {
                   isDark ? "bg-[#221A15] border-[#E85102]/10" : "bg-[#E85102]/5 border-[#E85102]/15"
                 }`}>
                   <div className="space-y-1">
-                    <h4 className={`text-sm font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Savolingizga javob topmadingizmi?</h4>
+                    <h4 className={`text-sm font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Savolingizga javob topmadingizmi?")}</h4>
                     <p className={`text-[11px] leading-relaxed font-medium ${isDark ? "text-white/60" : "text-zinc-650"}`}>
                       Bizning mijozlarni qo&apos;llab-quvvatlash xizmati mutaxassislarimiz haftada 7 kun, 24 soat davomida sizga tezkor yordam berishga tayyor.
                     </p>
@@ -482,7 +481,7 @@ function LoginContent() {
                     <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24">
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15.82-.77 4.47-1.09 6.16-.13.72-.4 1-.66 1.03-.57.05-1-.38-1.55-.74-.86-.57-1.34-.86-2.18-1.41-.97-.64-.34-.99.21-1.56.14-.15 2.65-2.42 2.7-2.63.01-.03.01-.13-.05-.18-.06-.05-.14-.03-.21-.02-.09.02-1.54.98-4.36 2.88-.41.28-.79.42-1.12.41-.37-.01-1.08-.21-1.61-.38-.65-.21-1.17-.32-1.12-.68.02-.19.28-.38.77-.57 3.01-1.31 5.02-2.18 6.03-2.6 2.87-1.19 3.47-1.4 3.86-1.4.08 0 .28.02.4.12.1.09.13.21.14.31.01.07-.01.2-.02.26z"/>
                     </svg>
-                    <span>Qo&apos;llab-quvvatlash xizmati (Telegram)</span>
+                    <span>{tr("Qo'llab-quvvatlash xizmati (Telegram)")}</span>
                   </a>
                 </div>
               </main>
@@ -505,7 +504,7 @@ function LoginContent() {
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Sozlamalar</h1>
+                <h1 className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Sozlamalar")}</h1>
                 <div className="w-9 h-9" />
               </div>
 
@@ -516,7 +515,7 @@ function LoginContent() {
                   <div className="relative w-36 h-36 rounded-full overflow-hidden border-2 border-white/10 shadow-2xl bg-zinc-800">
                     <ProfileAvatar avatarUrl={user?.avatar_url ?? null} name={userFullName} />
                   </div>
-                  <button type="button" aria-label="Rasm yuklash" onClick={() => comingSoon("Rasm yuklash")} className="absolute bottom-1 right-1 bg-white text-zinc-800 p-2.5 rounded-full shadow-lg border border-white/10 cursor-pointer hover:bg-zinc-100 transition-colors flex items-center justify-center">
+                  <button type="button" aria-label={tr("Rasm yuklash")} onClick={() => comingSoon(tr("Rasm yuklash"))} className="absolute bottom-1 right-1 bg-white text-zinc-800 p-2.5 rounded-full shadow-lg border border-white/10 cursor-pointer hover:bg-zinc-100 transition-colors flex items-center justify-center">
                     <svg className="h-4.5 w-4.5 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                       <circle cx="12" cy="13" r="4"/>
@@ -530,12 +529,12 @@ function LoginContent() {
                 <div className="w-full space-y-5">
                   {/* Name field */}
                   <div className="space-y-2 text-left">
-                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>Ism/Familiya</label>
+                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>{tr("Ism/Familiya")}</label>
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Ism va familiya"
+                      placeholder={tr("Ism va familiya")}
                       className={`w-full px-4 py-3.5 rounded-xl border text-sm font-medium outline-none focus:border-primary/50 transition-colors ${
                         isDark ? "border-white/10 bg-[#393939] text-white" : "border-zinc-200 bg-zinc-100 text-zinc-900 focus:bg-white"
                       }`}
@@ -544,13 +543,13 @@ function LoginContent() {
 
                   {/* Phone field */}
                   <div className="space-y-2 text-left">
-                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>Telefon raqam</label>
+                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>{tr("Telefon raqam")}</label>
                     <input
                       type="text"
                       value={editPhone}
                       readOnly
                       aria-readonly="true"
-                      placeholder="Telefon raqami ulanmagan"
+                      placeholder={tr("Telefon raqami ulanmagan")}
                       className={`w-full px-4 py-3.5 rounded-xl border text-sm font-medium outline-none focus:border-primary/50 transition-colors ${
                         isDark ? "border-white/10 bg-[#393939] text-white" : "border-zinc-200 bg-zinc-100 text-zinc-900 focus:bg-white"
                       }`}
@@ -559,7 +558,7 @@ function LoginContent() {
 
                   {/* Location field */}
                   <div className="space-y-2 text-left">
-                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>Manzil</label>
+                    <label className={`block text-xs font-semibold ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>{tr("Manzil")}</label>
                     <div className="relative">
                       <select
                         value={editLocation}
@@ -568,10 +567,10 @@ function LoginContent() {
                           isDark ? "border-white/10 bg-[#393939] text-white" : "border-zinc-200 bg-zinc-100 text-zinc-900"
                         }`}
                       >
-                        <option value="Tashkent, Tashkent city">Toshkent</option>
-                        <option value="Samarkand, Samarkand region">Samarqand</option>
-                        <option value="Bukhara, Bukhara region">Buxoro</option>
-                        <option value="Andijan, Andijan region">Andijon</option>
+                        <option value="Tashkent, Tashkent city">{tr("Toshkent")}</option>
+                        <option value="Samarkand, Samarkand region">{tr("Samarqand")}</option>
+                        <option value="Bukhara, Bukhara region">{tr("Buxoro")}</option>
+                        <option value="Andijan, Andijan region">{tr("Andijon")}</option>
                       </select>
                       <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-zinc-400">
                         <ChevronDown className="h-4.5 w-4.5" />
@@ -582,7 +581,7 @@ function LoginContent() {
                   {/* Danger zone */}
                   <div className="pt-2">
                     <span className="block text-red-400 text-xs font-semibold uppercase tracking-wider text-left mb-2">
-                      Xavfli zona
+                      {tr("Xavfli zona")}
                     </span>
                     <button
                       type="button"
@@ -595,7 +594,7 @@ function LoginContent() {
                         <span className="p-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center">
                           <Trash2 className="h-4.5 w-4.5" />
                         </span>
-                        <span className={`text-sm font-bold ${isDark ? "text-white/90" : "text-zinc-900"}`}>Akkauntni o&apos;chirish</span>
+                        <span className={`text-sm font-bold ${isDark ? "text-white/90" : "text-zinc-900"}`}>{tr("Akkauntni o'chirish")}</span>
                       </div>
                       <ChevronRight className={`h-4.5 w-4.5 ${isDark ? "text-white/30" : "text-zinc-400"}`} />
                     </button>
@@ -611,7 +610,7 @@ function LoginContent() {
               <main className="flex-1 flex flex-col items-center justify-start pt-4 pb-6 px-5 max-w-md mx-auto w-full">
                 {/* Figma "Settings" (2329:2147): sarlavha, 150px avatar, ism, joylashuv, 2 tugma, ro'yxat kartasi */}
                 <h1 className={`h-8 flex items-center text-xl leading-[22px] font-bold ${isDark ? "text-white" : "text-black"}`}>
-                  Sozlamalar
+                  {tr("Sozlamalar")}
                 </h1>
 
                 <div className="mt-6 flex flex-col items-center text-center">
@@ -620,7 +619,7 @@ function LoginContent() {
                   </div>
 
                   <h2 className={`mt-2 text-lg leading-[23px] font-semibold ${isDark ? "text-white" : "text-black"}`}>
-                    {userFullName || "Foydalanuvchi"}
+                    {userFullName || tr("Foydalanuvchi")}
                   </h2>
                   <div className={`mt-[11px] flex items-center justify-center gap-2.5 text-[13px] font-medium ${isDark ? "text-white/70" : "text-black"}`}>
                     <LocationPinIcon className="h-[19px] w-[19px] shrink-0" />
@@ -639,13 +638,13 @@ function LoginContent() {
                         isDark ? "border-white/20 text-white" : "bg-white border-[#E85102] text-[#E85102]"
                       }`}
                     >
-                      Tahrirlash
+                      {tr("Tahrirlash")}
                     </button>
                     <button
-                      onClick={() => comingSoon("Do'stlarni taklif qilish")}
+                      onClick={() => comingSoon(tr("Do'stlarni taklif qilish"))}
                       className="min-w-[124px] h-[35px] px-3 rounded-[11px] bg-[#E85102] text-[15px] text-white transition-transform active:scale-95"
                     >
-                      Do&apos;st qo&apos;shish
+                      {tr("Do'st qo'shish")}
                     </button>
                   </div>
                 </div>
@@ -702,12 +701,12 @@ function LoginContent() {
                     {activeModal === "friends" && <Share2 className="h-5 w-5" />}
                   </span>
                   <h3 className="text-lg font-black text-foreground dark:text-white">
-                    {activeModal === "messages" && "Xabarlar"}
-                    {activeModal === "history" && "Bronlar Tarixi"}
-                    {activeModal === "languages" && "Tizim Tili"}
-                    {activeModal === "help" && "Yordam Markazi"}
-                    {activeModal === "logout" && "Akkauntdan chiqish"}
-                    {activeModal === "friends" && "Do'stlarni chaqirish"}
+                    {activeModal === "messages" && tr("Xabarlar")}
+                    {activeModal === "history" && tr("Bronlar Tarixi")}
+                    {activeModal === "languages" && tr("Tizim Tili")}
+                    {activeModal === "help" && tr("Yordam Markazi")}
+                    {activeModal === "logout" && tr("Akkauntdan chiqish")}
+                    {activeModal === "friends" && tr("Do'stlarni chaqirish")}
                   </h3>
                 </div>
 
@@ -719,10 +718,10 @@ function LoginContent() {
                   {/* Help Content */}
                   {activeModal === "help" && (
                     <div className="space-y-4">
-                      <p>BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilishingiz mumkin.</p>
+                      <p>{tr("BAZMLY ilovasi orqali marosim zallari, restoran va shou-dasturlarni onlayn, xavfsiz va eng yaxshi narxlarda bron qilishingiz mumkin.")}</p>
                       
                       <div className="space-y-2">
-                        <p className="font-bold text-foreground dark:text-white">Tez-tez beriladigan savollar:</p>
+                        <p className="font-bold text-foreground dark:text-white">{tr("Tez-tez beriladigan savollar:")}</p>
                         <details className="bg-foreground/5 dark:bg-white/5 rounded-xl border border-foreground/5 dark:border-white/5 p-2 focus:outline-none">
                           <summary className="font-bold text-[11px] cursor-pointer text-foreground dark:text-white">To&apos;lovlar xavfsizmi?</summary>
                           <p className="mt-1 pl-2 text-[10px] text-foreground/60 dark:text-white/60">Barcha to&apos;lovlar rasmiy to&apos;lov tizimlari orqali 3D-Secure himoyasi bilan amalga oshiriladi.</p>
@@ -739,7 +738,7 @@ function LoginContent() {
                         rel="noreferrer"
                         className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-white shadow-md hover:bg-primary-hover transition-colors"
                       >
-                        Qo&apos;llab-quvvatlash guruhi bilan aloqa (Telegram)
+                        {tr("Qo'llab-quvvatlash guruhi bilan aloqa (Telegram)")}
                       </a>
                     </div>
                   )}
@@ -749,20 +748,20 @@ function LoginContent() {
                   {activeModal === "logout" && (
                     <div className="space-y-4">
                       <p className="text-center text-foreground/80 dark:text-white/80 font-medium">
-                        Haqiqatan ham akkauntingizdan chiqmoqchimisiz?
+                        {tr("Haqiqatan ham akkauntingizdan chiqmoqchimisiz?")}
                       </p>
                       <div className="flex gap-3">
                         <button
                           onClick={() => setActiveModal(null)}
                           className="flex-1 py-3 rounded-xl bg-foreground/10 dark:bg-white/10 hover:bg-foreground/15 text-xs font-bold text-foreground dark:text-white transition-colors"
                         >
-                          Bekor qilish
+                          {tr("Bekor qilish")}
                         </button>
                         <button
                           onClick={handleLogout}
                           className="flex-1 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-xs font-bold text-white shadow-md transition-colors"
                         >
-                          Ha, chiqish
+                          {tr("Ha, chiqish")}
                         </button>
                       </div>
                     </div>
@@ -785,7 +784,7 @@ function LoginContent() {
                 <div className={`w-12 h-1 rounded-full mb-2 ${isDark ? "bg-white/20" : "bg-zinc-200"}`} />
                 
                 {/* Title */}
-                <p className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Profildan chiqmoqchimisiz?</p>
+                <p className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Profildan chiqmoqchimisiz?")}</p>
                 
                 {/* Red Profile Logout Button with logout icon */}
                 <button
@@ -797,7 +796,7 @@ function LoginContent() {
                   className="w-full py-4 rounded-2xl bg-[#E82C2C] hover:bg-red-700 text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all active:scale-98 shadow-lg shadow-red-600/10"
                 >
                   <LogOut className="h-4.5 w-4.5" />
-                  <span>Profildan chiqish</span>
+                  <span>{tr("Profildan chiqish")}</span>
                 </button>
                 
                 {/* Cancel Button */}
@@ -808,7 +807,7 @@ function LoginContent() {
                     isDark ? "text-white/60 hover:text-white" : "text-zinc-500 hover:text-zinc-800"
                   }`}
                 >
-                  Bekor qilish
+                  {tr("Bekor qilish")}
                 </button>
               </div>
             </div>
@@ -826,7 +825,7 @@ function LoginContent() {
                 <div className={`w-12 h-1 rounded-full mb-2 ${isDark ? "bg-white/20" : "bg-zinc-200"}`} />
                 
                 {/* Title */}
-                <p className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>Akkauntni o&apos;chirish tasdiqlansinmi?</p>
+                <p className={`text-base font-bold tracking-wide ${isDark ? "text-white" : "text-zinc-900"}`}>{tr("Akkauntni o'chirish tasdiqlansinmi?")}</p>
                 
                 {/* Red Account Delete Button with trash icon */}
                 <button
@@ -838,7 +837,7 @@ function LoginContent() {
                   className="w-full py-4 rounded-2xl bg-[#E82C2C] hover:bg-red-700 text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all active:scale-98 shadow-lg shadow-red-600/10"
                 >
                   <Trash2 className="h-4.5 w-4.5" />
-                  <span>Akkauntni o&apos;chirish</span>
+                  <span>{tr("Akkauntni o'chirish")}</span>
                 </button>
                 
                 {/* Cancel Button */}
@@ -849,7 +848,7 @@ function LoginContent() {
                     isDark ? "text-white/60 hover:text-white" : "text-zinc-500 hover:text-zinc-800"
                   }`}
                 >
-                  Bekor qilish
+                  {tr("Bekor qilish")}
                 </button>
               </div>
             </div>
@@ -862,7 +861,7 @@ function LoginContent() {
 /** Profil rasmi: foydalanuvchi rasmi bo'lsa — rasm, bo'lmasa — ism bosh harflari */
 function ProfileAvatar({ avatarUrl, name }: { avatarUrl: string | null; name: string }) {
   if (avatarUrl) {
-    return <Image src={avatarUrl} alt={name || "Profil rasmi"} fill unoptimized sizes="144px" className="object-cover" />;
+    return <Image src={avatarUrl} alt={name || tr("Profil rasmi")} fill unoptimized sizes="144px" className="object-cover" />;
   }
   const initials = name
     .split(/\s+/)
@@ -871,7 +870,7 @@ function ProfileAvatar({ avatarUrl, name }: { avatarUrl: string | null; name: st
     .map((part) => part[0]?.toUpperCase())
     .join("");
   return (
-    <div className="w-full h-full flex items-center justify-center bg-primary text-white text-4xl font-extrabold" aria-label={name || "Profil"}>
+    <div className="w-full h-full flex items-center justify-center bg-primary text-white text-4xl font-extrabold" aria-label={name || tr("Profil")}>
       {initials || "B"}
     </div>
   );

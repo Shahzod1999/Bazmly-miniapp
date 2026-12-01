@@ -3,6 +3,7 @@
 // Figma "Vouchers" (2421:1975): sarlavha "Promokodlar" va promokod kartochkalari.
 // Bron chiptalari (QR, bekor qilish) Joylar → bron sahifasida (/payment/[id]).
 // Backend'da promokodlar hali yo'q — kartochka uslubidagi "tez orada" holati ko'rsatiladi.
+import { tr } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
 import { ArrowRightIcon, BazmlyWordmark } from "@/components/nav-icons";
 
@@ -48,7 +49,7 @@ export default function VouchersPage() {
   return (
     <div className="flex flex-col flex-1 bg-[var(--background)]">
       <div className="h-8 mt-4 px-5 flex items-center justify-center">
-        <h1 className={`text-xl leading-[22px] font-bold ${isDark ? "text-white" : "text-black"}`}>Promokodlar</h1>
+        <h1 className={`text-xl leading-[22px] font-bold ${isDark ? "text-white" : "text-black"}`}>{tr("Promokodlar")}</h1>
       </div>
 
       <div className="px-5 mt-10 flex flex-col gap-2.5">
@@ -58,8 +59,8 @@ export default function VouchersPage() {
           <div className={`flex items-center gap-[15px] p-2 rounded-[20px] ${isDark ? "bg-[#393939]" : "bg-[#F2F2F2]"}`}>
             <LogoTile />
             <span className="flex-1 min-w-0 flex flex-col gap-[11px]">
-              <span className={`text-lg leading-[17px] ${isDark ? "text-white" : "text-black"}`}>Promokodlar tez orada</span>
-              <span className="text-sm leading-[17px] text-[#8D8D8D]">Chegirma kodlari paydo bo&apos;lganda shu yerda ko&apos;rinadi</span>
+              <span className={`text-lg leading-[17px] ${isDark ? "text-white" : "text-black"}`}>{tr("Promokodlar tez orada")}</span>
+              <span className="text-sm leading-[17px] text-[#8D8D8D]">{tr("Chegirma kodlari paydo bo'lganda shu yerda ko'rinadi")}</span>
             </span>
           </div>
         )}

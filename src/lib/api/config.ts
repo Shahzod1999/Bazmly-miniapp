@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { ApiErrorResponse, TokenPair } from "./types";
 
 export const API_BASE_URL =
@@ -33,7 +34,7 @@ export class BazmlyApiError extends Error {
     } else if (!msg && typeof data?.detail === "string") {
       msg = data.detail;
     }
-    super(msg || `So'rov bajarilmadi (${status})`);
+    super(msg || tr("So'rov bajarilmadi ({0})", status));
     this.name = "BazmlyApiError";
     this.status = status;
     this.code = data?.code || "unknown_error";
@@ -158,7 +159,7 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   } catch {
     throw new BazmlyApiError(0, {
       code: "network_error",
-      message: "Internet aloqasi yo'q yoki server javob bermadi.",
+      message: tr("Internet aloqasi yo'q yoki server javob bermadi."),
     });
   }
 
@@ -166,7 +167,7 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   if (response.status === 401 && !skipAuth && token) {
     const newToken = await refreshAccessToken();
     if (!newToken) {
-      throw new BazmlyApiError(401, { code: "unauthorized", message: "Sessiya tugadi. Qaytadan kiring." });
+      throw new BazmlyApiError(401, { code: "unauthorized", message: tr("Sessiya tugadi. Qaytadan kiring.") });
     }
     headers.set("Authorization", `Bearer ${newToken}`);
     response = await fetch(url, { ...restOptions, headers });
@@ -181,8 +182,8 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
         code: "http_error",
         message:
           response.status >= 500
-            ? "Serverda xatolik. Birozdan so'ng urinib ko'ring."
-            : `So'rov bajarilmadi (${response.status})`,
+            ? tr("Serverda xatolik. Birozdan so'ng urinib ko'ring.")
+            : tr("So'rov bajarilmadi ({0})", response.status),
       };
     }
     throw new BazmlyApiError(response.status, errorData as RawErrorBody);

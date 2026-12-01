@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +18,7 @@ function StateMessage({ dark, text, onRetry }: { dark: boolean; text: string; on
       <p className={`text-sm font-semibold ${dark ? "text-white/60" : "text-zinc-500"}`}>{text}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="px-4 py-2.5 rounded-xl bg-[#E85102] text-white text-xs font-bold">
-          Qayta urinish
+          {tr("Qayta urinish")}
         </button>
       )}
     </div>
@@ -26,7 +27,7 @@ function StateMessage({ dark, text, onRetry }: { dark: boolean; text: string; on
 
 function Skeletons({ dark }: { dark: boolean }) {
   return (
-    <div className="space-y-4 animate-pulse" aria-label="Yuklanmoqda">
+    <div className="space-y-4 animate-pulse" aria-label={tr("Yuklanmoqda")}>
       {[0, 1].map((i) => (
         <div key={i} className={`h-28 rounded-3xl ${dark ? "bg-[#393939]" : "bg-zinc-100"}`} />
       ))}
@@ -42,7 +43,7 @@ function NotificationCard({ n, dark }: { n: NotificationRead; dark: boolean }) {
         unread ? (dark ? "bg-[#221A15] border-white/5" : "bg-[#E85102]/5 border-[#E85102]/15") : dark ? "bg-[#393939] border-white/5" : "bg-zinc-100 border-zinc-200"
       }`}
     >
-      {unread && <span className="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#E53E3E]" aria-label="O'qilmagan" />}
+      {unread && <span className="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#E53E3E]" aria-label={tr("O'qilmagan")} />}
       <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-md">
         <Image src="/logo-loading.webp" alt="" width={28} height={28} className="w-7 h-7 object-contain" />
       </div>
@@ -61,7 +62,7 @@ export function NotificationsList({ dark }: { dark: boolean }) {
   const { state } = query;
   if (state.status === "loading") return <Skeletons dark={dark} />;
   if (state.status === "error") return <StateMessage dark={dark} text={state.error.message} onRetry={query.retry} />;
-  if (state.data.items.length === 0) return <StateMessage dark={dark} text="Hozircha xabarlar yo'q" />;
+  if (state.data.items.length === 0) return <StateMessage dark={dark} text={tr("Hozircha xabarlar yo'q")} />;
   return (
     <div className="space-y-3.5">
       {state.data.items.map((n) => (
@@ -86,7 +87,7 @@ function HistoryCard({ booking, dark }: { booking: BookingListItem; dark: boolea
         <h2 className={`text-base font-bold tracking-wide truncate ${dark ? "text-white" : "text-zinc-900"}`}>{booking.venue_name}</h2>
         <div className={`flex items-center gap-1.5 text-xs font-medium ${dark ? "text-white/50" : "text-zinc-500"}`}>
           <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-          <span>{booking.kind === "hall" ? "Zal broni" : "Stol broni"}</span>
+          <span>{booking.kind === "hall" ? tr("Zal broni") : tr("Stol broni")}</span>
         </div>
       </div>
 
@@ -94,28 +95,28 @@ function HistoryCard({ booking, dark }: { booking: BookingListItem; dark: boolea
 
       <div className="space-y-2.5 text-xs font-semibold">
         <div className="flex justify-between items-center">
-          <span className={label}>Holat</span>
+          <span className={label}>{tr("Holat")}</span>
           <span className={`font-bold ${dark ? "text-white" : "text-zinc-900"}`}>{status.label}</span>
         </div>
         <div className="flex justify-between items-center">
-          <span className={label}>Belgilandi:</span>
+          <span className={label}>{tr("Belgilandi:")}</span>
           <span className={value}>
             {formatTime(booking.start_time)} • {formatDate(booking.booking_date)}
           </span>
         </div>
         <div className="flex justify-between items-center">
-          <span className={label}>Mehmonlar:</span>
-          <span className={value}>{booking.guests_count} kishi</span>
+          <span className={label}>{tr("Mehmonlar:")}</span>
+          <span className={value}>{booking.guests_count}{" "}{tr("kishi")}</span>
         </div>
         {booking.table_number !== null && (
           <div className="flex justify-between items-center">
-            <span className={label}>Stol raqami:</span>
-            <span className={value}>{booking.table_number} - stol</span>
+            <span className={label}>{tr("Stol raqami:")}</span>
+            <span className={value}>{booking.table_number}{" "}{tr("- stol")}</span>
           </div>
         )}
         {Number(booking.total_amount) > 0 && (
           <div className="flex justify-between items-center">
-            <span className={label}>Summa:</span>
+            <span className={label}>{tr("Summa:")}</span>
             <span className={value}>{formatSom(booking.total_amount)}</span>
           </div>
         )}
@@ -127,7 +128,7 @@ function HistoryCard({ booking, dark }: { booking: BookingListItem; dark: boolea
             dark ? "bg-[#E85102] text-white shadow-md" : "bg-white border border-[#E85102] text-[#E85102]"
           }`}
         >
-          <span className={dark ? "text-white" : "text-[#E85102] opacity-80 font-medium"}>Sana:</span>
+          <span className={dark ? "text-white" : "text-[#E85102] opacity-80 font-medium"}>{tr("Sana:")}</span>
           <div className="flex items-center gap-2">
             <Clock className={`h-4.5 w-4.5 shrink-0 ${dark ? "text-white" : "text-[#E85102]"}`} />
             <span>
@@ -146,7 +147,7 @@ export function BookingHistoryList({ dark }: { dark: boolean }) {
   const { state } = query;
   if (state.status === "loading") return <Skeletons dark={dark} />;
   if (state.status === "error") return <StateMessage dark={dark} text={state.error.message} onRetry={query.retry} />;
-  if (state.data.length === 0) return <StateMessage dark={dark} text="Hali bronlar yo'q" />;
+  if (state.data.length === 0) return <StateMessage dark={dark} text={tr("Hali bronlar yo'q")} />;
   const items = [...state.data].sort((a, b) => b.booking_date.localeCompare(a.booking_date));
   return (
     <>

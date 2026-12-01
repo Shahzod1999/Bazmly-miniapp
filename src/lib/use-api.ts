@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ApiState<T> =
@@ -19,7 +20,7 @@ const LOADING = { status: "loading", data: undefined, error: undefined } as cons
 
 function toError(err: unknown): Error {
   if (err instanceof Error) return err;
-  return new Error("Noma'lum xatolik yuz berdi");
+  return new Error(tr("Noma'lum xatolik yuz berdi"));
 }
 
 /**
@@ -71,7 +72,7 @@ export function useApiQuery<T>(key: string | null, fetcher: () => Promise<T>): A
 }
 
 /** Xatodan foydalanuvchiga ko'rsatiladigan matn */
-export function errorMessage(err: unknown, fallback = "Xatolik yuz berdi. Qaytadan urinib ko'ring."): string {
+export function errorMessage(err: unknown, fallback = tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.")): string {
   if (err instanceof Error && err.message) return err.message;
   return fallback;
 }

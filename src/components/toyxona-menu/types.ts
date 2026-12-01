@@ -1,5 +1,6 @@
 // To'yxona menyu paketlari uchun UI turlari.
 // Ma'lumot: GET /api/v1/venues/{id}/catering (CateringPackageRead) → toMenuPackage().
+import { tr } from "@/lib/i18n";
 import type { CateringPackageRead } from "@/lib/api";
 
 export interface DishSpot {
@@ -102,7 +103,7 @@ export function toMenuPackage(raw: CateringPackageRead): MenuPackage {
       .filter((p) => p.url)
       .map((p) => ({
         src: p.url,
-        caption: p.caption?.trim() || (tableSize ? `To'liq stol · ${tableSize} kishilik` : raw.name),
+        caption: p.caption?.trim() || (tableSize ? tr("To'liq stol · {0} kishilik", tableSize) : raw.name),
         spots: (p.spots ?? []).filter((s) => s.label && s.x >= 0 && s.x <= 100 && s.y >= 0 && s.y <= 100),
       })),
   };
@@ -111,10 +112,10 @@ export function toMenuPackage(raw: CateringPackageRead): MenuPackage {
 /** Solishtirish jadvali: narx, minimal mehmon va paketlardagi taomlar (bor / yo'q) */
 export function compareRows(packages: MenuPackage[]): CompareRow[] {
   const rows: CompareRow[] = [
-    { label: "1 kishi narxi", values: packages.map((p) => new Intl.NumberFormat("ru-RU").format(p.pricePerGuest).replace(/\u00a0/g, " ")) },
+    { label: tr("1 kishi narxi"), values: packages.map((p) => new Intl.NumberFormat("ru-RU").format(p.pricePerGuest).replace(/\u00a0/g, " ")) },
   ];
   if (packages.some((p) => p.minGuests > 0)) {
-    rows.push({ label: "Kamida mehmon", values: packages.map((p) => (p.minGuests > 0 ? String(p.minGuests) : false)) });
+    rows.push({ label: tr("Kamida mehmon"), values: packages.map((p) => (p.minGuests > 0 ? String(p.minGuests) : false)) });
   }
   // Har taom — alohida qator; tartib bo'limlar bo'yicha (barcha paketlarning mevalari, keyin assortilari, ...)
   const seen = new Map<string, string>();

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { lang } from "@/lib/i18n";
 import { OnboardingFlow, ONBOARDED_KEY } from "@/components/onboarding/onboarding-flow";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -27,6 +28,9 @@ function markOnboarded() {
  */
 export function AppGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, []);
   const onboarded = useSyncExternalStore(subscribe, readOnboarded, () => false);
 
   // Sessiya tekshirilayotganda splash ekrani ko'rinib turadi

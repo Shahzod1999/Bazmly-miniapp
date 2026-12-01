@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -52,12 +53,12 @@ export default function BottomNav() {
   }, [pathname, isHiddenRoute, mounted]);
 
   // Skaner hali backend bilan ulanmagan — bosilganda "Tez orada"
-  const handleScanClick = () => comingSoon("QR skaner");
+  const handleScanClick = () => comingSoon(tr("QR skaner"));
 
   // 5 navigation items including the central Scan button
   const navItems = [
     {
-      name: "Asosiy",
+      name: tr("Asosiy"),
       path: "/",
       icon: HomeIcon,
       activeIcon: HomeIcon,
@@ -65,7 +66,7 @@ export default function BottomNav() {
       isAction: false,
     },
     {
-      name: "Voucher",
+      name: tr("Voucher"),
       path: "/tickets",
       icon: VoucherIcon,
       activeIcon: VoucherBoldIcon,
@@ -73,7 +74,7 @@ export default function BottomNav() {
       isAction: false,
     },
     {
-      name: "Skaner",
+      name: tr("Skaner"),
       path: "#scan",
       icon: ScanIcon,
       activeIcon: ScanIcon,
@@ -82,7 +83,7 @@ export default function BottomNav() {
       action: handleScanClick,
     },
     {
-      name: "Joylar",
+      name: tr("Joylar"),
       path: "/feed",
       icon: ReceiptIcon,
       activeIcon: ReceiptBoldIcon,
@@ -90,7 +91,7 @@ export default function BottomNav() {
       isAction: false,
     },
     {
-      name: "Profilim",
+      name: tr("Profilim"),
       path: "/login",
       icon: UserIcon,
       activeIcon: UserBoldIcon,
@@ -168,7 +169,7 @@ export default function BottomNav() {
       <button
         type="button"
         onClick={handleScanClick}
-        aria-label="Skaner"
+        aria-label={tr("Skaner")}
         className={`absolute top-0 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform ${
           isDark ? "bg-[#3A3A3C] text-white shadow-[0_-4px_12px_rgba(0,0,0,0.35)]" : "bg-white text-[#FF6A00] shadow-[0_-4px_12px_rgba(77,32,0,0.1)]"
         }`}

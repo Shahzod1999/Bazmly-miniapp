@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck, X } from "lucide-react";
@@ -58,7 +59,7 @@ export default function PackageGallery({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${pkg.name} paketi rasmlari`}
+      aria-label={tr("{0} paketi rasmlari", pkg.name)}
       className="fixed inset-0 z-[90] max-w-md mx-auto flex flex-col pt-[var(--tg-safe-top)] bg-[#110D0B] text-[#F5F1EE] animate-fade-in"
     >
       {/* Yuqori panel */}
@@ -66,15 +67,15 @@ export default function PackageGallery({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Galereyani yopish"
+          aria-label={tr("Galereyani yopish")}
           className="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0 text-center">
-          <h2 className="text-[17px] leading-[22px] font-bold text-white">{pkg.name} paketi</h2>
+          <h2 className="text-[17px] leading-[22px] font-bold text-white">{pkg.name}{" "}{tr("paketi")}</h2>
           <p className="text-xs font-medium text-[#B3A79F]">
-            {index + 1} / {photos.length} rasm
+            {index + 1} / {photos.length}{" "}{tr("rasm")}
           </p>
         </div>
         <div className="w-11" aria-hidden="true" />
@@ -123,7 +124,7 @@ export default function PackageGallery({
           <button
             type="button"
             onClick={() => goTo(index - 1)}
-            aria-label="Oldingi rasm"
+            aria-label={tr("Oldingi rasm")}
             className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#110D0B]/60 text-white flex items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
@@ -133,7 +134,7 @@ export default function PackageGallery({
           <button
             type="button"
             onClick={() => goTo(index + 1)}
-            aria-label="Keyingi rasm"
+            aria-label={tr("Keyingi rasm")}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#110D0B]/60 text-white flex items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-5 h-5 stroke-[2.5]" />
@@ -148,7 +149,7 @@ export default function PackageGallery({
         {spots.length > 0 ? (
           <>
             <p className="mt-0.5 mb-3 text-xs font-medium text-[#B3A79F]">
-              Raqamni bosing — taom nomi rasmda ko&apos;rinadi
+              {tr("Raqamni bosing — taom nomi rasmda ko'rinadi")}
             </p>
             <div className="grid grid-cols-2 gap-1.5">
               {spots.map((spot, i) => {
@@ -187,7 +188,7 @@ export default function PackageGallery({
               key={`${thumb.src}-${i}`}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`${i + 1}-rasm`}
+              aria-label={tr("{0}-rasm", i + 1)}
               aria-current={i === index}
               className={`relative w-14 h-14 shrink-0 rounded-[10px] overflow-hidden bg-[#2A2522] cursor-pointer ${
                 i === index ? "outline-2 outline-solid outline-[#E85102] -outline-offset-2" : ""
@@ -203,7 +204,7 @@ export default function PackageGallery({
       <div className="shrink-0 px-4 pt-3 pb-[max(var(--tg-safe-bottom),20px)]">
         <div className="flex items-center justify-center gap-1.5 mb-2.5 text-xs font-medium text-[#B3A79F]">
           <CircleCheck className="w-3.5 h-3.5 text-[#3FC495]" />
-          <span>Haqiqiy foto · to&apos;yxonaning o&apos;zi yuklagan</span>
+          <span>{tr("Haqiqiy foto · to'yxonaning o'zi yuklagan")}</span>
         </div>
         <button
           type="button"
@@ -211,7 +212,7 @@ export default function PackageGallery({
           disabled={!canSelect}
           className="w-full h-14 rounded-2xl bg-[#E85102] hover:bg-[#C94600] text-white text-base font-bold active:scale-[0.99] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {canSelect ? `${pkg.name} paketini tanlash` : `Kamida ${pkg.minGuests} mehmon kerak`}
+          {canSelect ? tr("{0} paketini tanlash", pkg.name) : tr("Kamida {0} mehmon kerak", pkg.minGuests)}
         </button>
       </div>
     </div>

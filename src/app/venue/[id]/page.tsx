@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
 import React, { use, useState, useEffect } from "react";
@@ -110,7 +111,7 @@ export default function VenueDetailPage({ params }: Props) {
         setActiveImage(cover ? cover.url : null);
       })
       .catch((err) => {
-        if (alive) setLoadError(errorMessage(err, "Muassasa ma'lumotlarini yuklab bo'lmadi"));
+        if (alive) setLoadError(errorMessage(err, tr("Muassasa ma'lumotlarini yuklab bo'lmadi")));
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -162,7 +163,7 @@ export default function VenueDetailPage({ params }: Props) {
       const msgs = await engagementService.getMessages(conv.id);
       setChatMessages(msgs || []);
     } catch (err) {
-      setChatError(errorMessage(err, "Suhbatni ochib bo'lmadi"));
+      setChatError(errorMessage(err, tr("Suhbatni ochib bo'lmadi")));
     } finally {
       setLoadingChat(false);
     }
@@ -178,7 +179,7 @@ export default function VenueDetailPage({ params }: Props) {
       setChatMessages((prev) => [...prev, sent]);
       setNewMessageText("");
     } catch (err) {
-      setToastMessage(errorMessage(err, "Xabar yuborilmadi"));
+      setToastMessage(errorMessage(err, tr("Xabar yuborilmadi")));
     } finally {
       setSendingMessage(false);
     }
@@ -220,31 +221,31 @@ export default function VenueDetailPage({ params }: Props) {
   // Toggle Save / Bookmark
   const handleSaveToggle = async () => {
     if (!isAuthenticated) {
-      setToastMessage("Sevimliga qo'shish uchun tizimga kiring");
+      setToastMessage(tr("Sevimliga qo'shish uchun tizimga kiring"));
       return;
     }
     try {
       const res = await engagementService.toggleFavorite(Number(id));
       setIsSaved(res.is_favorite);
-      setToastMessage(res.is_favorite ? "Restoran saqlandi ❤️" : "Saqlanganlardan olib tashlandi");
+      setToastMessage(res.is_favorite ? tr("Restoran saqlandi ❤️") : tr("Saqlanganlardan olib tashlandi"));
     } catch (err) {
-      setToastMessage(errorMessage(err, "Saqlab bo'lmadi"));
+      setToastMessage(errorMessage(err, tr("Saqlab bo'lmadi")));
     }
   };
 
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setToastMessage("Havola buferga nusxalandi!");
+      setToastMessage(tr("Havola buferga nusxalandi!"));
     } catch {
-      setToastMessage("Havolani nusxalab bo'lmadi");
+      setToastMessage(tr("Havolani nusxalab bo'lmadi"));
     }
   };
 
   // Sharh faqat yakunlangan bron orqali qoldiriladi (backend talabi)
   const handleSendReview = (e: React.FormEvent) => {
     e.preventDefault();
-    comingSoon("Sharh yozish");
+    comingSoon(tr("Sharh yozish"));
   };
 
   // Toast auto-dismiss helper
@@ -360,15 +361,15 @@ export default function VenueDetailPage({ params }: Props) {
     return (
       <div className="flex flex-col flex-1 items-center justify-center gap-4 px-6 py-24 text-center">
         <p className={`text-sm font-bold ${isDark ? "text-white" : "text-zinc-800"}`}>
-          {isHall ? "Yuklanmoqda..." : loadError || "Muassasa topilmadi"}
+          {isHall ? tr("Yuklanmoqda...") : loadError || tr("Muassasa topilmadi")}
         </p>
         {!isHall && (
           <div className="flex gap-3">
             <button type="button" onClick={goBack} className="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-white/10 text-sm font-bold">
-              Orqaga
+              {tr("Orqaga")}
             </button>
             <button type="button" onClick={retryLoad} className="px-5 py-3 rounded-2xl bg-[#E85102] text-white text-sm font-bold">
-              Qayta urinish
+              {tr("Qayta urinish")}
             </button>
           </div>
         )}
@@ -402,20 +403,20 @@ export default function VenueDetailPage({ params }: Props) {
         <div className="absolute inset-x-0 top-0 h-[75px] bg-gradient-to-b from-black/70 to-transparent pointer-events-none" />
 
         <div className="absolute top-[calc(var(--tg-safe-top)+16px)] left-5 right-5 flex items-center justify-between z-20">
-          <button onClick={goBack} aria-label="Orqaga" className="w-8 h-8 flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer">
+          <button onClick={goBack} aria-label={tr("Orqaga")} className="w-8 h-8 flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer">
             <ArrowLeftIcon className="w-8 h-8" />
           </button>
           <div className="flex items-center gap-3.5">
             <button
               onClick={handleShare}
-              aria-label="Ulashish"
+              aria-label={tr("Ulashish")}
               className="w-[34px] h-[34px] rounded-full bg-black/40 backdrop-blur-[5px] flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer"
             >
               <ShareIcon className="w-[18px] h-[18px]" />
             </button>
             <button
               onClick={handleSaveToggle}
-              aria-label="Saqlash"
+              aria-label={tr("Saqlash")}
               className="w-[34px] h-[34px] rounded-full bg-black/40 backdrop-blur-[5px] flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer"
             >
               <ArchiveAddIcon filled={isSaved} className={`w-[23px] h-[23px] ${isSaved ? "text-[#FF6A00]" : ""}`} />
@@ -435,7 +436,7 @@ export default function VenueDetailPage({ params }: Props) {
                     activeImage === thumb ? "ring-2 ring-inset ring-[#FF6A00]" : "opacity-90"
                   }`}
                 >
-                  <Image src={thumb} alt={`${idx + 1}-rasm`} width={44} height={44} unoptimized className="w-full h-full object-cover" />
+                  <Image src={thumb} alt={tr("{0}-rasm", idx + 1)} width={44} height={44} unoptimized className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -455,7 +456,7 @@ export default function VenueDetailPage({ params }: Props) {
             {Number(venueDetail?.venue.discount_percent || 0) > 0 ? (
               <span className={`h-[29px] px-3 rounded-[10px] flex items-center gap-2 ${isDark ? "bg-white/5" : "bg-[#F4F4F4]"}`}>
                 <VoucherBoldIcon className="w-[22px] h-[22px] text-[#39CC3F]" />
-                <span className="text-sm font-semibold text-[#39CC3F]">{Math.round(Number(venueDetail?.venue.discount_percent))}% chegirma</span>
+                <span className="text-sm font-semibold text-[#39CC3F]">{Math.round(Number(venueDetail?.venue.discount_percent))}{tr("% chegirma")}</span>
               </span>
             ) : (
               <span />
@@ -466,7 +467,7 @@ export default function VenueDetailPage({ params }: Props) {
               className={`flex items-center gap-1.5 text-base font-medium active:scale-95 transition-transform cursor-pointer ${isDark ? "text-white/70" : "text-[#535353]"}`}
             >
               <StarIcon className="w-3.5 h-3.5" />
-              <span>{venueRating} ({reviewsCount} ta sharh)</span>
+              <span>{venueRating} ({reviewsCount}{" "}{tr("ta sharh)")}</span>
               <ArrowRightIcon className={`w-[18px] h-[18px] ${isDark ? "text-white" : "text-black"}`} />
             </button>
           </div>
@@ -475,21 +476,21 @@ export default function VenueDetailPage({ params }: Props) {
             <h2 className={`text-2xl leading-9 font-semibold truncate ${isDark ? "text-white" : "text-[#181818]"}`}>{venueName}</h2>
             <span className={`shrink-0 flex items-center gap-1.5 text-sm font-bold ${venueDetail?.is_open_now ? "text-[#3ACD3F]" : "text-zinc-400"}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${venueDetail?.is_open_now ? "bg-[#39CC3F]" : "bg-zinc-400"}`} />
-              {venueDetail?.is_open_now ? "Ochiq" : "Yopiq"}
+              {venueDetail?.is_open_now ? tr("Ochiq") : tr("Yopiq")}
             </span>
           </div>
 
           <div className={`flex items-center gap-2.5 text-base font-medium ${isDark ? "text-white/80" : "text-black"}`}>
             <span className="flex items-center gap-2.5">
               <MapIcon className="w-[22px] h-[22px]" />
-              {venueDetail?.venue.total_seats ? `${venueDetail.venue.total_seats} ta o'rin` : "Sig'im —"}
+              {venueDetail?.venue.total_seats ? tr("{0} ta o'rin", venueDetail.venue.total_seats) : tr("Sig'im —")}
             </span>
             {isDeposit && (
               <>
                 <span className="w-2.5 h-px bg-[#8C8C8C]" aria-hidden="true" />
                 <span className="h-[29px] px-3 rounded-[10px] bg-[#39CC3F] text-white text-sm font-medium flex items-center gap-2">
                   <PercentSquareIcon className="w-4 h-4" />
-                  Depozitlik
+                  {tr("Depozitlik")}
                 </span>
               </>
             )}
@@ -510,7 +511,7 @@ export default function VenueDetailPage({ params }: Props) {
                 }`}
               >
                 <PhoneIcon className="h-4 w-4 text-[#39CC3F]" />
-                Qo&apos;ng&apos;iroq
+                {tr("Qo'ng'iroq")}
               </a>
             )}
             <button
@@ -519,7 +520,7 @@ export default function VenueDetailPage({ params }: Props) {
               className="flex-1 h-10 rounded-[10px] bg-[#FF6A00]/10 text-[#E85102] text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
             >
               <MessageSquare className="h-4 w-4" />
-              Xabar yozish
+              {tr("Xabar yozish")}
             </button>
           </div>
         </div>
@@ -528,7 +529,7 @@ export default function VenueDetailPage({ params }: Props) {
         <div className="flex flex-col gap-5 text-left">
           <div className={`mx-5 border-b ${isDark ? "border-white/10" : "border-[#DADADA]"}`}>
             <div className="w-[84px] flex flex-col items-center gap-[9px]">
-              <span className={`text-base leading-[22px] font-medium ${isDark ? "text-white" : "text-black"}`}>Menyu</span>
+              <span className={`text-base leading-[22px] font-medium ${isDark ? "text-white" : "text-black"}`}>{tr("Menyu")}</span>
               <span className="w-full h-[5px] rounded-t-[4px] bg-[#FF6A00]" />
             </div>
           </div>
@@ -536,7 +537,7 @@ export default function VenueDetailPage({ params }: Props) {
           <div className="px-[18px] flex flex-col gap-4">
             <div className="flex flex-col gap-3">
               <span className={`text-base leading-[22px] font-medium ${isDark ? "text-white" : "text-black"}`}>
-                Menu (<span className="text-[#FF6A00]">{filteredFoods.length} mahsulot</span>)
+                {tr("Menu (")}<span className="text-[#FF6A00]">{filteredFoods.length}{" "}{tr("mahsulot")}</span>)
               </span>
               <label className={`h-11 px-3.5 rounded-[14px] flex items-center gap-2.5 ${isDark ? "bg-[#393939]" : "bg-[#F3F3F3]"}`}>
                 <SearchIcon className="w-6 h-6 shrink-0 text-[#FF6A00]" />
@@ -544,11 +545,11 @@ export default function VenueDetailPage({ params }: Props) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Qidirish"
+                  placeholder={tr("Qidirish")}
                   className={`flex-1 min-w-0 bg-transparent text-base outline-none ${isDark ? "text-white placeholder:text-white/40" : "text-black placeholder:text-[#7A7A7A]"}`}
                 />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Tozalash" className="text-zinc-400">
+                  <button type="button" onClick={() => setSearchQuery("")} aria-label={tr("Tozalash")} className="text-zinc-400">
                     <X className="h-4 w-4" />
                   </button>
                 )}
@@ -572,7 +573,7 @@ export default function VenueDetailPage({ params }: Props) {
                       : "bg-white border-zinc-200 text-zinc-700 hover:text-zinc-950"
                   }`}
                 >
-                  {cat}
+                  {tr(cat)}
                 </button>
               );
             })}
@@ -580,7 +581,7 @@ export default function VenueDetailPage({ params }: Props) {
 
           {filteredFoods.length === 0 && (
             <p className={`py-6 text-center text-xs font-semibold ${isDark ? "text-white/50" : "text-zinc-500"}`}>
-              {menuItems.length === 0 ? "Menyu hali qo'shilmagan" : "Hech narsa topilmadi"}
+              {menuItems.length === 0 ? tr("Menyu hali qo'shilmagan") : tr("Hech narsa topilmadi")}
             </p>
           )}
 
@@ -602,7 +603,7 @@ export default function VenueDetailPage({ params }: Props) {
                       <div className="absolute bottom-1.5 right-1.5 h-[45px] px-2.5 rounded-[27px] bg-white flex items-center gap-2.5 text-black z-10 animate-scale-up">
                         <button
                           type="button"
-                          aria-label="Kamaytirish"
+                          aria-label={tr("Kamaytirish")}
                           onClick={() => {
                             setSelectedItems((prev) => {
                               const next = { ...prev };
@@ -616,14 +617,14 @@ export default function VenueDetailPage({ params }: Props) {
                           <MinusIcon className="w-4 h-4" />
                         </button>
                         <span className="text-base font-semibold min-w-[10px] text-center">{qty}</span>
-                        <button type="button" aria-label="Qo'shish" onClick={() => handleAddItem(food.id)} className="w-5 h-5 flex items-center justify-center cursor-pointer active:scale-90">
+                        <button type="button" aria-label={tr("Qo'shish")} onClick={() => handleAddItem(food.id)} className="w-5 h-5 flex items-center justify-center cursor-pointer active:scale-90">
                           <PlusIcon className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
                       <button
                         type="button"
-                        aria-label="Qo'shish"
+                        aria-label={tr("Qo'shish")}
                         onClick={() => handleAddItem(food.id)}
                         className="absolute bottom-1.5 right-1.5 w-[45px] h-[45px] rounded-full bg-white text-black flex items-center justify-center z-10 active:scale-95 transition-transform cursor-pointer"
                       >
@@ -647,7 +648,7 @@ export default function VenueDetailPage({ params }: Props) {
           onClick={() => setShowPartySheet(true)}
           className="pointer-events-auto w-full h-14 rounded-[64px] bg-[#E85102] text-white text-xl leading-[22px] font-bold flex items-center justify-center active:scale-[0.98] transition-transform cursor-pointer"
         >
-          {cartTotal > 0 ? `${formatPrice(cartTotal)} • Keyingisi` : "Keyingisi"}
+          {cartTotal > 0 ? tr("{0} • Keyingisi", formatPrice(cartTotal)) : tr("Keyingisi")}
         </button>
       </div>
 
@@ -661,7 +662,7 @@ export default function VenueDetailPage({ params }: Props) {
           <div className="h-8 mt-[22px] px-5 flex items-center justify-between shrink-0">
             <button
               onClick={() => setShowReviews(false)}
-              aria-label="Orqaga"
+              aria-label={tr("Orqaga")}
               className={`w-8 h-8 flex items-center justify-center active:scale-90 transition-transform cursor-pointer ${isDark ? "text-white" : "text-black"}`}
             >
               <ArrowLeftIcon className="w-8 h-8" />
@@ -675,7 +676,7 @@ export default function VenueDetailPage({ params }: Props) {
           <div className="flex-1 overflow-y-auto px-5 pt-5 pb-28 flex flex-col gap-2.5">
             {reviewsList.length === 0 ? (
               <p className={`py-12 text-center text-sm ${isDark ? "text-white/50" : "text-[#7A7A7A]"}`}>
-                Hozircha sharhlar yo&apos;q. Birinchi bo&apos;lib sharh qoldiring!
+                {tr("Hozircha sharhlar yo'q. Birinchi bo'lib sharh qoldiring!")}
               </p>
             ) : (
               reviewsList.map((rev, idx) => <ReviewCard key={rev.id || idx} review={rev} dark={isDark} />)
@@ -687,17 +688,17 @@ export default function VenueDetailPage({ params }: Props) {
             className={`absolute bottom-0 left-0 right-0 px-[18px] pt-2.5 pb-[max(var(--tg-safe-bottom),16px)] ${isDark ? "bg-[var(--background)]" : "bg-white"}`}
           >
             <label className={`h-11 px-3.5 rounded-[14px] flex items-center gap-2.5 ${isDark ? "bg-[#393939]" : "bg-[#F3F3F3]"}`}>
-              <span className="sr-only">Sharh yozish</span>
+              <span className="sr-only">{tr("Sharh yozish")}</span>
               <input
                 type="text"
                 value={newReviewText}
                 onChange={(e) => setNewReviewText(e.target.value)}
-                placeholder="Yozish"
+                placeholder={tr("Yozish")}
                 className={`flex-1 min-w-0 bg-transparent text-base outline-none ${isDark ? "text-white placeholder:text-white/40" : "text-black placeholder:text-[#7A7A7A]"}`}
               />
               <button
                 type="submit"
-                aria-label="Yuborish"
+                aria-label={tr("Yuborish")}
                 disabled={!newReviewText.trim()}
                 className="shrink-0 text-[#FF6A00] disabled:opacity-40 active:scale-90 transition-transform cursor-pointer"
               >
@@ -722,7 +723,7 @@ export default function VenueDetailPage({ params }: Props) {
 
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-                Bronlash sozlamalari
+                {tr("Bronlash sozlamalari")}
               </span>
               <button
                 onClick={() => setShowPartySheet(false)}
@@ -738,7 +739,7 @@ export default function VenueDetailPage({ params }: Props) {
 
             <div className="space-y-3.5 text-left">
               <h3 className={`font-extrabold text-sm ${isDark ? "text-white" : "text-zinc-950"}`}>
-                Mehmonlar soni
+                {tr("Mehmonlar soni")}
               </h3>
               <div className="flex justify-between items-center gap-2.5">
                 {[1, 2, 4, 6, 8, 10].map((num) => {
@@ -764,7 +765,7 @@ export default function VenueDetailPage({ params }: Props) {
             </div>
 
             <p className={`text-xs font-semibold text-left ${isDark ? "text-white/50" : "text-zinc-500"}`}>
-              Kun, vaqt va stol keyingi qadamda bo&apos;sh joylar asosida tanlanadi.
+              {tr("Kun, vaqt va stol keyingi qadamda bo'sh joylar asosida tanlanadi.")}
             </p>
 
             <button
@@ -777,7 +778,7 @@ export default function VenueDetailPage({ params }: Props) {
               }}
               className="w-full py-4.5 bg-[#E85102] hover:bg-[#C94600] text-white font-extrabold text-sm rounded-[24px] shadow-lg shadow-[#E85102]/20 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer"
             >
-              Stol tanlash va davom etish
+              {tr("Stol tanlash va davom etish")}
             </button>
           </div>
         </div>
@@ -804,7 +805,7 @@ export default function VenueDetailPage({ params }: Props) {
                   </h4>
                   <div className="flex items-center gap-1.5 text-[10px] text-emerald-500 font-bold">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Ma&apos;muriyat onlayn</span>
+                    <span>{tr("Ma'muriyat onlayn")}</span>
                   </div>
                 </div>
               </div>
@@ -822,13 +823,13 @@ export default function VenueDetailPage({ params }: Props) {
               {loadingChat ? (
                 <div className="flex flex-col items-center justify-center h-full gap-2 text-zinc-400 text-xs">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  <span>Xabarlar yuklanmoqda...</span>
+                  <span>{tr("Xabarlar yuklanmoqda...")}</span>
                 </div>
               ) : chatError ? (
                 <div role="alert" className="text-center py-10 text-xs text-red-500 font-semibold">{chatError}</div>
               ) : chatMessages.length === 0 ? (
                 <div className="text-center py-10 text-xs text-zinc-400">
-                  Muloqotni boshlash uchun savolingizni yozing.
+                  {tr("Muloqotni boshlash uchun savolingizni yozing.")}
                 </div>
               ) : (
                 chatMessages.map((msg) => {
@@ -874,7 +875,7 @@ export default function VenueDetailPage({ params }: Props) {
                 type="text"
                 value={newMessageText}
                 onChange={(e) => setNewMessageText(e.target.value)}
-                placeholder="Savolingizni yozing..."
+                placeholder={tr("Savolingizni yozing...")}
                 className={`flex-1 px-4 py-3 rounded-2xl border text-xs font-medium outline-none ${
                   isDark ? "border-white/10 bg-[#1E1E1E] text-white" : "border-zinc-200 bg-white text-zinc-900"
                 }`}

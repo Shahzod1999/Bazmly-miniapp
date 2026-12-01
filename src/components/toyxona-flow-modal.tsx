@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -27,9 +28,9 @@ const DAYS_AHEAD = 90;
 const EVENT_MINUTES = 300;
 
 const UNIT: Record<ServicePriceUnit, string> = {
-  per_event: "tadbir uchun",
-  per_guest: "1 kishi uchun",
-  per_hour: "1 soat uchun",
+  per_event: tr("tadbir uchun"),
+  per_guest: tr("1 kishi uchun"),
+  per_hour: tr("1 soat uchun"),
   fixed: "",
 };
 
@@ -101,8 +102,8 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
   // 2-qadam: mehmonlar soni
   const guestOptions = guestCounts(venue.venue.capacity_min, venue.venue.capacity_max).map((count) => ({
     count,
-    label: `${count} kishi`,
-    hint: venue.venue.capacity_max ? `Zal sig‘imi: ${venue.venue.capacity_min ?? ""}–${venue.venue.capacity_max} kishi` : "Taxminiy mehmonlar soni",
+    label: tr("{0} kishi", count),
+    hint: venue.venue.capacity_max ? tr("Zal sig‘imi: {0}–{1} kishi", venue.venue.capacity_min ?? "", venue.venue.capacity_max) : tr("Taxminiy mehmonlar soni"),
   }));
   const [selectedGuestTier, setSelectedGuestTier] = useState(0);
   const guestCount = guestOptions[Math.min(selectedGuestTier, guestOptions.length - 1)]?.count ?? 0;
@@ -157,7 +158,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
     }
     const phoneDigits = digitsOnly(contactMissing ? contactPhone : user.phone ?? "");
     if (phoneDigits.length < 9) {
-      setSubmitError("Telefon raqamini to'liq kiriting");
+      setSubmitError(tr("Telefon raqamini to'liq kiriting"));
       return;
     }
     setSubmitting(true);
@@ -177,7 +178,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
       setCreated(result);
       setCurrentStep(6);
     } catch (err) {
-      setSubmitError(errorMessage(err, "Sanani band qilib bo'lmadi. Qaytadan urinib ko'ring."));
+      setSubmitError(errorMessage(err, tr("Sanani band qilib bo'lmadi. Qaytadan urinib ko'ring.")));
     } finally {
       setSubmitting(false);
     }
@@ -204,7 +205,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               <button
                 onClick={goBack}
                 className="p-1 -ml-1 text-zinc-900 dark:text-white hover:opacity-75 active:scale-95 transition-all cursor-pointer"
-                aria-label="Orqaga"
+                aria-label={tr("Orqaga")}
               >
                 <ChevronLeft className="w-6 h-6 stroke-[2]" />
               </button>
@@ -214,7 +215,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               <button
                 onClick={onClose}
                 className="p-1 -mr-1 text-zinc-900 dark:text-white hover:opacity-75 active:scale-95 transition-all cursor-pointer"
-                aria-label="Yopish"
+                aria-label={tr("Yopish")}
               >
                 <X className="w-5 h-5 stroke-[2]" />
               </button>
@@ -226,23 +227,23 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 {[
                   {
                     step: 1,
-                    line1: "To'yxonani",
-                    line2: "belgilang",
+                    line1: tr("To'yxonani"),
+                    line2: tr("belgilang|toyxona"),
                   },
                   {
                     step: 2,
-                    line1: "Kun va vaqtni",
-                    line2: "belgilang",
+                    line1: tr("Kun va vaqtni"),
+                    line2: tr("belgilang|vaqt"),
                   },
                   {
                     step: 3,
-                    line1: "Mehmonlar",
-                    line2: "soni",
+                    line1: tr("Mehmonlar"),
+                    line2: tr("soni"),
                   },
                   {
                     step: 4,
-                    line1: "Chek va",
-                    line2: "to'lov",
+                    line1: tr("Chek va"),
+                    line2: tr("to'lov"),
                   },
                 ].map((item, idx) => {
                   const stepNumber = idx + 1;
@@ -338,7 +339,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               {/* Sanani belgilash */}
               <div className="space-y-3">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                  Sanani belgilash
+                  {tr("Sanani belgilash")}
                 </h3>
 
                 <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
@@ -353,7 +354,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                           setSelectedTime("");
                         }}
                         disabled={item.blocked}
-                        aria-label={`${item.label}-sana${item.blocked ? ", band" : ""}`}
+                        aria-label={tr("{0}-sana{1}", item.label, item.blocked ? tr(", band") : "")}
                         className={`w-[54px] sm:w-[58px] h-[82px] rounded-[18px] flex flex-col items-center justify-center shrink-0 transition-all cursor-pointer ${
                           isSelected
                             ? "bg-[#E85102] text-white shadow-md shadow-[#E85102]/25"
@@ -398,14 +399,14 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               {/* Vaqtni belgilash */}
               <div className="space-y-3 pt-1">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                  Vaqtni belgilash
+                  {tr("Vaqtni belgilash")}
                 </h3>
 
                 <div className="grid grid-cols-4 gap-2.5">
                   {selectedDate && times.length === 0 && (
-                  <p className="col-span-full text-xs text-zinc-400 py-2">Bu kuni bo&apos;sh vaqt yo&apos;q</p>
+                  <p className="col-span-full text-xs text-zinc-400 py-2">{tr("Bu kuni bo'sh vaqt yo'q")}</p>
                 )}
-                {!selectedDate && <p className="col-span-full text-xs text-zinc-400 py-2">Avval sanani tanlang</p>}
+                {!selectedDate && <p className="col-span-full text-xs text-zinc-400 py-2">{tr("Avval sanani tanlang")}</p>}
                 {times.map((t, idx) => {
                     const isSelected = selectedTime === t.time;
                     return (
@@ -461,7 +462,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                     : "bg-[#FFD6BF] text-white cursor-not-allowed"
                 }`}
               >
-                Keyingisi
+                {tr("Keyingisi")}
               </button>
             </div>
           </div>
@@ -475,10 +476,10 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
             <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4 scrollbar-none">
               <div>
                 <h2 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
-                  Tadbiringiz uchun mehmonlar sonini tanlang
+                  {tr("Tadbiringiz uchun mehmonlar sonini tanlang")}
                 </h2>
                 <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1 leading-relaxed">
-                  Tanlangan mehmonlar soni asosida taklif etiladigan zal va taomnoma menyusi o&apos;zgarishi mumkin.
+                  {tr("Tanlangan mehmonlar soni asosida taklif etiladigan zal va taomnoma menyusi o'zgarishi mumkin.")}
                 </p>
               </div>
 
@@ -535,7 +536,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 onClick={() => setCurrentStep(3)}
                 className="w-full py-3.5 sm:py-4 rounded-full bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-sm sm:text-base text-center transition-all shadow-lg shadow-[#E85102]/25 active:scale-[0.99] cursor-pointer"
               >
-                Keyingisi
+                {tr("Keyingisi")}
               </button>
             </div>
           </div>
@@ -550,10 +551,10 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
             <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-3.5 space-y-3.5 scrollbar-none">
               <div>
                 <h2 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
-                  Dasturxon mahsulotlarini tanlang
+                  {tr("Dasturxon mahsulotlarini tanlang")}
                 </h2>
                 <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1 leading-relaxed">
-                  Dasturxonni to‘liq to‘yxona tayyorlab berishi evaziga to‘yxona to‘loviga yana to‘lov qo‘shiladi!
+                  {tr("Dasturxonni to‘liq to‘yxona tayyorlab berishi evaziga to‘yxona to‘loviga yana to‘lov qo‘shiladi!")}
                 </p>
               </div>
 
@@ -571,9 +572,9 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   }`}
                 >
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">O‘zimiz tayyorlaymiz</h4>
+                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">{tr("O‘zimiz tayyorlaymiz")}</h4>
                     <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 font-normal">
-                      Hech qanday qo‘shimcha to‘lovsiz
+                      {tr("Hech qanday qo‘shimcha to‘lovsiz")}
                     </p>
                   </div>
                   <div
@@ -603,18 +604,18 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 >
                   <div>
                     <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
-                      Tayyor dasturxon{readyCatering ? ` · ${chosenPackage.name}` : ""}
+                      {tr("Tayyor dasturxon")}{readyCatering ? ` · ${chosenPackage.name}` : ""}
                     </h4>
                     <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 font-normal">
                       {readyCatering
-                        ? `${guestCount} mehmon × ${formatSom(chosenPackage.pricePerGuest)} = ${formatSom(cateringTotal)}`
+                        ? tr("{0} mehmon × {1} = {2}", guestCount, formatSom(chosenPackage.pricePerGuest), formatSom(cateringTotal))
                         : cateringQuery.state.status === "loading"
-                          ? "Paketlar yuklanmoqda…"
+                          ? tr("Paketlar yuklanmoqda…")
                           : cateringQuery.state.status === "error"
-                          ? "Paketlarni yuklab bo‘lmadi"
+                          ? tr("Paketlarni yuklab bo‘lmadi")
                           : cateringPackages.length > 0
-                            ? `${cateringPackages.length} ta menyu paketi · tanlang`
-                            : "Menyu paketlari hali qo‘shilmagan"}
+                            ? tr("{0} ta menyu paketi · tanlang", cateringPackages.length)
+                            : tr("Menyu paketlari hali qo‘shilmagan")}
                     </p>
                   </div>
                   <div
@@ -631,9 +632,9 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
 
               {/* Qo'shimcha xizmatlar (API) */}
               <div className="flex items-center justify-between pt-1">
-                <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Qo&apos;shimcha xizmatlar</h3>
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{tr("Qo'shimcha xizmatlar")}</h3>
                 <span className="text-xs font-semibold text-[#E85102] bg-[#FFF2EA] dark:bg-[#E85102]/10 px-2.5 py-1 rounded-full">
-                  Ixtiyoriy
+                  {tr("Ixtiyoriy")}
                 </span>
               </div>
 
@@ -641,11 +642,11 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 {servicesQuery.state.status === "loading" && <div className="h-16 rounded-2xl bg-zinc-100 dark:bg-white/5 animate-pulse" />}
                 {servicesQuery.state.status === "error" && (
                   <button type="button" onClick={servicesQuery.retry} className="text-xs font-bold text-[#E85102]">
-                    Xizmatlarni yuklab bo&apos;lmadi. Qayta urinish
+                    {tr("Xizmatlarni yuklab bo'lmadi. Qayta urinish")}
                   </button>
                 )}
                 {servicesQuery.state.status === "success" && activeServices.length === 0 && (
-                  <p className="text-xs text-zinc-400">Qo&apos;shimcha xizmatlar kiritilmagan</p>
+                  <p className="text-xs text-zinc-400">{tr("Qo'shimcha xizmatlar kiritilmagan")}</p>
                 )}
                 {activeServices.map((item) => {
                   const isSelected = selectedServices.includes(item.id);
@@ -686,15 +687,15 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs text-zinc-400 dark:text-zinc-500 font-normal leading-tight">Tanlangan xizmatlar</span>
-                <span className="text-sm font-bold text-zinc-900 dark:text-white">{selectedServices.length} ta</span>
+                <span className="text-xs text-zinc-400 dark:text-zinc-500 font-normal leading-tight">{tr("Tanlangan xizmatlar")}</span>
+                <span className="text-sm font-bold text-zinc-900 dark:text-white">{selectedServices.length}{" "}{tr("ta")}</span>
               </div>
 
               <button
                 onClick={() => setCurrentStep(4)}
                 className="w-full py-3.5 sm:py-4 rounded-full bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-sm sm:text-base text-center transition-all shadow-lg shadow-[#E85102]/25 active:scale-[0.99] cursor-pointer"
               >
-                Keyingisi
+                {tr("Keyingisi")}
               </button>
             </div>
           </div>
@@ -719,7 +720,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   {/* Selected Venue Tag */}
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#E85102]">
                     <CheckCircle className="w-3.5 h-3.5 fill-[#E85102] text-white" />
-                    <span>Tanlangan to‘yxona</span>
+                    <span>{tr("Tanlangan to‘yxona")}</span>
                   </div>
 
                   {/* Venue Title */}
@@ -732,7 +733,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                     <div className="w-5 h-5 rounded-md bg-[#FFF5EF] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0">
                       <Users className="w-3.5 h-3.5" />
                     </div>
-                    <span>{guestCount} mehmon · {dateText}, {selectedTime}–{endTime}</span>
+                    <span>{guestCount}{" "}{tr("mehmon ·")}{" "}{dateText}, {selectedTime}–{endTime}</span>
                   </div>
 
                   {/* Spec Row 2: Catering */}
@@ -741,7 +742,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                       <Utensils className="w-3.5 h-3.5" />
                     </div>
                     <span>
-                      {readyCatering ? `Tayyor dasturxon · ${chosenPackage.name} paketi` : "Dasturxonni o‘zimiz tayyorlaymiz"}
+                      {readyCatering ? tr("Tayyor dasturxon · {0} paketi", chosenPackage.name) : tr("Dasturxonni o‘zimiz tayyorlaymiz")}
                     </span>
                   </div>
 
@@ -753,7 +754,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] dark:bg-white/10 hover:bg-[#EBECEF] dark:hover:bg-white/15 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-all cursor-pointer"
                     >
                       <Pencil className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
-                      <span>O‘zgartirish</span>
+                      <span>{tr("O‘zgartirish")}</span>
                     </button>
                   </div>
                 </div>
@@ -763,23 +764,23 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               <div className="space-y-2 pt-1">
                 <div className="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
                   <Receipt className="w-4 h-4 text-[#E85102]" />
-                  <span>Tanlangan xizmatlar</span>
+                  <span>{tr("Tanlangan xizmatlar")}</span>
                 </div>
 
                 <div className="p-4 rounded-3xl border border-zinc-100 dark:border-white/5 bg-white dark:bg-[#252528] shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3">
                   {readyCatering && (
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Tayyor dasturxon · {chosenPackage.name}</h4>
+                        <h4 className="text-sm font-bold text-zinc-900 dark:text-white">{tr("Tayyor dasturxon ·")}{" "}{chosenPackage.name}</h4>
                         <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
-                          {guestCount} mehmon × {formatSom(chosenPackage.pricePerGuest)}
+                          {guestCount}{" "}{tr("mehmon ×")}{" "}{formatSom(chosenPackage.pricePerGuest)}
                         </p>
                       </div>
                       <span className="text-sm font-bold text-zinc-900 dark:text-white text-right shrink-0">{formatSom(cateringTotal)}</span>
                     </div>
                   )}
                   {chosenServices.length === 0 && !readyCatering && (
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500">Qo&apos;shimcha xizmat tanlanmadi</p>
+                    <p className="text-xs text-zinc-400 dark:text-zinc-500">{tr("Qo'shimcha xizmat tanlanmadi")}</p>
                   )}
                   {chosenServices.map((service) => (
                     <div key={service.id} className="flex items-start justify-between gap-3">
@@ -793,9 +794,9 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
 
                   {/* Yakuniy summa backend'da hisoblanadi */}
                   <div className="pt-0.5">
-                    <h4 className="text-xs font-bold text-[#E85102]">Yakuniy summa</h4>
+                    <h4 className="text-xs font-bold text-[#E85102]">{tr("Yakuniy summa")}</h4>
                     <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 font-normal">
-                      To‘yxona bron so‘rovini ko‘rib chiqqach hisoblaydi va tasdiqlaydi.
+                      {tr("To‘yxona bron so‘rovini ko‘rib chiqqach hisoblaydi va tasdiqlaydi.")}
                     </p>
                   </div>
                 </div>
@@ -813,7 +814,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               {contactMissing && (
                 <div className="mb-3 space-y-2">
                   <label className="block text-xs font-semibold text-zinc-500" htmlFor="hall-contact-phone">
-                    Aloqa uchun telefon raqami
+                    {tr("Aloqa uchun telefon raqami")}
                   </label>
                   <input
                     id="hall-contact-phone"
@@ -836,7 +837,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 disabled={submitting}
                 className="w-full py-4 rounded-full bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-base text-center transition-all shadow-lg shadow-[#E85102]/25 active:scale-[0.99] cursor-pointer"
               >
-                {submitting ? "Yuborilmoqda..." : submitError ? "Qayta urinish" : "Band qilish"}
+                {submitting ? tr("Yuborilmoqda...") : submitError ? tr("Qayta urinish") : tr("Band qilish")}
               </button>
             </div>
           </div>
@@ -858,7 +859,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 <div className="p-4 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#E85102]">
                     <CheckCircle className="w-3.5 h-3.5 fill-[#E85102] text-white" />
-                    <span>Bron yuborildi</span>
+                    <span>{tr("Bron yuborildi")}</span>
                   </div>
                   <h3 className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                     {venue.venue.name}
@@ -867,7 +868,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                     <div className="w-5 h-5 rounded-md bg-[#FFF5EF] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0">
                       <Users className="w-3.5 h-3.5" />
                     </div>
-                    <span>{booking ? `${booking.guests_count} mehmon` : ""}</span>
+                    <span>{booking ? tr("{0} mehmon", booking.guests_count) : ""}</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     <div className="w-5 h-5 rounded-md bg-[#FFF5EF] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0">
@@ -882,7 +883,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
 
               {Number(booking?.deposit_amount ?? 0) > 0 && (
                 <p className="rounded-2xl bg-[#FFF2EA] dark:bg-[#E85102]/10 p-3 text-xs font-semibold text-[#E85102] dark:text-[#E85102]">
-                  Depozit: {formatSom(booking?.deposit_amount ?? 0)} — to‘lov kutilmoqda. Onlayn to‘lov tez orada qo‘shiladi.
+                  {tr("Depozit:")}{" "}{formatSom(booking?.deposit_amount ?? 0)}{" "}{tr("— to‘lov kutilmoqda. Onlayn to‘lov tez orada qo‘shiladi.")}
                 </p>
               )}
 
@@ -890,29 +891,29 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               <div className="space-y-2.5 pt-1">
                 <div className="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
                   <FileText className="w-4 h-4 text-[#E85102]" />
-                  <span>Buyurtma tafsilotlari</span>
+                  <span>{tr("Buyurtma tafsilotlari")}</span>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-3xl border border-zinc-100 dark:border-white/5 bg-white dark:bg-[#252528] shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-400 dark:text-zinc-500">To‘yxona nomi</span>
+                    <span className="text-zinc-400 dark:text-zinc-500">{tr("To‘yxona nomi")}</span>
                     <span className="font-bold text-zinc-900 dark:text-white">{venue.venue.name}</span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-400 dark:text-zinc-500">Sana</span>
+                    <span className="text-zinc-400 dark:text-zinc-500">{tr("Sana")}</span>
                     <span className="font-bold text-zinc-900 dark:text-white">{booking ? `${formatDate(booking.booking_date)}, ${formatTime(booking.start_time)}` : ""}</span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-400 dark:text-zinc-500">Mehmonlar</span>
+                    <span className="text-zinc-400 dark:text-zinc-500">{tr("Mehmonlar")}</span>
                     <span className="font-bold text-zinc-900 dark:text-white">
-                      {booking?.guests_count} kishi
+                      {booking?.guests_count}{" "}{tr("kishi")}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-400 dark:text-zinc-500">Chek raqami</span>
+                    <span className="text-zinc-400 dark:text-zinc-500">{tr("Chek raqami")}</span>
                     <span className="font-bold text-zinc-900 dark:text-white">
                       {booking?.receipt_number}
                     </span>
@@ -921,7 +922,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   <div className="h-px bg-zinc-100 dark:bg-white/10 my-1" />
 
                   <div className="flex justify-between items-center pt-1 text-sm font-bold">
-                    <span className="text-[#E85102]">Jami summa</span>
+                    <span className="text-[#E85102]">{tr("Jami summa")}</span>
                     <span className="text-[#E85102] font-black text-base">{formatSom(booking?.total_amount ?? 0)}</span>
                   </div>
                 </div>
@@ -940,7 +941,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                 onClick={() => router.push(booking ? `/payment/${booking.id}` : "/feed")}
                 className="w-full py-4 rounded-full bg-[#E85102] hover:bg-[#C94600] text-white font-bold text-base shadow-lg shadow-[#E85102]/25 active:scale-95 transition-all cursor-pointer"
               >
-                Chiptani ko‘rish
+                {tr("Chiptani ko‘rish")}
               </button>
             </div>
           </div>
