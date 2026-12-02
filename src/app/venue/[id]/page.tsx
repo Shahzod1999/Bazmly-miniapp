@@ -5,7 +5,6 @@ import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
 import React, { use, useState, useEffect } from "react";
 import Image from "next/image";
-import { comingSoon } from "@/components/app-toast";
 import { formatRating, formatSom } from "@/lib/format";
 import { errorMessage } from "@/lib/use-api";
 import { useRouter } from "next/navigation";
@@ -24,10 +23,9 @@ import {
   SearchIcon,
   ShareIcon,
   StarIcon,
-  SendPlaneIcon,
   VoucherBoldIcon,
 } from "@/components/nav-icons";
-import { ReviewCard } from "@/components/reviews/review-card";
+import { ReviewsSheet } from "@/components/reviews/reviews-sheet";
 import { useOpenNow } from "@/lib/open-now";
 import {
   ImageOff,
@@ -58,7 +56,8 @@ export default function VenueDetailPage({ params }: Props) {
   const { isAuthenticated, user } = useAuth();
   const isDark = theme === "dark";
   const goBack = useGoBack();
-  useTelegramBackButton(goBack);
+  const [showReviews, setShowReviews] = useState(false);
+  useTelegramBackButton(goBack, !showReviews);
 
   // Real backend states
   const [venueDetail, setVenueDetail] = useState<VenueDetailRead | null>(null);
@@ -79,8 +78,6 @@ export default function VenueDetailPage({ params }: Props) {
   const [partySize, setPartySize] = useState(5);
 
   // Reviews state
-  const [showReviews, setShowReviews] = useState(false);
-  const [newReviewText, setNewReviewText] = useState("");
   const [reviewsList, setReviewsList] = useState<ReviewListItem[]>([]);
   const [aggregate, setAggregate] = useState<ReviewAggregateRead | null>(null);
 
@@ -243,12 +240,6 @@ export default function VenueDetailPage({ params }: Props) {
     } catch {
       setToastMessage(tr("Havolani nusxalab bo'lmadi"));
     }
-  };
-
-  // Sharh faqat yakunlangan bron orqali qoldiriladi (backend talabi)
-  const handleSendReview = (e: React.FormEvent) => {
-    e.preventDefault();
-    comingSoon(tr("Sharh yozish"));
   };
 
   // Toast auto-dismiss helper
@@ -655,61 +646,15 @@ export default function VenueDetailPage({ params }: Props) {
         </button>
       </div>
 
-      {/* Sharhlar (Figma "Sharhlar" 3905:44343): 32px orqaga, kartochkalar ro'yxati, pastda "Yozish" maydoni */}
-      {showReviews && (
-        <div
-          className={`fixed inset-0 z-50 flex flex-col max-w-md mx-auto animate-fade-in overflow-hidden pt-[var(--tg-safe-top)] ${
-            isDark ? "bg-[var(--background)] text-white" : "bg-white text-[#323232]"
-          }`}
-        >
-          <div className="h-8 mt-[22px] px-5 flex items-center justify-between shrink-0">
-            <button
-              onClick={() => setShowReviews(false)}
-              aria-label={tr("Orqaga")}
-              className={`w-8 h-8 flex items-center justify-center active:scale-90 transition-transform cursor-pointer ${isDark ? "text-white" : "text-black"}`}
-            >
-              <ArrowLeftIcon className="w-8 h-8" />
-            </button>
-            <span className={`flex items-center gap-1.5 text-base font-medium ${isDark ? "text-white/70" : "text-[#535353]"}`}>
-              <StarIcon className="w-3.5 h-3.5" />
-              {venueRating} ({reviewsCount})
-            </span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-5 pt-5 pb-28 flex flex-col gap-2.5">
-            {reviewsList.length === 0 ? (
-              <p className={`py-12 text-center text-sm ${isDark ? "text-white/50" : "text-[#7A7A7A]"}`}>
-                {tr("Hozircha sharhlar yo'q. Birinchi bo'lib sharh qoldiring!")}
-              </p>
-            ) : (
-              reviewsList.map((rev, idx) => <ReviewCard key={rev.id || idx} review={rev} dark={isDark} />)
-            )}
-          </div>
-
-          <form
-            onSubmit={handleSendReview}
-            className={`absolute bottom-0 left-0 right-0 px-[18px] pt-2.5 pb-[max(var(--tg-safe-bottom),16px)] ${isDark ? "bg-[var(--background)]" : "bg-white"}`}
-          >
-            <label className={`h-11 px-3.5 rounded-[14px] flex items-center gap-2.5 ${isDark ? "bg-[#393939]" : "bg-[#F3F3F3]"}`}>
-              <span className="sr-only">{tr("Sharh yozish")}</span>
-              <input
-                type="text"
-                value={newReviewText}
-                onChange={(e) => setNewReviewText(e.target.value)}
-                placeholder={tr("Yozish")}
-                className={`flex-1 min-w-0 bg-transparent text-base outline-none ${isDark ? "text-white placeholder:text-white/40" : "text-black placeholder:text-[#7A7A7A]"}`}
-              />
-              <button
-                type="submit"
-                aria-label={tr("Yuborish")}
-                disabled={!newReviewText.trim()}
-                className="shrink-0 text-[#FF6A00] disabled:opacity-40 active:scale-90 transition-transform cursor-pointer"
-              >
-                <SendPlaneIcon className="w-[23px] h-[23px]" />
-              </button>
-            </label>
-          </form>
-        </div>
+      {/* Sharhlar (Figma "Sharhlar" 3905:44343) — umumiy komponent, pastda izoh yozish */}
+      {showReviews && venueDetail && (
+        <ReviewsSheet
+          venueId={venueDetail.venue.id}
+          dark={isDark}
+          onClose={() => setShowReviews(false)}
+          rating={aggregate?.average ?? venueDetail.venue.rating_avg}
+          count={reviewsCount}
+        />
       )}
 
       {/* Partiya Soni & Kun va Vaqt Bottom Sheet Overlay */}

@@ -7,6 +7,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ChevronLeft,
+  ChevronRight,
   Share2,
   Bookmark,
   BadgePercent,
@@ -29,6 +30,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { engagementService, venueService } from "@/lib/api";
 import { formatRating, formatSom } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
+import { ReviewsSheet } from "@/components/reviews/reviews-sheet";
 import { useOpenNow } from "@/lib/open-now";
 
 export default function ToyxonaDetailPage() {
@@ -60,8 +62,9 @@ export default function ToyxonaDetailPage() {
   const isSaved = savedOverride ?? (favorites.state.status === "success" ? favorites.state.data.some((f) => f.venue.id === venueId) : false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
   const goBack = useGoBack();
-  useTelegramBackButton(goBack, !showBookingModal);
+  useTelegramBackButton(goBack, !showBookingModal && !showReviews);
 
   useEffect(() => {
     if (toastMessage) {
@@ -268,10 +271,15 @@ export default function ToyxonaDetailPage() {
             <span />
           )}
 
-          <div className="flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+          <button
+            type="button"
+            onClick={() => setShowReviews(true)}
+            className="flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 active:scale-95 transition-transform cursor-pointer"
+          >
             <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
-            <span>{rating ? tr("{0} ({1} ta sharh)", rating, venue.reviews_count) : tr("Hali baholanmagan")}</span>
-          </div>
+            <span>{rating ? tr("{0} ({1} ta sharh)", rating, venue.reviews_count) : tr("Sharh yozish")}</span>
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
 
         {/* Row 2: Title & Status */}
@@ -372,6 +380,10 @@ export default function ToyxonaDetailPage() {
       </div>
 
       {/* Booking Flow Modal when "Band qilish" is pressed */}
+      {showReviews && (
+        <ReviewsSheet venueId={venue.id} dark={isDark} onClose={() => setShowReviews(false)} rating={venue.rating_avg} count={venue.reviews_count} />
+      )}
+
       {showBookingModal && (
         <ToyxonaFlowModal isOpen={showBookingModal} onClose={() => setShowBookingModal(false)} theme={theme} venue={detail} />
       )}
