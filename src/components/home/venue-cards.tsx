@@ -1,13 +1,13 @@
 "use client";
 
 import { tr } from "@/lib/i18n";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, ImageOff, Map, MapPin, Star } from "lucide-react";
-import type { VenueListItem } from "@/lib/api";
-import { formatDistance, formatRating, formatSom } from "@/lib/format";
-import { useOpenNow } from "@/lib/open-now";
+import { ArrowRight, CalendarCheck, ChevronRight, ImageOff, Map, MapPin, Star, Users } from "lucide-react";
+import { venueService, type VenueListItem } from "@/lib/api";
+import { formatDate, formatDistance, formatRating, formatSom, weekdayShortMon0 } from "@/lib/format";
+import { hoursStatus, tashkentToday, useNow, useOpenNow } from "@/lib/open-now";
 
 /* Bosh sahifadagi muassasa kartalari: dizayn avvalgidek, barcha qiymatlar API'dan. */
 
@@ -45,11 +45,137 @@ function Cover({ venue, rounded, hoverScale }: { venue: VenueListItem; rounded: 
 
 function StatusRow({ venue, small }: { venue: VenueListItem; small?: boolean }) {
   // Toshkent vaqti bilan, har daqiqada yangilanadi
-  const open = useOpenNow(venue.working_hours, venue.is_open_now);
+  const now = useNow();
+  const fallbackOpen = useOpenNow(venue.working_hours, venue.is_open_now);
+  const status = hoursStatus(venue.working_hours, now);
+  const open = status ? status.open : fallbackOpen;
+  const soon = status?.open === true && status.closingSoon;
+
+  let label = open ? tr("Ochiq") : tr("Yopiq");
+  let detail = "";
+  if (status?.open) {
+    if (status.allDay) detail = tr("Kecha-kunduz");
+    else if (status.closingSoon) {
+      label = tr("Tez orada yopiladi");
+      detail = status.closesAt;
+    } else detail = tr("{0} gacha", status.closesAt);
+  } else if (status && !status.open) {
+    detail =
+      status.inDays === 0
+        ? tr("{0} da ochiladi", status.opensAt)
+        : status.inDays === 1
+          ? tr("Ertaga {0} da", status.opensAt)
+          : tr("{0}, {1} da", weekdayShortMon0(status.weekday), status.opensAt);
+  }
+
+  const tone = soon ? "text-[#D97706] dark:text-[#F59E0B]" : open ? "text-[#16A34A] dark:text-[#22C55E]" : "text-zinc-500 dark:text-zinc-400";
+  const dot = soon ? "bg-[#D97706] dark:bg-[#F59E0B]" : open ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400";
   return (
-    <div className={`flex items-center gap-1.5 ${small ? "text-xs" : "text-sm"} font-semibold ${open ? "text-[#16A34A] dark:text-[#22C55E]" : "text-zinc-500 dark:text-zinc-400"}`}>
-      <span className={`${small ? "w-1.5 h-1.5" : "w-2 h-2"} rounded-full ${open ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />
-      <span>{open ? tr("Ochiq") : tr("Yopiq")}</span>
+    <div className={`flex min-w-0 items-center gap-1.5 ${small ? "text-xs" : "text-sm"} font-semibold ${tone}`} data-testid="venue-status">
+      <span className={`${small ? "w-1.5 h-1.5" : "w-2 h-2"} shrink-0 rounded-full ${dot}`} />
+      <span className="shrink-0">{label}</span>
+      {detail && (
+        <span className="truncate font-medium text-zinc-500 dark:text-zinc-400">
+          {" · "}
+          {detail}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Reyting; sharh bo'lmasa "Yangi" belgisi ("0 sharh" o'rniga) */
+function RatingBadge({ venue, dark, small }: { venue: VenueListItem; dark: boolean; small?: boolean }) {
+  const rating = formatRating(venue.rating_avg);
+  if (!rating || venue.reviews_count <= 0) {
+    return (
+      <span className="shrink-0 rounded-full border border-[#E85102]/40 px-2 py-0.5 text-[11px] font-semibold text-[#E85102]">{tr("Yangi")}</span>
+    );
+  }
+  return (
+    <div className={`flex items-center ${small ? "gap-1 text-xs sm:text-sm font-bold" : "gap-1.5 text-sm"} shrink-0`}>
+      <Star className={`${small ? "h-3.5 w-3.5" : "h-4 w-4"} fill-[#F59E0B] text-[#F59E0B]`} />
+      <span className={`font-semibold ${dark ? "text-white" : "text-zinc-900"}`}>{rating}</span>
+      {!small && <span className={dark ? "text-zinc-400" : "text-zinc-500"}>({venue.reviews_count}{" "}{tr("ta sharh)")}</span>}
+    </div>
+  );
+}
+
+function capacityLabel(min: number | null | undefined, max: number | null | undefined): string {
+  if (min && max) return tr("{0}–{1} kishi", min, max);
+  if (max) return tr("{0} kishigacha", max);
+  if (min) return tr("{0} kishidan", min);
+  return "";
+}
+
+/** Eng yaqin bo'sh sana: ro'yxat chizilgach alohida yuklanadi, topilmasa qator ko'rinmaydi */
+function useNextFreeDate(venue: VenueListItem, enabled: boolean): string | null {
+  const [date, setDate] = useState<string | null>(null);
+  const minAdvance = venue.card?.min_advance_booking_days;
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    venueService.getNextFreeDate(venue.id, { hours: venue.working_hours, minAdvanceDays: minAdvance }).then((d) => {
+      if (alive) setDate(d);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [enabled, venue.id, venue.working_hours, minAdvance]);
+  return date;
+}
+
+function freeDateLabel(iso: string): string {
+  const today = tashkentToday();
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  if (iso === today) return tr("Bugun bo'sh");
+  if (iso === tomorrow) return tr("Ertaga bo'sh");
+  return tr("Eng yaqin bo'sh sana: {0}", formatDate(iso, false));
+}
+
+/** To'yxona kartasi: sig'im, manzil, eng yaqin bo'sh sana va 2 tagacha belgi. Ma'lumoti yo'q qator chiqmaydi */
+function HallInfo({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
+  const card = venue.card;
+  const freeDate = useNextFreeDate(venue, true);
+  const capacity = capacityLabel(card?.capacity_min, card?.capacity_max);
+  const distance = formatDistance(venue.distance_m);
+  const address = card?.street ? [card.street, card.house_number].filter(Boolean).join(", ") : "";
+  const place = distance ? `${distance} ${tr("uzoqda")}` : address || venue.tagline || "";
+
+  const parking = card?.amenities.find((a) => /park/i.test(a.slug) || /parking|avtoturargoh/i.test(a.name));
+  const chips = [parking?.name, venue.requires_deposit ? null : tr("Depozitsiz")].filter(Boolean).slice(0, 2) as string[];
+
+  const muted = dark ? "text-zinc-300" : "text-zinc-600";
+  const icon = "h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500";
+  return (
+    <div className="space-y-1.5" data-testid="hall-info">
+      {capacity && (
+        <div className={`flex items-center gap-1.5 text-sm ${muted}`}>
+          <Users className={icon} aria-hidden="true" />
+          <span className="truncate">{capacity}</span>
+        </div>
+      )}
+      {place && (
+        <div className={`flex items-center gap-1.5 text-sm ${muted}`}>
+          {distance ? <Map className={icon} aria-hidden="true" /> : <MapPin className={icon} aria-hidden="true" />}
+          <span className="truncate">{place}</span>
+        </div>
+      )}
+      {freeDate && (
+        <div className="flex items-center gap-1.5 text-sm font-medium text-[#16A34A] dark:text-[#22C55E]">
+          <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{freeDateLabel(freeDate)}</span>
+        </div>
+      )}
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {chips.map((c) => (
+            <span key={c} className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${dark ? "bg-white/5 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -67,7 +193,6 @@ function DiscountBadge({ venue }: { venue: VenueListItem }) {
 
 /** Ro'yxatdagi birinchi (katta) karta */
 export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
-  const rating = formatRating(venue.rating_avg);
   const distance = formatDistance(venue.distance_m);
   const price = venue.base_price ? formatSom(venue.base_price) : null;
 
@@ -88,18 +213,14 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
             <h3 className={`${isToyxona ? "text-[18px]" : "text-[17px] sm:text-lg"} font-bold tracking-tight truncate ${dark ? "text-white" : "text-zinc-900"}`}>
               {venue.name}
             </h3>
-            {rating && (
-              <div className="flex items-center gap-1.5 text-sm shrink-0">
-                <Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
-                <span className={`font-semibold ${dark ? "text-white" : "text-zinc-900"}`}>{rating}</span>
-                <span className={dark ? "text-zinc-400" : "text-zinc-500"}>({venue.reviews_count}{" "}{tr("ta sharh)")}</span>
-              </div>
-            )}
+            <RatingBadge venue={venue} dark={dark} />
           </div>
 
           <StatusRow venue={venue} />
 
-          {(distance || venue.requires_deposit) && (
+          {isToyxona && <HallInfo venue={venue} dark={dark} />}
+
+          {!isToyxona && (distance || venue.requires_deposit) && (
             <div className="flex items-center gap-2.5 flex-wrap">
               {distance && (
                 <div className={`flex items-center gap-1.5 text-sm font-normal ${dark ? "text-zinc-300" : "text-zinc-600"}`}>
@@ -117,7 +238,7 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
             </div>
           )}
 
-          {venue.tagline && (
+          {!isToyxona && venue.tagline && (
             <div className={`flex items-center gap-1.5 text-sm font-normal truncate ${dark ? "text-zinc-400" : "text-zinc-500"}`}>
               <MapPin className="h-4 w-4 text-zinc-400 dark:text-zinc-500 shrink-0" />
               <span className="truncate">{venue.tagline}</span>
@@ -130,7 +251,10 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
                 {price && (
                   <>
                     <span className="text-xs text-zinc-400 block font-medium">{tr("Narx (1 kishi):")}</span>
-                    <span className="text-base font-extrabold text-[#E85102]">{price}</span>
+                    <span className="text-base font-extrabold text-[#E85102]">
+                      {price}
+                      <span className="text-xs font-medium text-zinc-400">{" / "}{tr("kishi")}</span>
+                    </span>
                   </>
                 )}
               </div>
@@ -147,7 +271,6 @@ export function FeaturedVenueCard({ venue, isToyxona, dark }: CardProps) {
 
 /** 2x2 to'rdagi kichik karta */
 export function GridVenueCard({ venue, isToyxona, dark }: CardProps) {
-  const rating = formatRating(venue.rating_avg);
   const distance = formatDistance(venue.distance_m);
 
   return (
@@ -164,12 +287,7 @@ export function GridVenueCard({ venue, isToyxona, dark }: CardProps) {
         <div className="space-y-1.5 pr-0.5">
           <div className="flex items-center justify-between gap-1">
             <h4 className={`text-sm sm:text-[15px] font-bold tracking-tight truncate ${dark ? "text-white" : "text-zinc-900"}`}>{venue.name}</h4>
-            {rating && (
-              <div className="flex items-center gap-1 text-xs sm:text-sm font-bold shrink-0">
-                <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" />
-                <span className={dark ? "text-white" : "text-zinc-900"}>{rating}</span>
-              </div>
-            )}
+            <RatingBadge venue={venue} dark={dark} small />
           </div>
 
           <StatusRow venue={venue} small />

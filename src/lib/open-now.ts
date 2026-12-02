@@ -68,3 +68,48 @@ export function useOpenNow(hours: VenueWorkingHoursRead[] | null | undefined, fa
   const now = useNow();
   return openNow(hours, fallback, now);
 }
+
+export type HoursStatus =
+  | { open: true; allDay: boolean; closesAt: string; closingSoon: boolean }
+  | { open: false; opensAt: string; inDays: number; weekday: number }
+  | null;
+
+const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+/**
+ * Kartadagi ish vaqti: ochiq bo'lsa — qachon yopiladi (1 soatdan kam qolsa closingSoon),
+ * yopiq bo'lsa — qachon ochiladi (bugun / ertaga / hafta kuni). Ish vaqti yo'q bo'lsa — null.
+ */
+export function hoursStatus(hours: VenueWorkingHoursRead[] | null | undefined, now: Date): HoursStatus {
+  if (!hours?.length) return null;
+  const { weekday, minutes } = tashkentClock(now);
+  const day = (wd: number) => hours.find((h) => h.weekday === wd);
+  const span = (h: VenueWorkingHoursRead | undefined) => {
+    if (!h || h.is_closed) return null;
+    const open = toMinutes(h.opens_at);
+    const close = toMinutes(h.closes_at);
+    if (open === null || close === null) return null;
+    return { open, close: close <= open ? close + 24 * 60 : close, allDay: close === open };
+  };
+  const today = span(day(weekday));
+  if (today && minutes >= today.open && minutes < today.close) {
+    return { open: true, allDay: today.allDay, closesAt: hhmm(today.close), closingSoon: !today.allDay && today.close - minutes <= 60 };
+  }
+  const yesterday = span(day((weekday + 6) % 7));
+  if (yesterday && yesterday.close > 24 * 60 && minutes < yesterday.close - 24 * 60) {
+    const left = yesterday.close - 24 * 60 - minutes;
+    return { open: true, allDay: yesterday.allDay, closesAt: hhmm(yesterday.close), closingSoon: !yesterday.allDay && left <= 60 };
+  }
+  if (today && minutes < today.open) return { open: false, opensAt: hhmm(today.open), inDays: 0, weekday };
+  for (let i = 1; i <= 7; i++) {
+    const wd = (weekday + i) % 7;
+    const s = span(day(wd));
+    if (s) return { open: false, opensAt: hhmm(s.open), inDays: i, weekday: wd };
+  }
+  return null;
+}
+
+/** Toshkent bo'yicha bugungi sana: "2026-12-02" */
+export function tashkentToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
