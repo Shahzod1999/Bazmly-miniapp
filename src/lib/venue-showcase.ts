@@ -10,6 +10,8 @@ interface Showcase {
   /** Nomni solishtirish uchun kichik harf, faqat harf va raqam */
   names: string[];
   photos: string[];
+  /** Galereya boshida, rasmlardan oldin */
+  videos?: string[];
   description: string;
 }
 
@@ -53,6 +55,18 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
     ].map((f) => `/images/venues/yakka-saroy/${f}.webp`),
     description: `«Yakka Saroy» — bu unutilmas voqealar uchun maxsus yaratilgan muhtasham banket zalidir. To‘y, tug‘ilgan kun, nahorgi osh yoki korporativ tadbir bo‘lishidan qat’i nazar — bu yerda bayramingiz mukammal o‘tishi uchun har bir detal e’tiborga olingan. Nafis interyer, yuqori darajadagi servis hamda o‘zgacha ko‘rinishda tortiq qilinadigan nafis taomlar siz orzu qilgan muhitni yaratadi.`,
   },
+  {
+    names: ["oqshom", "oqshomtoyxonasi", "oqshomrestorani"],
+    videos: [
+      "https://cdn.toylar.uz/9f0775a5-140e-45ef-88d3-b2534c4ce847/Rpis9sabhmE.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/fa142fb8-5279-46aa-8a98-d4ea939afc20/M1vnrD0RDl5.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/4e6356ab-a62e-44b2-b458-101dfe2b8979/Qlm5g00ezta.mp4?w=1280&q=85",
+    ],
+    photos: ["01-fasad", "02-kunduzgi-fasad", "03-qandilli-zal", "04-gumbazli-zal", "05-tadbir", "06-gulli-sahna"].map(
+      (f) => `/images/venues/oqshom/${f}.webp`
+    ),
+    description: `To‘ylar, fotiha marosimlari, yubileylar va boshqa tantanali tadbirlarni o‘tkazish uchun mo‘ljallangan zamonaviy banket zali. Keng va nafis zal zamonaviy interyer, shinam muhit va bayramona bezaklarni o‘zida uyg‘unlashtirib, mehmonlar uchun qulay sharoit yaratadi. Zal kichik oilaviy tadbirlardan tortib katta to‘y tantanalarigacha bo‘lgan turli formatdagi marosimlarni o‘tkazish uchun mos.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -77,5 +91,6 @@ export function withShowcaseDetail(detail: VenueDetailRead): VenueDetailRead {
   const photos: VenuePhotoRead[] =
     detail.photos.length > 0 ? detail.photos : s.photos.map((url, i) => ({ id: -(i + 1), url, sort_order: i, is_cover: i === 0 }));
   const description = detail.venue.description?.trim() ? detail.venue.description : s.description;
-  return { ...detail, photos, venue: { ...detail.venue, description } };
+  const videos = detail.videos?.length ? detail.videos : s.videos;
+  return { ...detail, photos, videos, venue: { ...detail.venue, description } };
 }

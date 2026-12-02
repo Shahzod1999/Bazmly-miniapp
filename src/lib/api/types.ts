@@ -288,6 +288,8 @@ export interface VenueDetailRead {
   venue_type: VenueTypeSlug;
   working_hours: VenueWorkingHoursRead[];
   is_open_now: boolean;
+  /** Mini ilova vitrinasi: galereya boshida ko'rsatiladigan videolar (backend'da hali yo'q) */
+  videos?: string[];
 }
 
 export interface VenueListItem {
