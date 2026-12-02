@@ -307,6 +307,18 @@ export interface VenueListItem {
   /** Mini ilova to'ldiradi (venue detail'dan): ochiq/yopiq Toshkent vaqti bilan, real vaqtda hisoblanadi */
   working_hours?: VenueWorkingHoursRead[];
   cover_url?: string | null;
+  /** Mini ilova to'ldiradi (venue detail'dan): kartadagi qo'shimcha ma'lumotlar */
+  card?: VenueCardInfo;
+}
+
+export interface VenueCardInfo {
+  capacity_min: number | null;
+  capacity_max: number | null;
+  street: string;
+  house_number: string;
+  min_advance_booking_days: number;
+  /** Qulayliklar nomlari (sort_order bo'yicha) va slug'lari */
+  amenities: { slug: string; name: string }[];
 }
 
 export interface VenueSearchParams {

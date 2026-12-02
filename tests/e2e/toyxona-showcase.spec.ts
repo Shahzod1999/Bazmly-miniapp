@@ -58,3 +58,45 @@ test("Yakka Saroy sahifasi: 11 ta rasm va tavsif", async ({ page }) => {
   await expect(page.getByText(/muhtasham banket zalidir/)).toBeVisible();
   await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(11);
 });
+
+test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
+  const detail = {
+    ...versalDetail,
+    venue: { ...versalDetail.venue, min_advance_booking_days: 0, requires_deposit: false },
+    amenities: [{ id: 1, slug: "parking", name: "Keng avtoturargoh", icon_url: null, sort_order: 1 }],
+  };
+  const item = { ...versalItem, reviews_count: 0, rating_avg: "0", requires_deposit: false, distance_m: null };
+
+  async function open(page: Page, utc: string) {
+    await page.clock.setFixedTime(new Date(utc));
+    await setup(page, {
+      "GET /api/v1/venues/search": { body: pageOf([item]) },
+      "GET /api/v1/venues/31": { body: detail },
+      "GET /api/v1/venues/31/availability": { body: { venue_id: 31, dates: ["2026-12-02", "2026-12-03"] } },
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "To'yxonalar", exact: true }).first().click();
+  }
+
+  test("ochiq: yopilish vaqti, sig'im, manzil, bo'sh sana, belgilar, 'Yangi'", async ({ page }) => {
+    await open(page, "2026-12-02T09:00:00Z"); // Toshkent 14:00
+    await expect(page.getByTestId("venue-status").first()).toHaveText(/Ochiq · 23:30 gacha/);
+    const info = page.getByTestId("hall-info").first();
+    await expect(info).toContainText("100–500 kishi");
+    await expect(info).toContainText("Amir Temur ko'chasi, 12");
+    await expect(info).toContainText("Eng yaqin bo'sh sana: 4-dekabr");
+    await expect(info).toContainText("Keng avtoturargoh");
+    await expect(info).toContainText("Depozitsiz");
+    await expect(page.getByText("Yangi", { exact: true }).first()).toBeVisible();
+  });
+
+  test("yopilishiga 1 soatdan kam qolsa — 'Tez orada yopiladi'", async ({ page }) => {
+    await open(page, "2026-12-02T18:00:00Z"); // Toshkent 23:00
+    await expect(page.getByTestId("venue-status").first()).toHaveText(/Tez orada yopiladi · 23:30/);
+  });
+
+  test("yopiq: qachon ochilishi ko'rsatiladi", async ({ page }) => {
+    await open(page, "2026-12-02T21:00:00Z"); // Toshkent 02:00
+    await expect(page.getByTestId("venue-status").first()).toHaveText(/Yopiq · 08:00 da ochiladi/);
+  });
+});

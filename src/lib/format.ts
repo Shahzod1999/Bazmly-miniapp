@@ -51,6 +51,11 @@ export function formatDate(iso: string, withYear = true): string {
   return withYear ? `${base}, ${date.getFullYear()}` : base;
 }
 
+/** Hafta kuni (0 = dushanba, backend ish vaqti bilan bir xil) → "Dush" */
+export function weekdayShortMon0(weekday: number): string {
+  return WEEKDAYS_SHORT[(weekday + 1) % 7];
+}
+
 /** Date → "Jum" */
 export function weekdayShort(date: Date): string {
   return WEEKDAYS_SHORT[date.getDay()];

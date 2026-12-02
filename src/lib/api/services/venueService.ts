@@ -1,9 +1,10 @@
 import { apiFetch, isApiError } from "../config";
 import { withShowcaseDetail, withShowcaseListItem } from "@/lib/venue-showcase";
-import { openNow } from "@/lib/open-now";
+import { openNow, tashkentToday } from "@/lib/open-now";
 import {
   VenueDetailRead,
   VenueListItem,
+  VenueCardInfo,
   VenueWorkingHoursRead,
   VenueSearchParams,
   Page,
@@ -20,16 +21,39 @@ import {
   ReviewRead,
 } from "../types";
 
-/** Muassasa ish vaqti keshi: ro'yxatdagi ochiq/yopiq holati uchun (backend is_open_now UTC bilan hisoblaydi) */
-const hoursCache = new Map<number, { at: number; hours: VenueWorkingHoursRead[] }>();
-const HOURS_TTL = 5 * 60_000;
-async function workingHours(venueId: number): Promise<VenueWorkingHoursRead[]> {
-  const hit = hoursCache.get(venueId);
-  if (hit && Date.now() - hit.at < HOURS_TTL) return hit.hours;
-  const detail = await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
-  hoursCache.set(venueId, { at: Date.now(), hours: detail.working_hours });
-  return detail.working_hours;
+/**
+ * Muassasa detail keshi: ro'yxat kartasi uchun ish vaqti (ochiq/yopiq — backend is_open_now UTC bilan hisoblaydi),
+ * sig'im, manzil va qulayliklar. Backend ro'yxatga shu maydonlarni qo'shsa, bu so'rovlar kerak bo'lmaydi.
+ */
+const detailCache = new Map<number, { at: number; detail: Promise<VenueDetailRead> }>();
+const DETAIL_TTL = 5 * 60_000;
+function cachedDetail(venueId: number): Promise<VenueDetailRead> {
+  const hit = detailCache.get(venueId);
+  if (hit && Date.now() - hit.at < DETAIL_TTL) return hit.detail;
+  const detail = apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
+  detailCache.set(venueId, { at: Date.now(), detail });
+  detail.catch(() => detailCache.delete(venueId));
+  return detail;
 }
+
+function cardInfo(detail: VenueDetailRead): VenueCardInfo {
+  const v = detail.venue;
+  return {
+    capacity_min: v.capacity_min,
+    capacity_max: v.capacity_max,
+    street: v.street,
+    house_number: v.house_number,
+    min_advance_booking_days: v.min_advance_booking_days ?? 0,
+    amenities: [...(detail.amenities ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((a) => ({ slug: a.slug, name: a.name })),
+  };
+}
+
+/** Eng yaqin bo'sh sana keshi (5 daqiqa) */
+const freeDateCache = new Map<number, { at: number; date: Promise<string | null> }>();
+const DAY_MS = 86_400_000;
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+/** 0 = dushanba (VenueWorkingHoursRead bilan bir xil) */
+const isoWeekday = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
 
 export const venueService = {
   // Search & Filter venues
@@ -38,12 +62,19 @@ export const venueService = {
       params,
       skipAuth: true,
     });
-    // Ro'yxatda ish vaqti yo'q: ochiq/yopiqni to'g'ri ko'rsatish uchun ish vaqti detail'dan olinadi (5 daqiqa kesh)
+    // Ro'yxatda ish vaqti, sig'im va manzil yo'q: kartalar uchun detail'dan olinadi (5 daqiqa kesh)
     const items = await Promise.all(
       page.items.map(async (item) => {
-        const hours = await workingHours(item.id).catch(() => null);
-        const withHours = hours ? { ...item, working_hours: hours, is_open_now: openNow(hours, item.is_open_now) } : item;
-        return withShowcaseListItem(withHours);
+        const detail = await cachedDetail(item.id).catch(() => null);
+        const enriched: VenueListItem = detail
+          ? {
+              ...item,
+              working_hours: detail.working_hours,
+              is_open_now: openNow(detail.working_hours, item.is_open_now),
+              card: cardInfo(detail),
+            }
+          : item;
+        return withShowcaseListItem(enriched);
       })
     );
     return { ...page, items };
@@ -52,8 +83,41 @@ export const venueService = {
   // Venue details
   async getVenueDetail(venueId: number | string): Promise<VenueDetailRead> {
     const detail = await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
-    hoursCache.set(Number(venueId), { at: Date.now(), hours: detail.working_hours });
+    detailCache.set(Number(venueId), { at: Date.now(), detail: Promise.resolve(detail) });
     return withShowcaseDetail({ ...detail, is_open_now: openNow(detail.working_hours, detail.is_open_now) });
+  },
+
+  /**
+   * Eng yaqin bo'sh sana (60 kun ichida): ish kuni bo'lsa va kamida bitta zal × seans bo'sh bo'lsa.
+   * Zal bandligi endpointi bo'lmasa — butun kun band sanalar bo'yicha. Topilmasa yoki xato — null.
+   */
+  async getNextFreeDate(venueId: number, info?: { hours?: VenueWorkingHoursRead[]; minAdvanceDays?: number }): Promise<string | null> {
+    const hit = freeDateCache.get(venueId);
+    if (hit && Date.now() - hit.at < DETAIL_TTL) return hit.date;
+    const date = (async () => {
+      const from = addDays(tashkentToday(), Math.max(0, info?.minAdvanceDays ?? 0));
+      const to = addDays(from, 60);
+      const closedDays = new Set((info?.hours ?? []).filter((h) => h.is_closed).map((h) => h.weekday));
+      const halls = await venueService.getHallAvailability(venueId, from, to).catch(() => null);
+      let isFree: (iso: string) => boolean;
+      if (halls) {
+        const cells = halls.halls.length * halls.sessions.length;
+        const taken = new Map<string, number>();
+        halls.unavailable.forEach((u) => taken.set(u.date, (taken.get(u.date) ?? 0) + 1));
+        isFree = (iso) => (taken.get(iso) ?? 0) < cells;
+      } else {
+        const blocked = await venueService.getAvailability(venueId, from, to);
+        const set = new Set(blocked.dates);
+        isFree = (iso) => !set.has(iso);
+      }
+      for (let i = 0; i <= 60; i++) {
+        const iso = addDays(from, i);
+        if (!closedDays.has(isoWeekday(iso)) && isFree(iso)) return iso;
+      }
+      return null;
+    })().catch(() => null);
+    freeDateCache.set(venueId, { at: Date.now(), date });
+    return date;
   },
 
   // Blocked dates for wedding hall / event booking
