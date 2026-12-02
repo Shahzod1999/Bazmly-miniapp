@@ -28,6 +28,7 @@ import {
   VoucherBoldIcon,
 } from "@/components/nav-icons";
 import { ReviewCard } from "@/components/reviews/review-card";
+import { useOpenNow } from "@/lib/open-now";
 import {
   ImageOff,
   CheckCircle,
@@ -61,6 +62,8 @@ export default function VenueDetailPage({ params }: Props) {
 
   // Real backend states
   const [venueDetail, setVenueDetail] = useState<VenueDetailRead | null>(null);
+  // Ochiq/yopiq: Toshkent vaqti bilan, har daqiqada yangilanadi
+  const isOpen = useOpenNow(venueDetail?.working_hours, venueDetail?.is_open_now ?? false);
   const [loading, setLoading] = useState(true);
   const [menuItems, setMenuItems] = useState<MenuItemListItem[]>([]);
   const [activeCategory, setActiveCategory] = useState("Barchasi");
@@ -474,9 +477,9 @@ export default function VenueDetailPage({ params }: Props) {
 
           <div className="flex items-center justify-between gap-5">
             <h2 className={`text-2xl leading-9 font-semibold truncate ${isDark ? "text-white" : "text-[#181818]"}`}>{venueName}</h2>
-            <span className={`shrink-0 flex items-center gap-1.5 text-sm font-bold ${venueDetail?.is_open_now ? "text-[#3ACD3F]" : "text-zinc-400"}`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${venueDetail?.is_open_now ? "bg-[#39CC3F]" : "bg-zinc-400"}`} />
-              {venueDetail?.is_open_now ? tr("Ochiq") : tr("Yopiq")}
+            <span className={`shrink-0 flex items-center gap-1.5 text-sm font-bold ${isOpen ? "text-[#3ACD3F]" : "text-zinc-400"}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-[#39CC3F]" : "bg-zinc-400"}`} />
+              {isOpen ? tr("Ochiq") : tr("Yopiq")}
             </span>
           </div>
 

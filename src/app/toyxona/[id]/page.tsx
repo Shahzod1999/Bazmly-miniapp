@@ -28,6 +28,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { engagementService, venueService } from "@/lib/api";
 import { formatRating, formatSom } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
+import { useOpenNow } from "@/lib/open-now";
 
 export default function ToyxonaDetailPage() {
   const router = useRouter();
@@ -40,6 +41,8 @@ export default function ToyxonaDetailPage() {
   const detailQuery = useApiQuery(Number.isInteger(venueId) && venueId > 0 ? `venue:${venueId}` : null, () => venueService.getVenueDetail(venueId));
   const detail = detailQuery.state.status === "success" ? detailQuery.state.data : null;
   const venue = detail?.venue ?? null;
+  // Ochiq/yopiq: Toshkent vaqti bilan, har daqiqada yangilanadi
+  const isOpen = useOpenNow(detail?.working_hours, detail?.is_open_now ?? false);
   const gallery = (detail?.photos ?? []).map((p) => p.url);
   const [pickedImage, setPickedImage] = useState<string | null>(null);
   const activeImage = pickedImage ?? detail?.photos.find((p) => p.is_cover)?.url ?? gallery[0] ?? null;
@@ -244,8 +247,8 @@ export default function ToyxonaDetailPage() {
             {venue.name}
           </h1>
           <div className="flex items-center gap-1.5 text-sm font-bold text-[#16A34A] dark:text-[#22C55E]">
-            <span className={`w-2 h-2 rounded-full ${detail.is_open_now ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />
-            <span className={detail.is_open_now ? "" : "text-zinc-500"}>{detail.is_open_now ? tr("Ochiq") : tr("Yopiq")}</span>
+            <span className={`w-2 h-2 rounded-full ${isOpen ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />
+            <span className={isOpen ? "" : "text-zinc-500"}>{isOpen ? tr("Ochiq") : tr("Yopiq")}</span>
           </div>
         </div>
 

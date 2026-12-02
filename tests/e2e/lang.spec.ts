@@ -23,7 +23,7 @@ test("onboarding'da rus tili tanlansa ilova ruscha ochiladi, tanishtiruv qaytmay
 });
 
 for (const [lang, all, packages, fruit] of [
-  ["ru", "Рестораны", "Пакетов: 2", "Фрукты"],
+  ["ru", "Рестораны", "2 пакетов", "Фрукты"],
   ["en", "Restaurants", "2 packages", "Fruit"],
 ] as const) {
   test(`${lang}: bosh sahifa bo'limlari va dasturxon bo'limi tarjima qilinadi`, async ({ page }) => {
@@ -40,9 +40,8 @@ for (const [lang, all, packages, fruit] of [
     await page.getByRole("button", { name: all, exact: true }).click();
     // Bo'lim nomi tarjima, so'rov esa o'zgarmaydi
     await expect.poll(() => api.calls.filter((c) => c.path === "/api/v1/venues/search").length).toBeGreaterThan(1);
-    await page.goto("/toyxona/20");
-    await expect(page.getByText(packages)).toBeVisible();
     await page.goto("/toyxona/20/menu");
+    await expect(page.getByText(packages)).toBeVisible();
     await page.locator("[aria-expanded]").first().click();
     await expect(page.getByRole("heading", { name: fruit })).toBeVisible();
   });

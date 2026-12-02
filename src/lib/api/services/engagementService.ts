@@ -9,7 +9,9 @@ import {
   NotificationRead,
   UnreadCountRead,
   Page,
+  BookingListItem,
 } from "../types";
+import { tr } from "@/lib/i18n";
 
 export const engagementService = {
   // --- Favorites ---
@@ -65,9 +67,17 @@ export const engagementService = {
 
   // --- Notifications ---
   async getNotifications(limit: number = 20, offset: number = 0): Promise<Page<NotificationRead>> {
-    return apiFetch<Page<NotificationRead>>("/api/v1/notifications", {
+    const page = await apiFetch<Page<NotificationRead>>("/api/v1/notifications", {
       params: { limit, offset },
     });
+    // Backend bron yaratilganda darhol "tasdiqlandi" yuboradi. Hamkor hali tasdiqlamagan (status pending) bronlar
+    // uchun bunday xabarni "so'rov yuborildi" ko'rinishida ko'rsatamiz. Asl tuzatish: docs/backend-booking-notifications.md
+    if (!page.items.some(isConfirmNotification)) return page;
+    const statuses = await apiFetch<BookingListItem[]>("/api/v1/bookings")
+      .then((list) => new Map(list.map((b) => [b.id, b.status])))
+      .catch(() => null);
+    if (!statuses) return page;
+    return { ...page, items: page.items.map((n) => pendingAware(n, statuses)) };
   },
 
   async getUnreadNotificationsCount(): Promise<number> {
@@ -87,3 +97,27 @@ export const engagementService = {
     });
   },
 };
+
+const CONFIRM_RE = /tasdiqlan|подтвержд|confirm/i;
+
+function isConfirmNotification(n: NotificationRead): boolean {
+  return CONFIRM_RE.test(n.type) || CONFIRM_RE.test(n.title);
+}
+
+function notificationBookingId(n: NotificationRead): number | null {
+  const p = n.payload ?? {};
+  const raw = p.booking_id ?? p.bookingId ?? (/booking/i.test(n.type) ? p.id : undefined);
+  const id = Number(raw);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+function pendingAware(n: NotificationRead, statuses: Map<number, BookingListItem["status"]>): NotificationRead {
+  if (!isConfirmNotification(n)) return n;
+  const id = notificationBookingId(n);
+  if (id === null || statuses.get(id) !== "pending") return n;
+  return {
+    ...n,
+    title: tr("Bron so'rovi yuborildi"),
+    body: tr("Hamkor tasdiqlagach sizga xabar beramiz."),
+  };
+}

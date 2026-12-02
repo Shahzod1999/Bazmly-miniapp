@@ -50,3 +50,11 @@ test("tavsif ostida qulayliklar; sahifada 'Menyu paketlari' yo'q", async ({ page
   await expect(page.getByText(/^Yuqori tezlikdagi Wi.Fi$/)).toBeVisible();
   await expect(page.getByText("Menyu paketlari", { exact: true })).toHaveCount(0);
 });
+
+test("Yakka Saroy sahifasi: 11 ta rasm va tavsif", async ({ page }) => {
+  const yakka = { ...hallDetail, venue: { ...hallDetail.venue, id: 25, name: "Yakka Saroy", description: null } };
+  await setup(page, { "GET /api/v1/venues/25": { body: yakka } });
+  await page.goto("/toyxona/25");
+  await expect(page.getByText(/muhtasham banket zalidir/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(11);
+});

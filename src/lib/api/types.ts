@@ -304,6 +304,8 @@ export interface VenueListItem {
   requires_deposit: boolean;
   distance_m: number | null;
   is_open_now: boolean;
+  /** Mini ilova to'ldiradi (venue detail'dan): ochiq/yopiq Toshkent vaqti bilan, real vaqtda hisoblanadi */
+  working_hours?: VenueWorkingHoursRead[];
   cover_url?: string | null;
 }
 
