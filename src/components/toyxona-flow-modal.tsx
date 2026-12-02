@@ -17,7 +17,9 @@ import { toMenuPackage } from "@/components/toyxona-menu/types";
 
 /*
  * To'yxonani band qilish oqimi (dizayn avvalgidek):
- * 1) sana va vaqt — band sanalar `getAvailability`, vaqtlar ish soatidan;
+ * 1) sana va vaqt — backend zal/seans bandligini bersa (`getHallAvailability`): sana, keyin zal va seans
+ *    (Nahor osh, Kunduzi, Kechki); to'liq band kun — kulrang, qisman — orange nuqta. Aks holda eski usul:
+ *    band sanalar `getAvailability`, vaqtlar ish soatidan;
  * 2) mehmonlar soni — to'yxona sig'imi oralig'ida;
  * 3) dasturxon va qo'shimcha xizmatlar — `getServices`;
  * 4) tekshirish va `bookHall`; 6) bron yuborildi.
@@ -89,21 +91,54 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
     venueService.getAvailability(venueId, firstDate, lastDate)
   );
   const blocked = new Set(availability.state.status === "success" ? availability.state.data.dates : []);
+  // Zal va seans bo'yicha bandlik: backend bermasa (null) — eski usul
+  const hallAvailability = useApiQuery(isOpen && firstDate ? `halls-availability:${venueId}:${firstDate}:${lastDate}` : null, () =>
+    venueService.getHallAvailability(venueId, firstDate, lastDate)
+  );
+  const grid = hallAvailability.state.status === "success" ? hallAvailability.state.data : null;
+  const halls = grid ? [...grid.halls].sort((a, b) => a.capacity - b.capacity) : [];
+  const sessions = grid ? [...grid.sessions].sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : [];
+  const taken = new Map<string, "booked" | "closed">();
+  grid?.unavailable.forEach((u) => taken.set(`${u.date}|${u.hall_key}|${u.session_key}`, u.status));
+  const isTaken = (date: string, hallKey: string, sessionKey: string) => taken.has(`${date}|${hallKey}|${sessionKey}`);
+  const dayState = (date: string): "free" | "partial" | "full" => {
+    if (!grid) return blocked.has(date) ? "full" : "free";
+    const total = halls.length * sessions.length;
+    const busy = halls.reduce((n, h) => n + sessions.filter((x) => isTaken(date, h.key, x.key)).length, 0);
+    return busy === 0 ? "free" : busy >= total ? "full" : "partial";
+  };
   const dates = dateList.map((iso) => {
     const d = parseISODate(iso);
-    return { day: weekdayShort(d), date: iso, label: String(d.getDate()), highlight: false, blocked: blocked.has(iso) };
+    const state = dayState(iso);
+    return { day: weekdayShort(d), date: iso, label: String(d.getDate()), highlight: false, blocked: state === "full", partial: state === "partial" };
   });
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
-  const times = selectedDate ? timeSlots(selectedDate, venue.working_hours, EVENT_MINUTES, now).map((t) => ({ time: t, highlight: false })) : [];
-  const endTime = selectedTime ? addMinutes(selectedTime, EVENT_MINUTES) : "";
+  /** Tanlangan zal va seans (zal/seans bandligi bor bo'lsa) */
+  const [slot, setSlot] = useState<{ hall: string; session: string } | null>(null);
+  const chosenHall = slot ? halls.find((h) => h.key === slot.hall) ?? null : null;
+  const chosenSession = slot ? sessions.find((x) => x.key === slot.session) ?? null : null;
+  const times = selectedDate && !grid ? timeSlots(selectedDate, venue.working_hours, EVENT_MINUTES, now).map((t) => ({ time: t, highlight: false })) : [];
+  const endTime = chosenSession ? chosenSession.ends_at : selectedTime ? addMinutes(selectedTime, EVENT_MINUTES) : "";
+  const pickSlot = (hall: string, session: { key: string; starts_at: string }) => {
+    const same = slot?.hall === hall && slot.session === session.key;
+    setSlot(same ? null : { hall, session: session.key });
+    setSelectedTime(same ? "" : session.starts_at);
+  };
   const dateText = selectedDate ? formatDate(selectedDate) : "";
 
   // 2-qadam: mehmonlar soni
-  const guestOptions = guestCounts(venue.venue.capacity_min, venue.venue.capacity_max).map((count) => ({
+  // Zal tanlangan bo'lsa — mehmonlar soni shu zal sig'imigacha
+  const capMax = chosenHall ? chosenHall.capacity : venue.venue.capacity_max;
+  const capMin = chosenHall && venue.venue.capacity_min && venue.venue.capacity_min > chosenHall.capacity ? null : venue.venue.capacity_min;
+  const guestOptions = guestCounts(capMin, capMax).map((count) => ({
     count,
     label: tr("{0} kishi", count),
-    hint: venue.venue.capacity_max ? tr("Zal sig‘imi: {0}–{1} kishi", venue.venue.capacity_min ?? "", venue.venue.capacity_max) : tr("Taxminiy mehmonlar soni"),
+    hint: chosenHall
+      ? tr("{0} sig‘imi: {1} kishigacha", chosenHall.name, chosenHall.capacity)
+      : venue.venue.capacity_max
+        ? tr("Zal sig‘imi: {0}–{1} kishi", venue.venue.capacity_min ?? "", venue.venue.capacity_max)
+        : tr("Taxminiy mehmonlar soni"),
   }));
   const [selectedGuestTier, setSelectedGuestTier] = useState(0);
   const guestCount = guestOptions[Math.min(selectedGuestTier, guestOptions.length - 1)]?.count ?? 0;
@@ -174,6 +209,8 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
         contact_phone: toE164Uz(phoneDigits.slice(-9)),
         venue_service_ids: selectedServices,
         catering_key: readyCatering ? chosenPackage.id : null,
+        hall_key: chosenHall?.key ?? null,
+        session_key: chosenSession?.key ?? null,
       });
       setCreated(result);
       setCurrentStep(6);
@@ -352,17 +389,23 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                         onClick={() => {
                           setSelectedDate(isSelected ? "" : item.date);
                           setSelectedTime("");
+                          setSlot(null);
                         }}
                         disabled={item.blocked}
-                        aria-label={tr("{0}-sana{1}", item.label, item.blocked ? tr(", band") : "")}
-                        className={`w-[54px] sm:w-[58px] h-[82px] rounded-[18px] flex flex-col items-center justify-center shrink-0 transition-all cursor-pointer ${
+                        aria-label={tr("{0}-sana{1}", item.label, item.blocked ? tr(", band") : item.partial ? tr(", qisman band") : "")}
+                        className={`relative w-[54px] sm:w-[58px] h-[82px] rounded-[18px] flex flex-col items-center justify-center shrink-0 transition-all ${
                           isSelected
-                            ? "bg-[#E85102] text-white shadow-md shadow-[#E85102]/25"
+                            ? "bg-[#E85102] text-white shadow-md shadow-[#E85102]/25 cursor-pointer"
+                            : item.blocked
+                            ? "bg-zinc-200 dark:bg-zinc-800 opacity-60 line-through cursor-not-allowed"
                             : isDark
-                            ? "bg-[#2A2A2A] text-zinc-300 hover:bg-[#333333]"
-                            : "bg-[#F5F5F7] text-zinc-800 hover:bg-[#EBECEF]"
+                            ? "bg-[#2A2A2A] text-zinc-300 hover:bg-[#333333] cursor-pointer"
+                            : "bg-[#F5F5F7] text-zinc-800 hover:bg-[#EBECEF] cursor-pointer"
                         }`}
                       >
+                        {item.partial && !isSelected && (
+                          <span aria-hidden="true" className="absolute bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#E85102]" />
+                        )}
                         {isSelected ? (
                           <Check className="w-3.5 h-3.5 stroke-[3] text-white mb-0.5" />
                         ) : (
@@ -394,9 +437,83 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                     );
                   })}
                 </div>
+                {/* Rang izohi: dizayn tizimidan (orange va kulrang) */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="flex items-center gap-1.5">
+                    <i className="w-1.5 h-1.5 rounded-full bg-[#E85102]" />
+                    {tr("Qisman band")}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <i className="w-3 h-3 rounded bg-zinc-200 dark:bg-zinc-800" />
+                    {tr("To‘liq band")}
+                  </span>
+                </div>
               </div>
 
-              {/* Vaqtni belgilash */}
+              {/* Zal va seans (backend zal/seans bandligini bersa) */}
+              {grid && (
+                <div className="space-y-3 pt-1">
+                  <h3 className="text-base font-bold text-zinc-900 dark:text-white">{tr("Zal va seansni tanlang")}</h3>
+                  {!selectedDate && <p className="text-xs text-zinc-400 py-2">{tr("Avval sanani tanlang")}</p>}
+                  {selectedDate &&
+                    halls.map((h) => (
+                      <section
+                        key={h.key}
+                        aria-label={h.name}
+                        className={`rounded-2xl border p-3.5 space-y-3 ${isDark ? "border-white/10 bg-[#252528]" : "border-zinc-200 bg-white"}`}
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-bold text-zinc-900 dark:text-white">{h.name}</span>
+                          <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5" />
+                            {tr("{0} kishigacha", h.capacity)}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2">
+                          {sessions.map((x) => {
+                            const busy = isTaken(selectedDate, h.key, x.key);
+                            const on = slot?.hall === h.key && slot.session === x.key;
+                            return (
+                              <button
+                                key={x.key}
+                                type="button"
+                                disabled={busy}
+                                aria-pressed={on}
+                                onClick={() => pickSlot(h.key, x)}
+                                aria-label={`${h.name}, ${x.label} ${x.starts_at}–${x.ends_at}${busy ? tr(", band") : ""}`}
+                                className={`min-h-11 px-3.5 rounded-xl flex items-center justify-between gap-3 text-left text-sm transition-all ${
+                                  on
+                                    ? "bg-[#E85102] text-white font-bold shadow-md shadow-[#E85102]/25 cursor-pointer"
+                                    : busy
+                                    ? "bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500 cursor-not-allowed"
+                                    : isDark
+                                    ? "bg-[#2A2A2A] text-zinc-200 hover:bg-[#333333] cursor-pointer"
+                                    : "bg-[#F5F5F7] text-zinc-800 hover:bg-[#EBECEF] cursor-pointer"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2 min-w-0">
+                                  {on && <Check className="w-3.5 h-3.5 stroke-[3] shrink-0" />}
+                                  <span className={`font-semibold truncate ${busy ? "line-through" : ""}`}>{x.label}</span>
+                                  <span className={`tabular-nums text-xs ${on ? "text-white/85" : "text-zinc-500 dark:text-zinc-400"}`}>
+                                    {x.starts_at}–{x.ends_at}
+                                  </span>
+                                </span>
+                                {busy && (
+                                  <span className="shrink-0 rounded-md bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 text-[11px] font-semibold text-zinc-500 dark:text-zinc-300">
+                                    {tr("Band")}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))}
+                </div>
+              )}
+
+              {/* Vaqtni belgilash (eski usul: zal/seans bandligi yo'q) */}
+              {!grid && (
               <div className="space-y-3 pt-1">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white">
                   {tr("Vaqtni belgilash")}
@@ -441,6 +558,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                   })}
                 </div>
               </div>
+              )}
             </div>
 
             {/* Bottom Button Bar */}
@@ -450,12 +568,12 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
               }`}
             >
               <button
-                disabled={!selectedDate || !selectedTime}
+                disabled={!selectedDate || !selectedTime || (grid !== null && !slot)}
                 onClick={() => {
-                  if (selectedDate && selectedTime) setCurrentStep(2);
+                  if (selectedDate && selectedTime && (!grid || slot)) setCurrentStep(2);
                 }}
                 className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-sm sm:text-base text-center transition-all ${
-                  selectedDate && selectedTime
+                  selectedDate && selectedTime && (!grid || slot)
                     ? "bg-[#E85102] hover:bg-[#C94600] text-white shadow-lg shadow-[#E85102]/25 active:scale-[0.99] cursor-pointer"
                     : isDark
                     ? "bg-[#382218] text-white/40 cursor-not-allowed"
@@ -733,7 +851,9 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                     <div className="w-5 h-5 rounded-md bg-[#FFF5EF] dark:bg-[#E85102]/10 text-[#E85102] flex items-center justify-center shrink-0">
                       <Users className="w-3.5 h-3.5" />
                     </div>
-                    <span>{guestCount}{" "}{tr("mehmon ·")}{" "}{dateText}, {selectedTime}–{endTime}</span>
+                    <span>
+                      {guestCount}{" "}{tr("mehmon ·")}{" "}{dateText}, {chosenHall && chosenSession ? `${chosenHall.name} · ${chosenSession.label} ` : ""}{selectedTime}–{endTime}
+                    </span>
                   </div>
 
                   {/* Spec Row 2: Catering */}

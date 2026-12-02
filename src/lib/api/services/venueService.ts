@@ -6,6 +6,7 @@ import {
   VenueSearchParams,
   Page,
   BlockedDatesRead,
+  HallAvailabilityRead,
   AvailableTableRead,
   VenueZoneRead,
   MenuItemListItem,
@@ -42,6 +43,23 @@ export const venueService = {
       params: { date_from: dateFrom, date_to: dateTo },
       skipAuth: true,
     });
+  },
+
+  /**
+   * Zal va seans bo'yicha bandlik. Backend bu manzilni hali qo'shmagan bo'lsa (404/405) — null:
+   * mini ilova eski usulda (butun kun band sanalar + soat tanlash) ishlaydi.
+   */
+  async getHallAvailability(venueId: number | string, dateFrom: string, dateTo: string): Promise<HallAvailabilityRead | null> {
+    try {
+      const res = await apiFetch<HallAvailabilityRead>(`/api/v1/venues/${venueId}/halls/availability`, {
+        params: { date_from: dateFrom, date_to: dateTo },
+        skipAuth: true,
+      });
+      return res.halls?.length && res.sessions?.length ? res : null;
+    } catch (err) {
+      if (isApiError(err) && (err.status === 404 || err.status === 405)) return null;
+      throw err;
+    }
   },
 
   // Free tables for restaurant booking

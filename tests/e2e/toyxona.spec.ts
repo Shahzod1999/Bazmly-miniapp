@@ -49,6 +49,65 @@ test("to'yxona: sahifa → band qilish oynasi → bron", async ({ page }) => {
   expect(api.find("POST /api/v1/bookings/hall")?.body).toMatchObject({ venue_id: 20, guests_count: 100, venue_service_ids: [301] });
 });
 
+test("zal va seans bandligi: to'liq band kun yopiq, qisman — belgili; bron zal va seans bilan", async ({ page }) => {
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const halls = [
+    { key: "kichik", name: "Kichik zal", capacity: 150 },
+    { key: "katta", name: "Katta zal", capacity: 400 },
+  ];
+  const sessions = [
+    { key: "nahor", label: "Nahor osh", starts_at: "06:00", ends_at: "10:00" },
+    { key: "kun", label: "Kunduzi", starts_at: "11:00", ends_at: "16:00" },
+    { key: "kech", label: "Kechqurun", starts_at: "18:00", ends_at: "23:00" },
+  ];
+  const full = halls.flatMap((h) => sessions.map((x) => ({ date: day(1), hall_key: h.key, session_key: x.key, status: "booked" })));
+  await mockTelegram(page);
+  const base = await signIn(page);
+  const api = await mockApi(page, {
+    ...base,
+    ...flowMocks,
+    "GET /api/v1/venues/20/halls/availability": {
+      body: { venue_id: 20, halls, sessions, unavailable: [...full, { date: day(2), hall_key: "katta", session_key: "kech", status: "booked" }] },
+    },
+    "GET /api/v1/favorites": { body: [] },
+    "GET /api/v1/notifications": { body: pageOf([]) },
+    "POST /api/v1/bookings/hall": { status: 201, body: hallBooking },
+  });
+  await page.goto("/toyxona/20");
+  await page.getByRole("button", { name: /Band qilish/ }).first().click();
+
+  const label = (iso: string) => `${Number(iso.slice(8))}-sana`;
+  await expect(page.getByRole("button", { name: `${label(day(1))}, band` })).toBeDisabled();
+  await page.getByRole("button", { name: `${label(day(2))}, qisman band` }).click();
+
+  // Katta zalning kechki seansi band, nahor osh bo'sh
+  await expect(page.getByRole("button", { name: "Katta zal, Kechqurun 18:00–23:00, band" })).toBeDisabled();
+  const nahor = page.getByRole("button", { name: "Kichik zal, Nahor osh 06:00–10:00" });
+  await nahor.click();
+  await expect(nahor).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  // Mehmonlar soni tanlangan zal sig'imigacha
+  await expect(page.getByText("Kichik zal sig‘imi: 150 kishigacha").first()).toBeVisible();
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await page.getByRole("button", { name: "Keyingisi" }).click();
+  await page.getByRole("button", { name: "Band qilish", exact: true }).last().click();
+  await expect(page.getByText("Bron yuborildi")).toBeVisible();
+  expect(api.find("POST /api/v1/bookings/hall")?.body).toMatchObject({
+    venue_id: 20,
+    booking_date: day(2),
+    start_time: "06:00:00",
+    end_time: "10:00:00",
+    hall_key: "kichik",
+    session_key: "nahor",
+  });
+});
+
 test("to'yxona sahifasida 'Menyu paketlari' yo'q — paketlar band qilishda 'Tayyor dasturxon' orqali", async ({ page }) => {
   await mockTelegram(page);
   const base = await signIn(page);
