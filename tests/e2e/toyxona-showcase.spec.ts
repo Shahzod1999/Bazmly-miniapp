@@ -100,3 +100,26 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
     await expect(page.getByTestId("venue-status").first()).toHaveText(/Yopiq · 08:00 da ochiladi/);
   });
 });
+
+test.describe("Oqshom: videolar galereya boshida, keyin 6 ta rasm", () => {
+  const oqshom = { ...hallDetail, venue: { ...hallDetail.venue, id: 26, name: "Oqshom", description: null } };
+
+  test("birinchi bo'lib video, tavsif va rasmlar", async ({ page }) => {
+    // CDN'ga chiqmaslik uchun: so'rov javobsiz qoladi (video "yuklanmoqda" holatida)
+    await page.route("https://cdn.toylar.uz/**", () => {});
+    await setup(page, { "GET /api/v1/venues/26": { body: oqshom } });
+    await page.goto("/toyxona/26");
+    await expect(page.getByText(/zamonaviy banket zali/)).toBeVisible();
+    await expect(page.getByTestId("venue-video")).toHaveAttribute("src", /Rpis9sabhmE\.mp4/);
+    await expect(page.getByLabel(/-video$/)).toHaveCount(3);
+    await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(6);
+  });
+
+  test("video ochilmasa — rasm ko'rsatiladi", async ({ page }) => {
+    await page.route("https://cdn.toylar.uz/**", (route) => route.abort());
+    await setup(page, { "GET /api/v1/venues/26": { body: oqshom } });
+    await page.goto("/toyxona/26");
+    await expect(page.getByRole("img", { name: "Oqshom" })).toHaveAttribute("src", /oqshom\/01-fasad\.webp/);
+    await expect(page.getByTestId("venue-video")).toHaveCount(0);
+  });
+});

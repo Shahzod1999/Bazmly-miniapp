@@ -20,6 +20,7 @@ import {
   Utensils,
   Wifi,
   CheckCircle,
+  Play,
 } from "lucide-react";
 import Image from "next/image";
 import { useTheme } from "@/components/theme-provider";
@@ -43,9 +44,16 @@ export default function ToyxonaDetailPage() {
   const venue = detail?.venue ?? null;
   // Ochiq/yopiq: Toshkent vaqti bilan, har daqiqada yangilanadi
   const isOpen = useOpenNow(detail?.working_hours, detail?.is_open_now ?? false);
-  const gallery = (detail?.photos ?? []).map((p) => p.url);
+  // Galereya: avval videolar (yuklanmagani tashlab ketiladi), keyin rasmlar
+  const [brokenVideos, setBrokenVideos] = useState<string[]>([]);
+  const videos = (detail?.videos ?? []).filter((v) => !brokenVideos.includes(v));
+  const photoUrls = (detail?.photos ?? []).map((p) => p.url);
+  const gallery = [...videos, ...photoUrls];
+  const isVideo = (url: string | null) => Boolean(url && videos.includes(url));
+  const poster = detail?.photos.find((p) => p.is_cover)?.url ?? photoUrls[0];
   const [pickedImage, setPickedImage] = useState<string | null>(null);
-  const activeImage = pickedImage ?? detail?.photos.find((p) => p.is_cover)?.url ?? gallery[0] ?? null;
+  const picked = pickedImage && gallery.includes(pickedImage) ? pickedImage : null;
+  const activeImage = picked ?? videos[0] ?? detail?.photos.find((p) => p.is_cover)?.url ?? gallery[0] ?? null;
   const setActiveImage = setPickedImage;
   const favorites = useApiQuery(user ? `favorites:${user.id}` : null, () => engagementService.getFavorites());
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
@@ -162,7 +170,22 @@ export default function ToyxonaDetailPage() {
 
       {/* Top Image Viewport (Full-bleed edge-to-edge) */}
       <div className="w-full h-80 sm:h-96 relative overflow-hidden shrink-0">
-        {activeImage ? (
+        {activeImage && isVideo(activeImage) ? (
+          <video
+            key={activeImage}
+            src={activeImage}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label={venue.name}
+            data-testid="venue-video"
+            onError={() => setBrokenVideos((b) => [...b, activeImage])}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : activeImage ? (
           <Image src={activeImage} alt={venue.name} fill unoptimized priority sizes="448px" className="object-cover transition-all duration-300" />
         ) : (
           <div className="w-full h-full bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />
@@ -214,7 +237,17 @@ export default function ToyxonaDetailPage() {
                       : "border-white/80 opacity-85 hover:opacity-100"
                   }`}
                 >
-                  <Image src={thumb} alt={tr("{0}-rasm", idx + 1)} width={44} height={44} unoptimized className="w-full h-full object-cover" />
+                  {isVideo(thumb) ? (
+                    <span className="relative block h-full w-full bg-black" aria-label={tr("{0}-video", idx + 1)}>
+                      {/* #t — iOS'da ham birinchi kadr ko'rinsin */}
+                      <video src={`${thumb}#t=0.5`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                      <span className="absolute inset-0 grid place-items-center bg-black/25">
+                        <Play className="h-4 w-4 fill-white text-white" aria-hidden="true" />
+                      </span>
+                    </span>
+                  ) : (
+                    <Image src={thumb} alt={tr("{0}-rasm", idx + 1 - videos.length)} width={44} height={44} unoptimized className="w-full h-full object-cover" />
+                  )}
                 </button>
               );
             })}
