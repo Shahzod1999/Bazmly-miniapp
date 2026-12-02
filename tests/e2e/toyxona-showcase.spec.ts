@@ -123,3 +123,29 @@ test.describe("Oqshom: videolar galereya boshida, keyin 6 ta rasm", () => {
     await expect(page.getByTestId("venue-video")).toHaveCount(0);
   });
 });
+
+test("rasm ustiga bosilsa — to'liq ekran galereya: surish, kattalashtirish, yopish", async ({ page }) => {
+  await setup(page, { "GET /api/v1/venues/31": { body: versalDetail } });
+  await page.goto("/toyxona/31");
+  await page.getByRole("button", { name: "Kattalashtirib ko‘rish" }).click();
+  const viewer = page.getByRole("dialog", { name: "Galereya" });
+  await expect(viewer.getByText("1 / 10")).toBeVisible();
+  await viewer.getByTestId("viewer-slide").nth(1).scrollIntoViewIfNeeded();
+  await expect(viewer.getByText("2 / 10")).toBeVisible();
+  await viewer.getByRole("button", { name: "Kattalashtirish" }).click();
+  await expect(viewer.getByRole("button", { name: "Kichraytirish" })).toBeVisible();
+  await viewer.getByRole("button", { name: "Yopish" }).click();
+  await expect(viewer).toHaveCount(0);
+});
+
+test("Oqshom: video ovoz tugmasi bor, galereyada video boshqaruv bilan", async ({ page }) => {
+  await page.route("https://cdn.toylar.uz/**", () => {});
+  const oqshom = { ...hallDetail, venue: { ...hallDetail.venue, id: 26, name: "Oqshom", description: null } };
+  await setup(page, { "GET /api/v1/venues/26": { body: oqshom } });
+  await page.goto("/toyxona/26");
+  await expect(page.getByRole("button", { name: /Ovozni (yoqish|o‘chirish)/ })).toBeVisible();
+  await page.getByRole("button", { name: "Kattalashtirib ko‘rish" }).click();
+  const viewer = page.getByRole("dialog", { name: "Galereya" });
+  await expect(viewer.getByText("1 / 9")).toBeVisible();
+  await expect(viewer.locator("video").first()).toHaveAttribute("controls", "");
+});

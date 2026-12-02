@@ -3,7 +3,7 @@
 import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -22,6 +22,8 @@ import {
   Wifi,
   CheckCircle,
   Play,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import Image from "next/image";
 import { useTheme } from "@/components/theme-provider";
@@ -31,6 +33,7 @@ import { engagementService, venueService } from "@/lib/api";
 import { formatRating, formatSom } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
 import { ReviewsSheet } from "@/components/reviews/reviews-sheet";
+import { MediaViewer, type MediaItem } from "@/components/media-viewer";
 import { useOpenNow } from "@/lib/open-now";
 
 export default function ToyxonaDetailPage() {
@@ -57,6 +60,45 @@ export default function ToyxonaDetailPage() {
   const picked = pickedImage && gallery.includes(pickedImage) ? pickedImage : null;
   const activeImage = picked ?? videos[0] ?? detail?.photos.find((p) => p.is_cover)?.url ?? gallery[0] ?? null;
   const setActiveImage = setPickedImage;
+  // To'liq ekranli ko'rish (rasm yoki video ustiga bosilganda)
+  const [viewerAt, setViewerAt] = useState<number | null>(null);
+  const media: MediaItem[] = gallery.map((url) => ({ url, kind: isVideo(url) ? "video" : "image" }));
+  // Bosh videoning ovozi: avval ovozi bilan; brauzer ruxsat bermasa — ovozsiz va birinchi teginishda ovoz yoqiladi
+  const heroVideo = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(false);
+  const autoMuted = useRef(false);
+  const activeIsVideo = isVideo(activeImage);
+  useEffect(() => {
+    const v = heroVideo.current;
+    if (!v || !activeIsVideo) return;
+    v.muted = false;
+    autoMuted.current = false;
+    v.play()
+      .then(() => setMuted(false))
+      .catch(() => {
+        v.muted = true;
+        autoMuted.current = true;
+        setMuted(true);
+        v.play().catch(() => {});
+      });
+    const unlock = () => {
+      if (!autoMuted.current || !heroVideo.current) return;
+      autoMuted.current = false;
+      heroVideo.current.muted = false;
+      heroVideo.current.play().catch(() => {});
+      setMuted(false);
+    };
+    document.addEventListener("pointerdown", unlock, { once: true, capture: true });
+    return () => document.removeEventListener("pointerdown", unlock, { capture: true });
+  }, [activeImage, activeIsVideo]);
+  const toggleSound = () => {
+    const v = heroVideo.current;
+    if (!v) return;
+    autoMuted.current = false;
+    v.muted = !v.muted;
+    if (!v.muted) v.play().catch(() => {});
+    setMuted(v.muted);
+  };
   const favorites = useApiQuery(user ? `favorites:${user.id}` : null, () => engagementService.getFavorites());
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
   const isSaved = savedOverride ?? (favorites.state.status === "success" ? favorites.state.data.some((f) => f.venue.id === venueId) : false);
@@ -64,7 +106,7 @@ export default function ToyxonaDetailPage() {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [showReviews, setShowReviews] = useState(false);
   const goBack = useGoBack();
-  useTelegramBackButton(goBack, !showBookingModal && !showReviews);
+  useTelegramBackButton(goBack, !showBookingModal && !showReviews && viewerAt === null);
 
   useEffect(() => {
     if (toastMessage) {
@@ -175,11 +217,12 @@ export default function ToyxonaDetailPage() {
       <div className="w-full h-80 sm:h-96 relative overflow-hidden shrink-0">
         {activeImage && isVideo(activeImage) ? (
           <video
+            ref={heroVideo}
             key={activeImage}
             src={activeImage}
             poster={poster}
             autoPlay
-            muted
+            muted={muted}
             loop
             playsInline
             preload="auto"
@@ -194,6 +237,27 @@ export default function ToyxonaDetailPage() {
           <div className="w-full h-full bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 pointer-events-none" />
+        {activeImage && (
+          <button
+            type="button"
+            aria-label={tr("Kattalashtirib ko‘rish")}
+            onClick={() => {
+              heroVideo.current?.pause();
+              setViewerAt(Math.max(0, gallery.indexOf(activeImage)));
+            }}
+            className="absolute inset-0 z-[5] cursor-zoom-in"
+          />
+        )}
+        {activeIsVideo && (
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? tr("Ovozni yoqish") : tr("Ovozni o‘chirish")}
+            className="absolute right-4 bottom-[76px] z-10 grid h-9 w-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md active:scale-95"
+          >
+            {muted ? <VolumeX className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
+          </button>
+        )}
 
         {/* Top Navigation Buttons */}
         <div className="absolute top-5 left-4 right-4 flex items-center justify-between z-10">
@@ -380,6 +444,17 @@ export default function ToyxonaDetailPage() {
       </div>
 
       {/* Booking Flow Modal when "Band qilish" is pressed */}
+      {viewerAt !== null && (
+        <MediaViewer
+          items={media}
+          start={viewerAt}
+          onClose={() => {
+            setViewerAt(null);
+            heroVideo.current?.play().catch(() => {});
+          }}
+        />
+      )}
+
       {showReviews && (
         <ReviewsSheet venueId={venue.id} dark={isDark} onClose={() => setShowReviews(false)} rating={venue.rating_avg} count={venue.reviews_count} />
       )}
