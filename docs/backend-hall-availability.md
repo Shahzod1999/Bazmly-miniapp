@@ -42,6 +42,7 @@ Javob `200`:
     { "key": "katta", "name": "Katta zal", "capacity": 300 }
   ],
   "sessions": [
+    { "key": "nahor", "label": "Nahor osh", "starts_at": "06:00", "ends_at": "10:00" },
     { "key": "kun", "label": "Kunduzi", "starts_at": "11:00", "ends_at": "16:00" },
     { "key": "kech", "label": "Kechqurun", "starts_at": "18:00", "ends_at": "23:00" }
   ],
@@ -53,7 +54,8 @@ Javob `200`:
 }
 ```
 
-- `halls` va `sessions` — `HallSettingsRead` dagi ro'yxatlar, tartibi bilan.
+- `halls` va `sessions` — `HallSettingsRead` dagi ro'yxatlar, tartibi bilan. Hamkor panel yangi to'yxonaga va "Sanalar"da ertalabki `nahor` seansini (06:00–10:00) qo'shadi: bir kunda bir zalda nahor osh va kechki to'y alohida band qilinadi.
+- Mini app bu manzil 404 qaytarsa eski usulda ishlaydi (butun kun band sanalar + soat tanlash); manzil qo'shilishi bilan zal/seans tanlash o'zi yoqiladi.
 - `unavailable` faqat band va yopiq kataklar. Ro'yxatda yo'q katak — bo'sh. `all` bu yerda **yoyilgan** bo'ladi: mijoz `all` ni ko'rmaydi.
 - Shu katakka bitta yozuv, sana → zal → seans tartibida.
 - Ish vaqtida yopiq kunlar (`working-hours.is_closed`) ham `closed` bo'lib kiradi.

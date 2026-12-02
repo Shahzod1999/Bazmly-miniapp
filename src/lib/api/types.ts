@@ -242,6 +242,15 @@ export interface BlockedDatesRead {
   dates: string[]; // ['2026-06-18', ...]
 }
 
+/** Zal va seans bo'yicha ochiq bandlik (docs/backend-hall-availability.md, 2-bo'lim) */
+export interface HallAvailabilityRead {
+  venue_id: number;
+  halls: { key: string; name: string; capacity: number }[];
+  sessions: { key: string; label: string; starts_at: string; ends_at: string }[];
+  /** Faqat band yoki yopiq kataklar; ro'yxatda yo'q katak — bo'sh */
+  unavailable: { date: string; hall_key: string; session_key: string; status: "booked" | "closed" }[];
+}
+
 export interface VenueRead {
   id: number;
   venue_group_id: number;
@@ -480,6 +489,9 @@ export interface HallEventCreate {
   venue_service_ids?: number[];
   /** Tanlangan tayyor dasturxon paketi (`CateringPackageRead.key`); null — dasturxonni mijoz o'zi tayyorlaydi */
   catering_key?: string | null;
+  /** Tanlangan zal va seans (docs/backend-hall-availability.md, 4-bo'lim) */
+  hall_key?: string | null;
+  session_key?: string | null;
 }
 
 // Tayyor dasturxon paketlari (hamkor "To'yxona sozlamalari"da kiritadi: HallSettings.catering)
