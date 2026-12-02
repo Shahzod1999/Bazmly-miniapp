@@ -36,6 +36,23 @@ Keng va shinam zallar, nafis interyer, zamonaviy bezaklar, yuqori darajadagi xiz
 
 Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlargacha bo‘lgan har bir jihatga alohida e’tibor qaratiladi. Versal — muhim kunlarni chiroyli xotiralarga aylantirish uchun mo‘ljallangan zamonaviy va hashamatli makon.`,
   },
+  {
+    names: ["yakkasaroy", "yakkasaroi", "yakkasaray"],
+    photos: [
+      "01-tungi-fasad",
+      "02-binafsha-fasad",
+      "03-kunduzgi-fasad",
+      "04-uzun-zal",
+      "05-qandillar",
+      "06-gumbazli-zal",
+      "07-gulli-sahna",
+      "08-stollar",
+      "09-dumaloq-deraza",
+      "10-raqs-shou",
+      "11-tadbir",
+    ].map((f) => `/images/venues/yakka-saroy/${f}.webp`),
+    description: `«Yakka Saroy» — bu unutilmas voqealar uchun maxsus yaratilgan muhtasham banket zalidir. To‘y, tug‘ilgan kun, nahorgi osh yoki korporativ tadbir bo‘lishidan qat’i nazar — bu yerda bayramingiz mukammal o‘tishi uchun har bir detal e’tiborga olingan. Nafis interyer, yuqori darajadagi servis hamda o‘zgacha ko‘rinishda tortiq qilinadigan nafis taomlar siz orzu qilgan muhitni yaratadi.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");

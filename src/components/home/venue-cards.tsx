@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, ImageOff, Map, MapPin, Star } from "lucide-react";
 import type { VenueListItem } from "@/lib/api";
 import { formatDistance, formatRating, formatSom } from "@/lib/format";
+import { useOpenNow } from "@/lib/open-now";
 
 /* Bosh sahifadagi muassasa kartalari: dizayn avvalgidek, barcha qiymatlar API'dan. */
 
@@ -43,7 +44,8 @@ function Cover({ venue, rounded, hoverScale }: { venue: VenueListItem; rounded: 
 }
 
 function StatusRow({ venue, small }: { venue: VenueListItem; small?: boolean }) {
-  const open = venue.is_open_now;
+  // Toshkent vaqti bilan, har daqiqada yangilanadi
+  const open = useOpenNow(venue.working_hours, venue.is_open_now);
   return (
     <div className={`flex items-center gap-1.5 ${small ? "text-xs" : "text-sm"} font-semibold ${open ? "text-[#16A34A] dark:text-[#22C55E]" : "text-zinc-500 dark:text-zinc-400"}`}>
       <span className={`${small ? "w-1.5 h-1.5" : "w-2 h-2"} rounded-full ${open ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400"}`} />

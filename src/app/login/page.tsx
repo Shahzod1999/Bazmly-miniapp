@@ -22,6 +22,8 @@ import {
   X,
   ChevronDown,
   Trash2,
+  Sun,
+  Moon,
 } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { BookingHistoryList, NotificationsList } from "@/components/profile/profile-lists";
@@ -47,7 +49,7 @@ export default function LoginPage() {
 
 function LoginContent() {
   const router = useRouter();
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { user, loading: authLoading, logout, updateProfile, deleteAccount } = useAuth();
   const isDark = theme === "dark";
   const [saving, setLoading] = useState(false);
@@ -136,6 +138,8 @@ function LoginContent() {
     setToastMessage(msg);
   };
 
+  // Orqaga tugmasi: o'zgarish bo'lsa saqlab qaytadi, bo'lmasa shunchaki qaytadi.
+  // Bitta so'zli ismda familiya null yuboriladi: backend bo'sh qatorni rad etadi (minLength 1).
   const handleSaveProfile = async () => {
     if (!editName.trim()) {
       showToast(tr("Ism va familiyangiz bo'sh bo'lishi mumkin emas!"));
@@ -143,8 +147,18 @@ function LoginContent() {
     }
     const nameParts = editName.trim().split(/\s+/);
     const firstName = nameParts[0] || tr("Foydalanuvchi");
-    const lastName = nameParts.slice(1).join(" ") || "";
+    const lastName = nameParts.slice(1).join(" ") || null;
     const cleanLocation = editLocation.trim() || "Tashkent, Tashkent city";
+    const nameChanged = firstName !== (user?.first_name ?? "") || (lastName ?? "") !== (user?.last_name ?? "");
+    if (!nameChanged) {
+      if (cleanLocation !== location) {
+        setLocation(cleanLocation);
+        localStorage.setItem("location", cleanLocation);
+        showToast(tr("Profil muvaffaqiyatli saqlandi!"));
+      }
+      setIsEditing(false);
+      return;
+    }
     setLoading(true);
     try {
       await updateProfile({
@@ -416,6 +430,7 @@ function LoginContent() {
                 <button
                   onClick={handleSaveProfile}
                   disabled={saving}
+                  aria-label={tr("Orqaga")}
                   className={`p-2 rounded-xl transition-all active:scale-95 ${
                     isDark 
                       ? "bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" 
@@ -591,7 +606,47 @@ function LoginContent() {
                         <ArrowRightIcon className={`w-6 h-6 shrink-0 ${isDark ? "text-white" : "text-black"}`} />
                       </button>
                     );
-                  })}
+                  }).flatMap((row, index) =>
+                    index === 0
+                      ? [
+                          row,
+                          // "Mode" — Xabarlar'dan keyin: yorug'da quyosh + yoqilgan (ko'k) kalit, qorong'ida oy + o'chiq kalit
+                          <button
+                            key="theme-mode"
+                            type="button"
+                            role="switch"
+                            aria-checked={!isDark}
+                            aria-label={tr("Mode")}
+                            data-testid="theme-mode-toggle"
+                            onClick={toggleTheme}
+                            className={`w-full h-11 px-2.5 flex items-center justify-between rounded-[10px] text-left transition-transform active:scale-[0.99] ${
+                              isDark ? "bg-[#393939]" : "bg-[#F2F2F2]"
+                            }`}
+                          >
+                            <span className="flex items-center gap-5">
+                              {isDark ? (
+                                <Moon className="w-6 h-6 shrink-0 text-white/60" strokeWidth={1.6} />
+                              ) : (
+                                <Sun className="w-6 h-6 shrink-0 text-[#8D8D8D]" strokeWidth={1.6} />
+                              )}
+                              <span className={`text-base font-medium ${isDark ? "text-white" : "text-black"}`}>{tr("Mode")}</span>
+                            </span>
+                            <span
+                              aria-hidden
+                              className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200 ${
+                                isDark ? "bg-[#5A5A5E]" : "bg-[#0A84FF]"
+                              }`}
+                            >
+                              <span
+                                className={`absolute left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15)] transition-transform duration-200 ${
+                                  isDark ? "translate-x-0" : "translate-x-[20px]"
+                                }`}
+                              />
+                            </span>
+                          </button>,
+                        ]
+                      : [row],
+                  )}
                 </div>
               </main>
             </>

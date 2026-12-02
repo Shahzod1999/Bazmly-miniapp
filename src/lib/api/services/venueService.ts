@@ -1,8 +1,10 @@
 import { apiFetch, isApiError } from "../config";
 import { withShowcaseDetail, withShowcaseListItem } from "@/lib/venue-showcase";
+import { openNow } from "@/lib/open-now";
 import {
   VenueDetailRead,
   VenueListItem,
+  VenueWorkingHoursRead,
   VenueSearchParams,
   Page,
   BlockedDatesRead,
@@ -18,6 +20,17 @@ import {
   ReviewRead,
 } from "../types";
 
+/** Muassasa ish vaqti keshi: ro'yxatdagi ochiq/yopiq holati uchun (backend is_open_now UTC bilan hisoblaydi) */
+const hoursCache = new Map<number, { at: number; hours: VenueWorkingHoursRead[] }>();
+const HOURS_TTL = 5 * 60_000;
+async function workingHours(venueId: number): Promise<VenueWorkingHoursRead[]> {
+  const hit = hoursCache.get(venueId);
+  if (hit && Date.now() - hit.at < HOURS_TTL) return hit.hours;
+  const detail = await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
+  hoursCache.set(venueId, { at: Date.now(), hours: detail.working_hours });
+  return detail.working_hours;
+}
+
 export const venueService = {
   // Search & Filter venues
   async searchVenues(params?: VenueSearchParams): Promise<Page<VenueListItem>> {
@@ -25,12 +38,22 @@ export const venueService = {
       params,
       skipAuth: true,
     });
-    return { ...page, items: page.items.map(withShowcaseListItem) };
+    // Ro'yxatda ish vaqti yo'q: ochiq/yopiqni to'g'ri ko'rsatish uchun ish vaqti detail'dan olinadi (5 daqiqa kesh)
+    const items = await Promise.all(
+      page.items.map(async (item) => {
+        const hours = await workingHours(item.id).catch(() => null);
+        const withHours = hours ? { ...item, working_hours: hours, is_open_now: openNow(hours, item.is_open_now) } : item;
+        return withShowcaseListItem(withHours);
+      })
+    );
+    return { ...page, items };
   },
 
   // Venue details
   async getVenueDetail(venueId: number | string): Promise<VenueDetailRead> {
-    return withShowcaseDetail(await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true }));
+    const detail = await apiFetch<VenueDetailRead>(`/api/v1/venues/${venueId}`, { skipAuth: true });
+    hoursCache.set(Number(venueId), { at: Date.now(), hours: detail.working_hours });
+    return withShowcaseDetail({ ...detail, is_open_now: openNow(detail.working_hours, detail.is_open_now) });
   },
 
   // Blocked dates for wedding hall / event booking
