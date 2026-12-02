@@ -610,12 +610,12 @@ function LoginContent() {
                     index === 0
                       ? [
                           row,
-                          // "Mode" — Xabarlar'dan keyin: yorug'da quyosh + yoqilgan (ko'k) kalit, qorong'ida oy + o'chiq kalit
+                          // "Mode" — Xabarlar'dan keyin: kalit yoqilsa qorong'i rejim (oy, ko'k kalit), o'chiq bo'lsa yorug' (quyosh)
                           <button
                             key="theme-mode"
                             type="button"
                             role="switch"
-                            aria-checked={!isDark}
+                            aria-checked={isDark}
                             aria-label={tr("Mode")}
                             data-testid="theme-mode-toggle"
                             onClick={toggleTheme}
@@ -634,12 +634,12 @@ function LoginContent() {
                             <span
                               aria-hidden
                               className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200 ${
-                                isDark ? "bg-[#5A5A5E]" : "bg-[#0A84FF]"
+                                isDark ? "bg-[#0A84FF]" : "bg-[#E2E2E6]"
                               }`}
                             >
                               <span
                                 className={`absolute left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15)] transition-transform duration-200 ${
-                                  isDark ? "translate-x-0" : "translate-x-[20px]"
+                                  isDark ? "translate-x-[20px]" : "translate-x-0"
                                 }`}
                               />
                             </span>

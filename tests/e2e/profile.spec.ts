@@ -38,10 +38,12 @@ test("Mode kaliti Xabarlar'dan keyin turadi va mavzuni almashtiradi", async ({ p
   await expect(rows.nth(0)).toContainText("Xabarlar");
   await expect(rows.nth(1)).toContainText("Mode");
   const toggle = page.getByTestId("theme-mode-toggle");
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
-  await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await toggle.click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
 test("qurilma qorong'i rejimga o'tsa ilova avtomatik o'tadi", async ({ page }) => {
@@ -51,7 +53,9 @@ test("qurilma qorong'i rejimga o'tsa ilova avtomatik o'tadi", async ({ page }) =
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByTestId("theme-mode-toggle")).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByTestId("theme-mode-toggle")).toHaveAttribute("aria-checked", "true");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
 test("hamkor tasdiqlamagan bron uchun 'tasdiqlandi' ko'rsatilmaydi", async ({ page }) => {
