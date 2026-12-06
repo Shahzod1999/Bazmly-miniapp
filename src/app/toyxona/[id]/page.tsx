@@ -33,6 +33,7 @@ import { engagementService, venueService } from "@/lib/api";
 import { formatRating, formatSom } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
 import { ReviewsSheet } from "@/components/reviews/reviews-sheet";
+import { parseHallsTagline } from "@/lib/halls";
 import { MediaViewer, type MediaItem } from "@/components/media-viewer";
 import { useOpenNow } from "@/lib/open-now";
 
@@ -187,6 +188,8 @@ export default function ToyxonaDetailPage() {
 
   const rating = formatRating(venue.rating_avg);
   const discount = Number(venue.discount_percent || 0);
+  // Hamkor panelda saqlangan zallar (nomi, sig'imi)
+  const halls = parseHallsTagline(venue.tagline);
   const capacity =
     venue.capacity_min && venue.capacity_max
       ? tr("{0} - {1} gacha odam", venue.capacity_min, venue.capacity_max)
@@ -383,6 +386,20 @@ export default function ToyxonaDetailPage() {
             </div>
           )}
 
+          {halls && (
+            <div className="flex flex-wrap gap-2 pl-[26px]" data-testid="venue-halls">
+              {halls.map((h) => (
+                <span
+                  key={h.key + h.name}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/5 dark:text-zinc-200"
+                >
+                  {tr(h.name)}
+                  <span className="font-medium text-zinc-400">{tr("{0} kishigacha", h.capacity)}</span>
+                </span>
+              ))}
+            </div>
+          )}
+
           {venue.requires_deposit && (
             <div className="flex items-center gap-2.5">
               <div className="inline-flex items-center gap-1 bg-[#16A34A] text-white px-2.5 py-0.5 rounded-lg text-xs font-bold">
@@ -419,7 +436,7 @@ export default function ToyxonaDetailPage() {
         <div className="space-y-1.5 pt-2">
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">{tr("Tavsif")}</h2>
           <p className="text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed whitespace-pre-line">
-            {venue.description || venue.tagline || tr("Tavsif hali qo'shilmagan.")}
+            {venue.description || (halls ? null : venue.tagline) || tr("Tavsif hali qo'shilmagan.")}
           </p>
         </div>
 

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck, ChevronRight, ImageOff, Map, MapPin, Star, Users } from "lucide-react";
 import { venueService, type VenueListItem } from "@/lib/api";
 import { formatDate, formatDistance, formatRating, formatSom, weekdayShortMon0 } from "@/lib/format";
+import { parseHallsTagline } from "@/lib/halls";
 import { hoursStatus, tashkentToday, useNow, useOpenNow } from "@/lib/open-now";
 
 /* Bosh sahifadagi muassasa kartalari: dizayn avvalgidek, barcha qiymatlar API'dan. */
@@ -137,10 +138,13 @@ function freeDateLabel(iso: string): string {
 function HallInfo({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
   const card = venue.card;
   const freeDate = useNextFreeDate(venue, true);
-  const capacity = capacityLabel(card?.capacity_min, card?.capacity_max);
+  const halls = parseHallsTagline(venue.tagline);
+  const capacity = [capacityLabel(card?.capacity_min, card?.capacity_max), halls && halls.length > 1 ? tr("{0} ta zal", halls.length) : ""]
+    .filter(Boolean)
+    .join(" · ");
   const distance = formatDistance(venue.distance_m);
   const address = card?.street ? [card.street, card.house_number].filter(Boolean).join(", ") : "";
-  const place = distance ? `${distance} ${tr("uzoqda")}` : address || venue.tagline || "";
+  const place = distance ? `${distance} ${tr("uzoqda")}` : address || (halls ? "" : venue.tagline) || "";
 
   const parking = card?.amenities.find((a) => /park/i.test(a.slug) || /parking|avtoturargoh/i.test(a.name));
   const chips = [parking?.name, venue.requires_deposit ? null : tr("Depozitsiz")].filter(Boolean).slice(0, 2) as string[];
