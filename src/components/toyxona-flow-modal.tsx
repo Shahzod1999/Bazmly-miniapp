@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { bookingService, venueService, type BookingOwnerDetail, type ServicePriceUnit, type VenueDetailRead, type VenueServiceRead } from "@/lib/api";
 import { bookingStatus, timeSlots, upcomingDates } from "@/lib/booking";
+import { parseHallsTagline } from "@/lib/halls";
 import { addMinutes, digitsOnly, formatDate, formatSom, formatTime, parseISODate, toApiTime, toE164Uz, weekdayShort } from "@/lib/format";
 import { errorMessage, useApiQuery } from "@/lib/use-api";
 import MenuPackagesScreen from "@/components/toyxona-menu/menu-packages-screen";
@@ -116,7 +117,11 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
   const [selectedTime, setSelectedTime] = useState("");
   /** Tanlangan zal va seans (zal/seans bandligi bor bo'lsa) */
   const [slot, setSlot] = useState<{ hall: string; session: string } | null>(null);
-  const chosenHall = slot ? halls.find((h) => h.key === slot.hall) ?? null : null;
+  // Backend zal bandligini bermasa — hamkor panelda saqlangan zallar (venue.tagline) bo'yicha zal tanlash
+  const savedHalls = grid ? null : parseHallsTagline(venue.venue.tagline);
+  const [pickedHallKey, setPickedHallKey] = useState<string | null>(null);
+  const pickedHall = savedHalls?.find((h) => h.key === pickedHallKey) ?? null;
+  const chosenHall = slot ? halls.find((h) => h.key === slot.hall) ?? null : pickedHall;
   const chosenSession = slot ? sessions.find((x) => x.key === slot.session) ?? null : null;
   const times = selectedDate && !grid ? timeSlots(selectedDate, venue.working_hours, EVENT_MINUTES, now).map((t) => ({ time: t, highlight: false })) : [];
   const endTime = chosenSession ? chosenSession.ends_at : selectedTime ? addMinutes(selectedTime, EVENT_MINUTES) : "";
@@ -209,7 +214,9 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
         contact_phone: toE164Uz(phoneDigits.slice(-9)),
         venue_service_ids: selectedServices,
         catering_key: readyCatering ? chosenPackage.id : null,
-        hall_key: chosenHall?.key ?? null,
+        // Bandlik jadvalidan tanlangan zal — kaliti bilan; saqlangan zallardan tanlansa — nomi izohda (hamkor ko'radi)
+        hall_key: slot ? chosenHall?.key ?? null : null,
+        ...(pickedHall ? { note: tr("Zal: {0} ({1} kishigacha)", pickedHall.name, pickedHall.capacity) } : {}),
         session_key: chosenSession?.key ?? null,
       });
       setCreated(result);
@@ -509,6 +516,36 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                         </div>
                       </section>
                     ))}
+                </div>
+              )}
+
+              {/* Zal tanlash (bandlik ma'lumotisiz): hamkor saqlagan zallar */}
+              {!grid && savedHalls && savedHalls.length > 1 && (
+                <div className="space-y-3 pt-1" data-testid="hall-picker">
+                  <h3 className="text-base font-bold text-zinc-900 dark:text-white">{tr("Zalni tanlang")}</h3>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {savedHalls.map((h) => {
+                      const on = pickedHallKey === h.key;
+                      return (
+                        <button
+                          key={h.key}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setPickedHallKey(on ? null : h.key)}
+                          className={`rounded-2xl px-3.5 py-3 text-left transition-all cursor-pointer ${
+                            on
+                              ? "bg-[#E85102] text-white shadow-md shadow-[#E85102]/25"
+                              : isDark
+                              ? "bg-[#2A2A2A] text-zinc-200 hover:bg-[#333333]"
+                              : "bg-[#F5F5F7] text-zinc-800 hover:bg-[#EBECEF]"
+                          }`}
+                        >
+                          <span className="block text-sm font-bold">{tr(h.name)}</span>
+                          <span className={`block text-xs ${on ? "text-white/80" : "text-zinc-500 dark:text-zinc-400"}`}>{tr("{0} kishigacha", h.capacity)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -852,7 +889,7 @@ export default function ToyxonaFlowModal({ isOpen, onClose, venue, theme = "ligh
                       <Users className="w-3.5 h-3.5" />
                     </div>
                     <span>
-                      {guestCount}{" "}{tr("mehmon ·")}{" "}{dateText}, {chosenHall && chosenSession ? `${chosenHall.name} · ${chosenSession.label} ` : ""}{selectedTime}–{endTime}
+                      {guestCount}{" "}{tr("mehmon ·")}{" "}{dateText}, {chosenHall && chosenSession ? `${chosenHall.name} · ${chosenSession.label} ` : chosenHall ? `${tr(chosenHall.name)} · ` : ""}{selectedTime}–{endTime}
                     </span>
                   </div>
 

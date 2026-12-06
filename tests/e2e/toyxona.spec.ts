@@ -179,3 +179,49 @@ test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }
   await page.getByText("Paketlarni yuklab bo‘lmadi", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Qayta urinish" })).toBeVisible();
 });
+
+test.describe("hamkor panelda saqlangan zallar (venue.tagline) foydalanuvchida", () => {
+  const withHalls = { ...hallDetail, venue: { ...hallDetail.venue, capacity_min: 150, capacity_max: 600, tagline: "Kichik zal 150 · Oltin zal 600" } };
+
+  test("sahifada zallar va sig'imi ko'rinadi", async ({ page }) => {
+    await mockTelegram(page);
+    await mockApi(page, { ...(await signIn(page)), ...flowMocks, "GET /api/v1/venues/20": { body: withHalls } });
+    await page.goto("/toyxona/20");
+    const halls = page.getByTestId("venue-halls");
+    await expect(halls).toContainText("Kichik zal");
+    await expect(halls).toContainText("150 kishigacha");
+    await expect(halls).toContainText("Oltin zal");
+    await expect(halls).toContainText("600 kishigacha");
+    await expect(page.getByText("150 - 600 gacha odam")).toBeVisible();
+    await expect(page.getByText("Kichik zal 150 · Oltin zal 600")).toHaveCount(0);
+  });
+
+  test("band qilishda zal tanlanadi: mehmonlar soni zal sig'imigacha, zal izohda yuboriladi", async ({ page }) => {
+    await mockTelegram(page);
+    const api = await mockApi(page, {
+      ...(await signIn(page)),
+      ...flowMocks,
+      "GET /api/v1/venues/20": { body: withHalls },
+      "GET /api/v1/favorites": { body: [] },
+      "GET /api/v1/notifications": { body: pageOf([]) },
+      "POST /api/v1/bookings/hall": { status: 201, body: hallBooking },
+    });
+    await page.goto("/toyxona/20");
+    await page.getByRole("button", { name: /Band qilish/ }).first().click();
+    const picker = page.getByTestId("hall-picker");
+    await expect(picker.getByRole("button")).toHaveCount(2);
+    await picker.getByRole("button", { name: /Kichik zal/ }).click();
+    await page.getByRole("button", { name: /-sana$/ }).nth(2).click();
+    await page.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
+    await page.getByRole("button", { name: "Keyingisi" }).click();
+    const counts = await page.getByRole("radio").allTextContents();
+    const max = Math.max(...counts.map((t) => Number(t.match(/\d+/)?.[0] ?? 0)));
+    expect(max).toBeLessThanOrEqual(150);
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Keyingisi" }).click();
+    await page.getByRole("button", { name: "Keyingisi" }).click();
+    await page.getByRole("button", { name: "Band qilish", exact: true }).last().click();
+    await expect(page.getByText("Bron yuborildi")).toBeVisible();
+    expect(api.find("POST /api/v1/bookings/hall")?.body).toMatchObject({ note: "Zal: Kichik zal (150 kishigacha)", hall_key: null });
+  });
+});
