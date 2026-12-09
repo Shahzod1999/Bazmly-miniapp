@@ -52,6 +52,7 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
       "10-raqs-shou",
       "11-tadbir",
     ].map((f) => `/images/venues/yakka-saroy/${f}.webp`),
+    videos: ["https://youtu.be/wIJml77Tdlk"],
     description: `«Yakka Saroy» — bu unutilmas voqealar uchun maxsus yaratilgan muhtasham banket zalidir. To‘y, tug‘ilgan kun, nahorgi osh yoki korporativ tadbir bo‘lishidan qat’i nazar — bu yerda bayramingiz mukammal o‘tishi uchun har bir detal e’tiborga olingan. Nafis interyer, yuqori darajadagi servis hamda o‘zgacha ko‘rinishda tortiq qilinadigan nafis taomlar siz orzu qilgan muhitni yaratadi.`,
   },
   {

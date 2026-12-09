@@ -8,10 +8,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import { useTelegramBackButton } from "@/lib/telegram";
+import { youtubeEmbed, youtubeId, youtubeThumb } from "@/lib/youtube";
 
 export interface MediaItem {
   url: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "youtube";
 }
 
 export function MediaViewer({ items, start, onClose }: { items: MediaItem[]; start: number; onClose: () => void }) {
@@ -101,7 +102,25 @@ export function MediaViewer({ items, start, onClose }: { items: MediaItem[]; sta
       >
         {items.map((m, i) => (
           <div key={m.url} className="relative h-full w-full shrink-0 snap-center" data-testid="viewer-slide">
-            {m.kind === "video" ? (
+            {m.kind === "youtube" ? (
+              // 16:9 oyna o'rtada: tepasi va pasti bo'sh qoladi, u yerdan chapga-o'ngga surish mumkin.
+              // Faqat ko'rinib turgan slaydda yuklanadi — boshqa slaydga o'tilganda video to'xtaydi.
+              <div className="flex h-full w-full items-center justify-center">
+                {i === index ? (
+                  <iframe
+                    src={youtubeEmbed(youtubeId(m.url)!)}
+                    title={tr("{0}-video", i + 1)}
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    className="aspect-video w-full border-0"
+                    data-testid="viewer-youtube"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={youtubeThumb(youtubeId(m.url)!)} alt="" className="aspect-video w-full object-cover" />
+                )}
+              </div>
+            ) : m.kind === "video" ? (
               <video
                 ref={(el) => {
                   if (el) videos.current.set(i, el);
@@ -137,7 +156,7 @@ export function MediaViewer({ items, start, onClose }: { items: MediaItem[]; sta
         ))}
       </div>
 
-      {items.length > 1 && current?.kind !== "video" && (
+      {items.length > 1 && current?.kind === "image" && (
         <div className="absolute inset-x-0 bottom-[calc(var(--tg-safe-bottom)+16px)] flex justify-center gap-1.5 pointer-events-none">
           {items.map((m, i) => (
             <span key={m.url} className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/40"}`} />

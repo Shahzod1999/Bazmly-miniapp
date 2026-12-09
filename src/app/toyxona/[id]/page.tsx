@@ -36,6 +36,7 @@ import { ReviewsSheet } from "@/components/reviews/reviews-sheet";
 import { parseHallsTagline } from "@/lib/halls";
 import { MediaViewer, type MediaItem } from "@/components/media-viewer";
 import { useOpenNow } from "@/lib/open-now";
+import { youtubeId, youtubeThumb } from "@/lib/youtube";
 
 export default function ToyxonaDetailPage() {
   const router = useRouter();
@@ -56,6 +57,8 @@ export default function ToyxonaDetailPage() {
   const photoUrls = (detail?.photos ?? []).map((p) => p.url);
   const gallery = [...videos, ...photoUrls];
   const isVideo = (url: string | null) => Boolean(url && videos.includes(url));
+  // YouTube videolar: galereyada muqova rasmi, bosilganda to'liq ekranda o'ynaydi
+  const ytId = (url: string | null) => (isVideo(url) ? youtubeId(url) : null);
   const poster = detail?.photos.find((p) => p.is_cover)?.url ?? photoUrls[0];
   const [pickedImage, setPickedImage] = useState<string | null>(null);
   const picked = pickedImage && gallery.includes(pickedImage) ? pickedImage : null;
@@ -63,12 +66,13 @@ export default function ToyxonaDetailPage() {
   const setActiveImage = setPickedImage;
   // To'liq ekranli ko'rish (rasm yoki video ustiga bosilganda)
   const [viewerAt, setViewerAt] = useState<number | null>(null);
-  const media: MediaItem[] = gallery.map((url) => ({ url, kind: isVideo(url) ? "video" : "image" }));
+  const media: MediaItem[] = gallery.map((url) => ({ url, kind: ytId(url) ? "youtube" : isVideo(url) ? "video" : "image" }));
   // Bosh videoning ovozi: avval ovozi bilan; brauzer ruxsat bermasa — ovozsiz va birinchi teginishda ovoz yoqiladi
   const heroVideo = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
   const autoMuted = useRef(false);
-  const activeIsVideo = isVideo(activeImage);
+  const activeYt = ytId(activeImage);
+  const activeIsVideo = isVideo(activeImage) && !activeYt;
   useEffect(() => {
     const v = heroVideo.current;
     if (!v || !activeIsVideo) return;
@@ -218,7 +222,16 @@ export default function ToyxonaDetailPage() {
 
       {/* Top Image Viewport (Full-bleed edge-to-edge) */}
       <div className="w-full h-80 sm:h-96 relative overflow-hidden shrink-0">
-        {activeImage && isVideo(activeImage) ? (
+        {activeYt ? (
+          <>
+            <Image src={youtubeThumb(activeYt)} alt={venue.name} fill unoptimized priority sizes="448px" className="object-cover" />
+            <span className="pointer-events-none absolute inset-0 z-[6] grid place-items-center" data-testid="venue-youtube">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-black/55 backdrop-blur-md">
+                <Play className="ml-1 h-7 w-7 fill-white text-white" aria-hidden="true" />
+              </span>
+            </span>
+          </>
+        ) : activeIsVideo && activeImage ? (
           <video
             ref={heroVideo}
             key={activeImage}
@@ -307,7 +320,14 @@ export default function ToyxonaDetailPage() {
                       : "border-white/80 opacity-85 hover:opacity-100"
                   }`}
                 >
-                  {isVideo(thumb) ? (
+                  {ytId(thumb) ? (
+                    <span className="relative block h-full w-full bg-black" aria-label={tr("{0}-video", idx + 1)}>
+                      <Image src={youtubeThumb(ytId(thumb)!)} alt="" width={44} height={44} unoptimized className="h-full w-full object-cover" />
+                      <span className="absolute inset-0 grid place-items-center bg-black/25">
+                        <Play className="h-4 w-4 fill-white text-white" aria-hidden="true" />
+                      </span>
+                    </span>
+                  ) : isVideo(thumb) ? (
                     <span className="relative block h-full w-full bg-black" aria-label={tr("{0}-video", idx + 1)}>
                       {/* #t — iOS'da ham birinchi kadr ko'rinsin */}
                       <video src={`${thumb}#t=0.5`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
