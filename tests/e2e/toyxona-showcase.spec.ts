@@ -51,20 +51,18 @@ test("tavsif ostida qulayliklar; sahifada 'Menyu paketlari' yo'q", async ({ page
   await expect(page.getByText("Menyu paketlari", { exact: true })).toHaveCount(0);
 });
 
-test("Yakka Saroy sahifasi: YouTube video, 10 ta rasm va tavsif", async ({ page }) => {
-  // YouTube'ga chiqmaslik uchun
-  await page.route(/youtube|ytimg/, (r) => r.abort());
+test("Yakka Saroy sahifasi: ilova ichidagi video, 10 ta rasm va tavsif", async ({ page }) => {
   const yakka = { ...hallDetail, venue: { ...hallDetail.venue, id: 25, name: "Yakka Saroy", description: null } };
   await setup(page, { "GET /api/v1/venues/25": { body: yakka } });
   await page.goto("/toyxona/25");
   await expect(page.getByText(/muhtasham banket zalidir/)).toBeVisible();
   await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(10);
   await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /00-yangi-fasad\.webp/);
-  // Bosh qismda video muqovasi, bosilganda to'liq ekranda YouTube pleyer
-  await expect(page.getByTestId("venue-youtube")).toBeVisible();
+  // Oqshom kabi: video bosh qismda o'zi o'ynaydi, galereyada boshqaruv bilan
+  await expect(page.getByTestId("venue-video")).toHaveAttribute("src", "/videos/venues/yakka-saroy/01-zal.mp4");
   await expect(page.getByLabel("1-video")).toHaveCount(1);
   await page.getByRole("button", { name: "Kattalashtirib ko‘rish" }).click();
-  await expect(page.getByTestId("viewer-youtube")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/wIJml77Tdlk\?autoplay=1/);
+  await expect(page.getByRole("dialog").locator("video").first()).toHaveAttribute("src", "/videos/venues/yakka-saroy/01-zal.mp4");
 });
 
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
