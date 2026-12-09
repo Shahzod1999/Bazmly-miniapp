@@ -41,8 +41,7 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
   {
     names: ["yakkasaroy", "yakkasaroi", "yakkasaray"],
     photos: [
-      "01-tungi-fasad",
-      "02-binafsha-fasad",
+      "00-yangi-fasad",
       "03-kunduzgi-fasad",
       "04-uzun-zal",
       "05-qandillar",
