@@ -65,6 +65,18 @@ test("Yakka Saroy sahifasi: ilova ichidagi video, 10 ta rasm va tavsif", async (
   await expect(page.getByRole("dialog").locator("video").first()).toHaveAttribute("src", "/videos/venues/yakka-saroy/01-zal.mp4");
 });
 
+test("Diamond Banquet Hall sahifasi: video, 6 ta rasm va tavsif", async ({ page }) => {
+  // CDN'ga chiqmaslik uchun: so'rov javobsiz qoladi
+  await page.route(/cdn\.toylar\.uz/, () => {});
+  const diamond = { ...hallDetail, venue: { ...hallDetail.venue, id: 27, name: "Diamond Banquet Hall", description: null } };
+  await setup(page, { "GET /api/v1/venues/27": { body: diamond } });
+  await page.goto("/toyxona/27");
+  await expect(page.getByText(/zamonaviy premium toifali to‘yxona/)).toBeVisible();
+  await expect(page.getByTestId("venue-video")).toHaveAttribute("src", /Pu725OsyzIU\.mp4/);
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(6);
+  await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /diamond\/01-fasad\.webp/);
+});
+
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
   const detail = {
     ...versalDetail,

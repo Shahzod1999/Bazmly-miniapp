@@ -183,16 +183,13 @@ test("menyu paketlari yuklanmasa — xato, 'qo'shilmagan' emas", async ({ page }
 test.describe("hamkor panelda saqlangan zallar (venue.tagline) foydalanuvchida", () => {
   const withHalls = { ...hallDetail, venue: { ...hallDetail.venue, capacity_min: 150, capacity_max: 600, tagline: "Kichik zal 150 · Oltin zal 600" } };
 
-  test("sahifada zallar va sig'imi ko'rinadi", async ({ page }) => {
+  test("sahifada zallar kartochkasi yo'q (faqat band qilishda), umumiy sig'im ko'rinadi", async ({ page }) => {
     await mockTelegram(page);
     await mockApi(page, { ...(await signIn(page)), ...flowMocks, "GET /api/v1/venues/20": { body: withHalls } });
     await page.goto("/toyxona/20");
-    const halls = page.getByTestId("venue-halls");
-    await expect(halls).toContainText("Kichik zal");
-    await expect(halls).toContainText("150 kishigacha");
-    await expect(halls).toContainText("Oltin zal");
-    await expect(halls).toContainText("600 kishigacha");
     await expect(page.getByText("150 - 600 gacha odam")).toBeVisible();
+    await expect(page.getByTestId("venue-halls")).toHaveCount(0);
+    await expect(page.getByText("150 kishigacha")).toHaveCount(0);
     await expect(page.getByText("Kichik zal 150 · Oltin zal 600")).toHaveCount(0);
   });
 

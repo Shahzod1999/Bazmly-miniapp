@@ -192,7 +192,8 @@ export default function ToyxonaDetailPage() {
 
   const rating = formatRating(venue.rating_avg);
   const discount = Number(venue.discount_percent || 0);
-  // Hamkor panelda saqlangan zallar (nomi, sig'imi)
+  // Hamkor panelda saqlangan zallar: sahifada ko'rsatilmaydi (faqat band qilishda tanlanadi),
+  // lekin tagline'da saqlangani uchun tavsif o'rniga xom matn chiqmasligi kerak
   const halls = parseHallsTagline(venue.tagline);
   const capacity =
     venue.capacity_min && venue.capacity_max
@@ -403,20 +404,6 @@ export default function ToyxonaDetailPage() {
             <div className="flex items-center gap-2.5">
               <Users className="w-4 h-4 text-zinc-500 shrink-0" />
               <span>{capacity}</span>
-            </div>
-          )}
-
-          {halls && (
-            <div className="flex flex-wrap gap-2 pl-[26px]" data-testid="venue-halls">
-              {halls.map((h) => (
-                <span
-                  key={h.key + h.name}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/5 dark:text-zinc-200"
-                >
-                  {tr(h.name)}
-                  <span className="font-medium text-zinc-400">{tr("{0} kishigacha", h.capacity)}</span>
-                </span>
-              ))}
             </div>
           )}
 

@@ -67,6 +67,14 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
     ),
     description: `To‘ylar, fotiha marosimlari, yubileylar va boshqa tantanali tadbirlarni o‘tkazish uchun mo‘ljallangan zamonaviy banket zali. Keng va nafis zal zamonaviy interyer, shinam muhit va bayramona bezaklarni o‘zida uyg‘unlashtirib, mehmonlar uchun qulay sharoit yaratadi. Zal kichik oilaviy tadbirlardan tortib katta to‘y tantanalarigacha bo‘lgan turli formatdagi marosimlarni o‘tkazish uchun mos.`,
   },
+  {
+    names: ["diamond", "diamondbanquethall", "diamondbankethall", "diamondhall", "diamondtoyxonasi"],
+    videos: ["https://cdn.toylar.uz/63ee337a-be21-46a7-8810-e14129aae67b/Pu725OsyzIU.mp4?w=1280&q=85"],
+    photos: ["01-fasad", "02-yulduzli-zal", "03-qandillar", "04-dasturxon", "05-kapalakli-zal", "06-sahna"].map(
+      (f) => `/images/venues/diamond/${f}.webp`
+    ),
+    description: `To‘ylar, fotiha marosimlari, yubileylar, korporativ tadbirlar va boshqa tantanali marosimlarni tashkil etish hamda o‘tkazishga ixtisoslashgan zamonaviy premium toifali to‘yxona. Majmua nafis interyer, zamonaviy texnik jihozlar va yuqori darajadagi xizmat ko‘rsatishni uyg‘unlashtirib, har qanday miqyosdagi tadbirlar uchun qulay va bayramona muhit yaratadi. To‘yxona jamoasi xizmat sifati, har bir mijozga individual yondashuv hamda mehmonlarning istaklariga mos ravishda tadbirlarni tashkil etishga alohida e’tibor qaratadi.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
