@@ -91,6 +91,10 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
       "GET /api/v1/venues/search": { body: pageOf([item]) },
       "GET /api/v1/venues/31": { body: detail },
       "GET /api/v1/venues/31/availability": { body: { venue_id: 31, dates: ["2026-12-02", "2026-12-03"] } },
+      "GET /api/v1/regions": { body: [{ id: 1, name: "Toshkent shahri", code: "UZ-TK" }] },
+      "GET /api/v1/regions/1/districts": {
+        body: [{ id: 1, region_id: 1, name: "Shayxontohur tumani", latitude: "41.3", longitude: "69.2" }],
+      },
     });
     await page.goto("/");
     await page.getByRole("button", { name: "To'yxonalar", exact: true }).first().click();
@@ -101,7 +105,9 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
     await expect(page.getByTestId("venue-status").first()).toHaveText(/Ochiq · 23:30 gacha/);
     const info = page.getByTestId("hall-info").first();
     await expect(info).toContainText("100–500 kishi");
-    await expect(info).toContainText("Amir Temur ko'chasi, 12");
+    // Kartada tuman va shahar, ko'cha nomi emas (ko'cha — to'yxona sahifasida)
+    await expect(info).toContainText("Shayxontohur, Toshkent");
+    await expect(info).not.toContainText("Amir Temur");
     await expect(info).toContainText("Eng yaqin bo'sh sana: 4-dekabr");
     await expect(info).toContainText("Keng avtoturargoh");
     await expect(info).toContainText("Depozitsiz");

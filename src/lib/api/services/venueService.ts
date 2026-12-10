@@ -19,6 +19,8 @@ import {
   ReviewAggregateRead,
   ReviewCreate,
   ReviewRead,
+  RegionRead,
+  DistrictRead,
 } from "../types";
 
 /**
@@ -36,9 +38,36 @@ function cachedDetail(venueId: number): Promise<VenueDetailRead> {
   return detail;
 }
 
-function cardInfo(detail: VenueDetailRead): VenueCardInfo {
+/**
+ * Tuman nomlari (kartada "Shayxontohur, Toshkent"): viloyatlar va ularning tumanlari bir marta yuklanadi.
+ * Xato bo'lsa bo'sh — karta ko'cha nomini ko'rsatadi.
+ */
+let areaNamesPromise: Promise<Map<number, string>> | null = null;
+const shortName = (name: string) => name.replace(/\s+(tumani|shahri|viloyati)$/i, "").trim();
+function areaNames(): Promise<Map<number, string>> {
+  if (!areaNamesPromise) {
+    areaNamesPromise = (async () => {
+      const regions = await apiFetch<RegionRead[]>("/api/v1/regions", { skipAuth: true });
+      // Toshkent shahri avval: to'yxonalarning ko'pi shu yerda
+      const sorted = [...regions].sort((a, b) => Number(b.code === "UZ-TK") - Number(a.code === "UZ-TK"));
+      const lists = await Promise.all(
+        sorted.map((r) =>
+          apiFetch<DistrictRead[]>(`/api/v1/regions/${r.id}/districts`, { skipAuth: true })
+            .then((ds) => ds.map((d) => [d.id, `${shortName(d.name)}, ${shortName(r.name)}`] as const))
+            .catch(() => [])
+        )
+      );
+      return new Map(lists.flat());
+    })();
+    areaNamesPromise.catch(() => (areaNamesPromise = null));
+  }
+  return areaNamesPromise;
+}
+
+function cardInfo(detail: VenueDetailRead, areas: Map<number, string> | null): VenueCardInfo {
   const v = detail.venue;
   return {
+    area: (v.district_id && areas?.get(v.district_id)) || null,
     capacity_min: v.capacity_min,
     capacity_max: v.capacity_max,
     street: v.street,
@@ -63,6 +92,7 @@ export const venueService = {
       skipAuth: true,
     });
     // Ro'yxatda ish vaqti, sig'im va manzil yo'q: kartalar uchun detail'dan olinadi (5 daqiqa kesh)
+    const areas = page.items.length ? await areaNames().catch(() => null) : null;
     const items = await Promise.all(
       page.items.map(async (item) => {
         const detail = await cachedDetail(item.id).catch(() => null);
@@ -71,7 +101,7 @@ export const venueService = {
               ...item,
               working_hours: detail.working_hours,
               is_open_now: openNow(detail.working_hours, item.is_open_now),
-              card: cardInfo(detail),
+              card: cardInfo(detail, areas),
             }
           : item;
         return withShowcaseListItem(enriched);

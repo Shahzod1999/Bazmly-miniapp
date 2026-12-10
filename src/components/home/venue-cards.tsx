@@ -144,7 +144,9 @@ function HallInfo({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
     .join(" · ");
   const distance = formatDistance(venue.distance_m);
   const address = card?.street ? [card.street, card.house_number].filter(Boolean).join(", ") : "";
-  const place = distance ? `${distance} ${tr("uzoqda")}` : address || (halls ? "" : venue.tagline) || "";
+  // Kartada tuman va shahar (ko'cha nomi to'yxona sahifasida); tuman noma'lum bo'lsa — avvalgidek
+  const away = distance ? `${distance} ${tr("uzoqda")}` : "";
+  const place = card?.area ? [card.area, away].filter(Boolean).join(" · ") : away || address || (halls ? "" : venue.tagline) || "";
 
   const parking = card?.amenities.find((a) => /park/i.test(a.slug) || /parking|avtoturargoh/i.test(a.name));
   const chips = [parking?.name, venue.requires_deposit ? null : tr("Depozitsiz")].filter(Boolean).slice(0, 2) as string[];

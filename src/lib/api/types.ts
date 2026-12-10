@@ -314,6 +314,8 @@ export interface VenueListItem {
 }
 
 export interface VenueCardInfo {
+  /** Tuman va shahar, masalan "Shayxontohur, Toshkent" (mini ilova tumanlar ro'yxatidan to'ldiradi) */
+  area: string | null;
   capacity_min: number | null;
   capacity_max: number | null;
   street: string;
