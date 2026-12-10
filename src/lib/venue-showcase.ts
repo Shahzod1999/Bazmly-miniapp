@@ -75,6 +75,19 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
     ),
     description: `To‘ylar, fotiha marosimlari, yubileylar, korporativ tadbirlar va boshqa tantanali marosimlarni tashkil etish hamda o‘tkazishga ixtisoslashgan zamonaviy premium toifali to‘yxona. Majmua nafis interyer, zamonaviy texnik jihozlar va yuqori darajadagi xizmat ko‘rsatishni uyg‘unlashtirib, har qanday miqyosdagi tadbirlar uchun qulay va bayramona muhit yaratadi. To‘yxona jamoasi xizmat sifati, har bir mijozga individual yondashuv hamda mehmonlarning istaklariga mos ravishda tadbirlarni tashkil etishga alohida e’tibor qaratadi.`,
   },
+  {
+    names: ["salom", "salomrestaurant", "salomrestoran", "salomrestorani", "salomtoyxonasi"],
+    videos: [
+      "https://cdn.toylar.uz/17b30d89-1cc0-4a3c-b263-7aaae48e618b/6S23TLIjGUn.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/7878632d-f6b5-42a9-997f-f557ef1de742/16xovRayZPC.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/3674777e-1e52-452f-a399-68344f4a473c/1DRjnSp8zBz.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/fb00c2d7-e114-4bce-8bea-8393ca6d5380/jMifEguyMEe.mp4?w=1280&q=85",
+    ],
+    photos: ["01-fasad", "02-oq-zal", "03-qandilli-zal", "04-binafsha-zal", "05-dasturxon"].map(
+      (f) => `/images/venues/salom/${f}.webp`
+    ),
+    description: `Toshkent shahridagi zamonaviy banket majmuasi bo‘lib, to‘ylar, nikoh marosimlari, oilaviy tantanalar, yubileylar, korporativ tadbirlar va boshqa muhim bayramlarni yuqori saviyada o‘tkazishga ixtisoslashgan. Keng va nafis bezatilgan zal, zamonaviy interyer hamda yuqori darajadagi xizmat ko‘rsatish har bir tadbirni unutilmas voqeaga aylantiradi. Tajribali jamoa har bir mijozga individual yondashib, zal bezaklari, banket xizmati, mehmonlarni kutib olish va tadbirni tashkil etishning barcha bosqichlariga alohida e’tibor qaratadi. Milliy va Yevropa taomlaridan iborat boy menyu, professional xodimlar va qulay muhit mehmonlarga unutilmas taassurot ulashadi.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
