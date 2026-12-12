@@ -323,6 +323,8 @@ export interface VenueCardInfo {
   min_advance_booking_days: number;
   /** Qulayliklar nomlari (sort_order bo'yicha) va slug'lari */
   amenities: { slug: string; name: string }[];
+  /** Kartada surib ko'riladigan rasmlar (muqova birinchi, 5 tagacha) */
+  photos: string[];
 }
 
 export interface VenueSearchParams {

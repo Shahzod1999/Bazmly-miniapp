@@ -117,13 +117,43 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
     await expect(page.getByTestId("venue-status").first()).toHaveText(/Ochiq · 23:30 gacha/);
     const info = page.getByTestId("hall-info").first();
     await expect(info).toContainText("100–500 kishi");
-    // Kartada tuman va shahar, ko'cha nomi emas (ko'cha — to'yxona sahifasida)
-    await expect(info).toContainText("Shayxontohur, Toshkent");
+    // Kartada tuman (Toshkent shahri nomisiz), ko'cha nomi emas (ko'cha — to'yxona sahifasida)
+    await expect(info).toContainText("Shayxontohur");
+    await expect(info).not.toContainText("Toshkent");
     await expect(info).not.toContainText("Amir Temur");
     await expect(info).toContainText("Eng yaqin bo'sh sana: 4-dekabr");
-    await expect(info).toContainText("Keng avtoturargoh");
-    await expect(info).toContainText("Depozitsiz");
+    // Belgilar rasm ustida
+    const chips = page.getByTestId("hall-chips").first();
+    await expect(chips).toContainText("Depozitsiz");
+    await expect(chips).toContainText("Keng avtoturargoh");
     await expect(page.getByText("Yangi", { exact: true }).first()).toBeVisible();
+    await expect(info).toContainText("250 000");
+  });
+
+  test("ixcham karta: rasmlar suriladi, narx bo'lmasa 'Narx so'rov bo'yicha', ♡ saqlaydi", async ({ page }) => {
+    const photos = [1, 2, 3].map((i) => ({ id: i, url: `/images/venues/versal/0${i}.webp`, sort_order: i, is_cover: i === 1 }));
+    await page.clock.setFixedTime(new Date("2026-12-02T09:00:00Z"));
+    const api = await setup(page, {
+      "GET /api/v1/venues/search": { body: pageOf([{ ...item, base_price: null }]) },
+      "GET /api/v1/venues/31": { body: { ...detail, photos } },
+      "GET /api/v1/venues/31/availability": { body: { venue_id: 31, dates: [] } },
+      "GET /api/v1/regions": { body: [] },
+      "GET /api/v1/favorites": { body: [] },
+      "POST /api/v1/favorites": { body: { venue_id: 31, is_favorite: true } },
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "To'yxonalar", exact: true }).first().click();
+
+    await expect(page.getByTestId("card-photos").first().getByRole("img")).toHaveCount(3);
+    await expect(page.getByText("Narx so'rov bo'yicha")).toBeVisible();
+
+    const heart = page.getByTestId("favorite-toggle").first();
+    await expect(heart).toHaveAttribute("aria-pressed", "false");
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    expect(api.find("POST /api/v1/favorites")?.body).toMatchObject({ venue_id: 31 });
+    // ♡ bosilganda to'yxona sahifasiga o'tilmaydi
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("yopilishiga 1 soatdan kam qolsa — 'Tez orada yopiladi'", async ({ page }) => {
