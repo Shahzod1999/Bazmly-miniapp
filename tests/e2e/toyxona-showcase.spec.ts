@@ -112,11 +112,13 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
     await page.getByRole("button", { name: "To'yxonalar", exact: true }).first().click();
   }
 
-  test("ochiq: yopilish vaqti, sig'im, manzil, bo'sh sana, belgilar, 'Yangi'", async ({ page }) => {
+  test("eng ko'p sig'im, manzil, bo'sh sana, belgilar, 'Yangi'", async ({ page }) => {
     await open(page, "2026-12-02T09:00:00Z"); // Toshkent 14:00
-    await expect(page.getByTestId("venue-status").first()).toHaveText(/Ochiq · 23:30 gacha/);
+    // To'yxona kartasida ochiq/yopiq holati yo'q, sig'im — faqat eng ko'pi
+    await expect(page.getByTestId("venue-status")).toHaveCount(0);
     const info = page.getByTestId("hall-info").first();
-    await expect(info).toContainText("100–500 kishi");
+    await expect(info).toContainText("500 kishigacha");
+    await expect(info).not.toContainText("100–500");
     // Kartada tuman (Toshkent shahri nomisiz), ko'cha nomi emas (ko'cha — to'yxona sahifasida)
     await expect(info).toContainText("Shayxontohur");
     await expect(info).not.toContainText("Toshkent");
@@ -154,16 +156,6 @@ test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
     expect(api.find("POST /api/v1/favorites")?.body).toMatchObject({ venue_id: 31 });
     // ♡ bosilganda to'yxona sahifasiga o'tilmaydi
     await expect(page).toHaveURL(/\/$/);
-  });
-
-  test("yopilishiga 1 soatdan kam qolsa — 'Tez orada yopiladi'", async ({ page }) => {
-    await open(page, "2026-12-02T18:00:00Z"); // Toshkent 23:00
-    await expect(page.getByTestId("venue-status").first()).toHaveText(/Tez orada yopiladi · 23:30/);
-  });
-
-  test("yopiq: qachon ochilishi ko'rsatiladi", async ({ page }) => {
-    await open(page, "2026-12-02T21:00:00Z"); // Toshkent 02:00
-    await expect(page.getByTestId("venue-status").first()).toHaveText(/Yopiq · 08:00 da ochiladi/);
   });
 });
 
