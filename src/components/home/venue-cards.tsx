@@ -49,7 +49,7 @@ function Cover({ venue, rounded, hoverScale }: { venue: VenueListItem; rounded: 
   );
 }
 
-function StatusRow({ venue, small, overlay }: { venue: VenueListItem; small?: boolean; overlay?: boolean }) {
+function StatusRow({ venue, small }: { venue: VenueListItem; small?: boolean }) {
   // Toshkent vaqti bilan, har daqiqada yangilanadi
   const now = useNow();
   const fallbackOpen = useOpenNow(venue.working_hours, venue.is_open_now);
@@ -76,25 +76,6 @@ function StatusRow({ venue, small, overlay }: { venue: VenueListItem; small?: bo
 
   const tone = soon ? "text-[#D97706] dark:text-[#F59E0B]" : open ? "text-[#16A34A] dark:text-[#22C55E]" : "text-zinc-500 dark:text-zinc-400";
   const dot = soon ? "bg-[#D97706] dark:bg-[#F59E0B]" : open ? "bg-[#16A34A] dark:bg-[#22C55E]" : "bg-zinc-400";
-  if (overlay) {
-    // Rasm ustida: to'yxona uchun ikkinchi darajali ma'lumot, alohida qator egallamaydi
-    const overlayDot = soon ? "bg-[#F59E0B]" : open ? "bg-[#22C55E]" : "bg-zinc-300";
-    return (
-      <div
-        className="flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm"
-        data-testid="venue-status"
-      >
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${overlayDot}`} />
-        <span className="shrink-0">{label}</span>
-        {detail && (
-          <span className="truncate font-medium text-white/80">
-            {" · "}
-            {detail}
-          </span>
-        )}
-      </div>
-    );
-  }
   return (
     <div className={`flex min-w-0 items-center gap-1.5 ${small ? "text-xs" : "text-sm"} font-semibold ${tone}`} data-testid="venue-status">
       <span className={`${small ? "w-1.5 h-1.5" : "w-2 h-2"} shrink-0 rounded-full ${dot}`} />
@@ -226,14 +207,15 @@ function FavoriteButton({ venueId }: { venueId: number }) {
 }
 
 /**
- * To'yxona kartasi (ixcham): rasm ustida belgilar, ish vaqti va ♡; pastda nom, sig'im · tuman,
+ * To'yxona kartasi (ixcham): rasm ustida belgilar va ♡; pastda nom, eng ko'p sig'im · tuman,
  * eng yaqin bo'sh sana, narx va "Band qilish". Ma'lumoti yo'q qator chiqmaydi.
  */
 function HallCard({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
   const card = venue.card;
   const freeDate = useNextFreeDate(venue, true);
   const halls = parseHallsTagline(venue.tagline);
-  const capacity = [capacityLabel(card?.capacity_min, card?.capacity_max), halls && halls.length > 1 ? tr("{0} ta zal", halls.length) : ""]
+  // Kartada faqat eng ko'p sig'im ("500 kishigacha"); max bo'lmasa — min
+  const capacity = [capacityLabel(null, card?.capacity_max ?? null) || capacityLabel(card?.capacity_min, null), halls && halls.length > 1 ? tr("{0} ta zal", halls.length) : ""]
     .filter(Boolean)
     .join(" · ");
   const distance = formatDistance(venue.distance_m);
@@ -273,9 +255,6 @@ function HallCard({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
               ))}
             </div>
           )}
-          <div className="pointer-events-none absolute bottom-3 left-3 max-w-[70%]">
-            <StatusRow venue={venue} overlay />
-          </div>
         </div>
 
         <div className="mt-3 space-y-1.5" data-testid="hall-info">
