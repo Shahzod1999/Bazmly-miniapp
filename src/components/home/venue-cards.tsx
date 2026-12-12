@@ -215,9 +215,7 @@ function HallCard({ venue, dark }: { venue: VenueListItem; dark: boolean }) {
   const freeDate = useNextFreeDate(venue, true);
   const halls = parseHallsTagline(venue.tagline);
   // Kartada faqat eng ko'p sig'im ("500 kishigacha"); max bo'lmasa — min
-  const capacity = [capacityLabel(null, card?.capacity_max ?? null) || capacityLabel(card?.capacity_min, null), halls && halls.length > 1 ? tr("{0} ta zal", halls.length) : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const capacity = capacityLabel(null, card?.capacity_max ?? null) || capacityLabel(card?.capacity_min, null);
   const distance = formatDistance(venue.distance_m);
   const address = card?.street ? [card.street, card.house_number].filter(Boolean).join(", ") : "";
   const away = distance ? `${distance} ${tr("uzoqda")}` : "";
