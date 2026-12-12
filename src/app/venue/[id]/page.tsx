@@ -1,5 +1,6 @@
 "use client";
 
+import { setFavorite } from "@/lib/favorites";
 import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
@@ -227,6 +228,7 @@ export default function VenueDetailPage({ params }: Props) {
     try {
       const res = await engagementService.toggleFavorite(Number(id));
       setIsSaved(res.is_favorite);
+      setFavorite(Number(id), res.is_favorite);
       setToastMessage(res.is_favorite ? tr("Restoran saqlandi ❤️") : tr("Saqlanganlardan olib tashlandi"));
     } catch (err) {
       setToastMessage(errorMessage(err, tr("Saqlab bo'lmadi")));

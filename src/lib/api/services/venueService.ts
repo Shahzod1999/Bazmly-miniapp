@@ -39,7 +39,7 @@ function cachedDetail(venueId: number): Promise<VenueDetailRead> {
 }
 
 /**
- * Tuman nomlari (kartada "Shayxontohur, Toshkent"): viloyatlar va ularning tumanlari bir marta yuklanadi.
+ * Tuman nomlari (kartada "Shayxontohur"; Toshkentdan tashqarida "Zarafshon, Navoiy"): viloyatlar va ularning tumanlari bir marta yuklanadi.
  * Xato bo'lsa bo'sh — karta ko'cha nomini ko'rsatadi.
  */
 let areaNamesPromise: Promise<Map<number, string>> | null = null;
@@ -53,7 +53,8 @@ function areaNames(): Promise<Map<number, string>> {
       const lists = await Promise.all(
         sorted.map((r) =>
           apiFetch<DistrictRead[]>(`/api/v1/regions/${r.id}/districts`, { skipAuth: true })
-            .then((ds) => ds.map((d) => [d.id, `${shortName(d.name)}, ${shortName(r.name)}`] as const))
+            // Toshkent shahri tumanlari shahar nomisiz ("Shayxontohur"): Bazmly asosan Toshkentda
+            .then((ds) => ds.map((d) => [d.id, r.code === "UZ-TK" ? shortName(d.name) : `${shortName(d.name)}, ${shortName(r.name)}`] as const))
             .catch(() => [])
         )
       );
@@ -74,6 +75,10 @@ function cardInfo(detail: VenueDetailRead, areas: Map<number, string> | null): V
     house_number: v.house_number,
     min_advance_booking_days: v.min_advance_booking_days ?? 0,
     amenities: [...(detail.amenities ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((a) => ({ slug: a.slug, name: a.name })),
+    photos: [...withShowcaseDetail(detail).photos]
+      .sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order)
+      .map((p) => p.url)
+      .slice(0, 5),
   };
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { setFavorite } from "@/lib/favorites";
 import { tr } from "@/lib/i18n";
 import { useTelegramBackButton } from "@/lib/telegram";
 import { useGoBack } from "@/lib/use-go-back";
@@ -137,6 +138,7 @@ export default function ToyxonaDetailPage() {
     try {
       const res = await engagementService.toggleFavorite(venueId);
       setSavedOverride(res.is_favorite);
+      setFavorite(venueId, res.is_favorite);
       setToastMessage(res.is_favorite ? tr("Sevimlilarga saqlandi ❤️") : tr("Saqlanganlardan olib tashlandi"));
     } catch (err) {
       setToastMessage(errorMessage(err, tr("Saqlab bo'lmadi")));
