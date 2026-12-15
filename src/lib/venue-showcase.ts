@@ -102,6 +102,20 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
 
 Saroy Event Hall jamoasi tadbirlarni yuqori darajada tashkil etishga alohida e’tibor qaratadi. Xizmat ko‘rsatish sifati, mazali taomlar, chiroyli taqdimot va har bir detalga e’tibor kompaniyaning asosiy yo‘nalishlaridan hisoblanadi. Jamoa tadbirni rejalashtirishdan tortib mehmonlarni kutib olish va xizmat ko‘rsatishgacha bo‘lgan jarayonlarda qulaylik yaratishga intiladi.`,
   },
+  {
+    names: ["rohat", "rohatrestoran", "rohatrestorani", "rohatrestaurant", "restoranrohat"],
+    // .mov videolar Android/Telegram'da o'ynamasligi mumkin: mp4 ga o'tkazilib (qayta kodlanmagan) ilovaga joylandi
+    videos: [
+      "https://cdn.toylar.uz/1f01b1c9-9f12-408c-a223-b4e9edcffb52/ewBOEFxOwJu.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/6ac24fe7-dbe9-48b4-9ef4-8b5692c527cb/K7AJMMoZlWO.mp4?w=1280&q=85",
+      "/videos/venues/rohat/03-video.mp4",
+      "/videos/venues/rohat/04-video.mp4",
+    ],
+    photos: ["01-fasad", "02-kirish", "03-kochadan", "04-zal", "05-dasturxon"].map((f) => `/images/venues/rohat/${f}.webp`),
+    description: `Har bir to‘y va tantana o‘ziga xos muhitni talab qiladi. ROHAT RESTORAN — mehmondo‘stlik an’analari, nafis interyer va zamonaviy xizmatlarni o‘zida mujassam etgan maskan bo‘lib, eng muhim hayotiy voqealarni yuqori saviyada o‘tkazish uchun yaratilgan.
+
+Restoran keng va shinam banket zallari, did bilan bezatilgan interyeri hamda milliy va yevropa taomlaridan iborat boy menyusi bilan mehmonlarga qulay sharoit yaratadi. Tajribali jamoa har bir tadbirni puxta rejalashtirib, xizmat ko‘rsatishning har bir bosqichiga alohida e’tibor qaratadi. To‘ylar, nikoh marosimlari, yubileylar, oilaviy bayramlar va korporativ uchrashuvlar uchun ROHAT RESTORAN unutilmas lahzalarni yaratishga xizmat qiladi.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
