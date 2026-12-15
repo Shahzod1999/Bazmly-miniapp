@@ -114,6 +114,16 @@ test("Rohat Restoran sahifasi: 4 ta video (hammasi mp4), 5 ta rasm va tavsif", a
   await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /rohat\/01-fasad\.webp/);
 });
 
+test("Renaissance Tashkent sahifasi: mp4 video, 8 ta rasm va tavsif", async ({ page }) => {
+  const ren = { ...hallDetail, venue: { ...hallDetail.venue, id: 31, name: "Renaissance Tashkent", description: null } };
+  await setup(page, { "GET /api/v1/venues/31": { body: ren } });
+  await page.goto("/toyxona/31");
+  await expect(page.getByText(/nafis banket zali/)).toBeVisible();
+  await expect(page.getByTestId("venue-video")).toHaveAttribute("src", "/videos/venues/renaissance/01-video.mp4");
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(8);
+  await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /renaissance\/01-fasad\.webp/);
+});
+
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
   const detail = {
     ...versalDetail,

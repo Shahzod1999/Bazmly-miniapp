@@ -116,6 +116,24 @@ Saroy Event Hall jamoasi tadbirlarni yuqori darajada tashkil etishga alohida e�
 
 Restoran keng va shinam banket zallari, did bilan bezatilgan interyeri hamda milliy va yevropa taomlaridan iborat boy menyusi bilan mehmonlarga qulay sharoit yaratadi. Tajribali jamoa har bir tadbirni puxta rejalashtirib, xizmat ko‘rsatishning har bir bosqichiga alohida e’tibor qaratadi. To‘ylar, nikoh marosimlari, yubileylar, oilaviy bayramlar va korporativ uchrashuvlar uchun ROHAT RESTORAN unutilmas lahzalarni yaratishga xizmat qiladi.`,
   },
+  {
+    names: ["renaissance", "renaissancetashkent", "renaissancerestaurant", "renessans", "renessanstoshkent"],
+    // .mov video mp4 ga o'tkazilib (qayta kodlanmagan) ilovaga joylandi
+    videos: ["/videos/venues/renaissance/01-video.mp4"],
+    photos: [
+      "01-fasad",
+      "02-zinapoya",
+      "03-dasturxon",
+      "04-kelin-kuyov-stoli",
+      "05-qandillar",
+      "06-koridor",
+      "07-fotozona",
+      "08-gullar",
+    ].map((f) => `/images/venues/renaissance/${f}.webp`),
+    description: `To‘ylar, oilaviy tantanalar, yubileylar, korporativ kechalar va boshqa muhim tadbirlarni o‘tkazish uchun mo‘ljallangan nafis banket zali. Yorqin ranglardagi klassik uslub elementlari bilan bezatilgan interyer, dekorativ detallar, hashamatli lyustralar, oynali elementlar va yumshoq yoritish bayramona muhit yaratadi. Zal to‘liq banket hududini, mehmonlar uchun qulay joylashuvni, raqs maydonini va ko‘ngilochar dasturlarni tashkil etish imkonini beradi.
+
+Menyuda go‘sht, parranda va baliq taomlari, salatlar, gazaklar, mangalda tayyorlangan taomlar hamda turli ichimliklar mavjud bo‘lib, menyu tadbir formatiga mos ravishda tanlanishi mumkin. Professional xodimlar tadbir davomida mehmonlarga xizmat ko‘rsatib, taomlarni o‘z vaqtida taqdim etish va qulay muhitni ta’minlashga e’tibor qaratadi. Bayram dasturini jonli musiqa, boshlovchi va shou dasturlar bilan to‘ldirish imkoniyati mavjud.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
