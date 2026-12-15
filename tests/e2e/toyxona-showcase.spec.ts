@@ -89,6 +89,18 @@ test("Salom Restaurant sahifasi: 4 ta video, 5 ta rasm va tavsif", async ({ page
   await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /salom\/01-fasad\.webp/);
 });
 
+test("Saroy Event Hall sahifasi: 3 ta video, 5 ta rasm va tavsif", async ({ page }) => {
+  await page.route(/cdn\.toylar\.uz/, () => {});
+  const saroy = { ...hallDetail, venue: { ...hallDetail.venue, id: 29, name: "Saroy Event Hall", description: null } };
+  await setup(page, { "GET /api/v1/venues/29": { body: saroy } });
+  await page.goto("/toyxona/29");
+  await expect(page.getByText(/Saroy Event Hall jamoasi/)).toBeVisible();
+  await expect(page.getByTestId("venue-video")).toHaveAttribute("src", /pS1kZW2sHx4\.mp4/);
+  await expect(page.getByLabel(/-video$/)).toHaveCount(3);
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(5);
+  await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /saroy-event-hall\/01-fasad\.webp/);
+});
+
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
   const detail = {
     ...versalDetail,

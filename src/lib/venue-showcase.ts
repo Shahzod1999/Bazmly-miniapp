@@ -88,6 +88,20 @@ Tadbirning umumiy konsepsiyasidan tortib bezak, xizmat ko‘rsatish va taomlarga
     ),
     description: `Toshkent shahridagi zamonaviy banket majmuasi bo‘lib, to‘ylar, nikoh marosimlari, oilaviy tantanalar, yubileylar, korporativ tadbirlar va boshqa muhim bayramlarni yuqori saviyada o‘tkazishga ixtisoslashgan. Keng va nafis bezatilgan zal, zamonaviy interyer hamda yuqori darajadagi xizmat ko‘rsatish har bir tadbirni unutilmas voqeaga aylantiradi. Tajribali jamoa har bir mijozga individual yondashib, zal bezaklari, banket xizmati, mehmonlarni kutib olish va tadbirni tashkil etishning barcha bosqichlariga alohida e’tibor qaratadi. Milliy va Yevropa taomlaridan iborat boy menyu, professional xodimlar va qulay muhit mehmonlarga unutilmas taassurot ulashadi.`,
   },
+  {
+    names: ["saroyeventhall", "saroyevent", "saroyhall", "saroyeventholl"],
+    videos: [
+      "https://cdn.toylar.uz/7cb56c49-05ad-4168-8540-a4dd331217aa/pS1kZW2sHx4.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/63fc9269-f3de-48ae-afa1-b2bd79f103c5/xeRNJtsTQM1.mp4?w=1280&q=85",
+      "https://cdn.toylar.uz/cececd2d-df89-4d82-a43e-f2961fdf3533/MxAYGMEjNlr.mp4?w=1280&q=85",
+    ],
+    photos: ["01-fasad", "02-kirish", "03-raqs-shou", "04-zinapoya", "05-shirinliklar"].map(
+      (f) => `/images/venues/saroy-event-hall/${f}.webp`
+    ),
+    description: `To‘ylar, oilaviy bayramlar, yubileylar va korporativ tadbirlarni o‘tkazish uchun mo‘ljallangan zamonaviy banket zali. Keng va shinam interyer, nafis bezaklar hamda qulay muhit mehmonlar uchun yoqimli atmosfera yaratib, turli ko‘lamdagi tadbirlarni tashkil etish imkonini beradi.
+
+Saroy Event Hall jamoasi tadbirlarni yuqori darajada tashkil etishga alohida e’tibor qaratadi. Xizmat ko‘rsatish sifati, mazali taomlar, chiroyli taqdimot va har bir detalga e’tibor kompaniyaning asosiy yo‘nalishlaridan hisoblanadi. Jamoa tadbirni rejalashtirishdan tortib mehmonlarni kutib olish va xizmat ko‘rsatishgacha bo‘lgan jarayonlarda qulaylik yaratishga intiladi.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
