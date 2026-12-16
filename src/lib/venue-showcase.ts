@@ -152,6 +152,15 @@ Menyuda go‘sht, parranda va baliq taomlari, salatlar, gazaklar, mangalda tayyo
 
 Restoran jamoasi dasturxon servirovkasi, taomlar, mehmonlarga xizmat ko‘rsatish va bayramona muhitga alohida e’tibor qaratadi. Turkiston muhim tadbirni chiroyli, munosib va katta miqyosda nishonlashni istaganlar uchun munosib tanlovdir.`,
   },
+  {
+    // Yashnobod Restaurant (id 33)
+    names: ["yashnobod", "yashnobodrestaurant", "yashnobodrestoran", "yashnobodrestorani", "yashnobodtoyxonasi"],
+    videos: ["https://cdn.toylar.uz/8ddcb742-1091-4bcb-9e0b-f52b8c011a02/we4gJZ3rqzl.mp4?w=1280&q=85"],
+    photos: ["01-fasad", "02-zal", "03-qandilli-zal", "04-dasturxon"].map((f) => `/images/venues/yashnobod/${f}.webp`),
+    description: `To‘ylar, oilaviy tantanalar, yubileylar, korporativ tadbirlar va boshqa bayram marosimlarini yuqori saviyada o‘tkazishga ixtisoslashgan zamonaviy banket restorani. Restoran nafis interyer, keng va shinam zallar, yuqori darajadagi xizmat ko‘rsatish hamda milliy va Yevropa taomlaridan iborat boy menyuni uyg‘unlashtirib, har qanday tadbir uchun qulay sharoit yaratadi.
+
+Jamoa zal tayyorlashdan tortib mehmonlarga xizmat ko‘rsatishgacha bo‘lgan barcha jarayonlarga alohida e’tibor qaratib, har bir tadbirni professional darajada tashkil etadi. Yashnobod Restaurant — mazali taomlar, qulay muhit va sifatli xizmat uyg‘unlashgan maskan.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");

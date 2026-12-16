@@ -133,6 +133,16 @@ test("Turkiston sahifasi: 9 ta rasm va tavsif", async ({ page }) => {
   await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /turkiston\/01-fasad\.webp/);
 });
 
+test("Yashnobod Restaurant sahifasi: video, 4 ta rasm va tavsif", async ({ page }) => {
+  const y = { ...hallDetail, venue: { ...hallDetail.venue, id: 33, name: "Yashnobod Restaurant", description: null } };
+  await setup(page, { "GET /api/v1/venues/33": { body: y } });
+  await page.goto("/toyxona/33");
+  await expect(page.getByText(/ixtisoslashgan zamonaviy banket restorani/)).toBeVisible();
+  await expect(page.getByTestId("venue-video")).toHaveAttribute("src", /we4gJZ3rqzl\.mp4/);
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(4);
+  await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /yashnobod\/01-fasad\.webp/);
+});
+
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
   const detail = {
     ...versalDetail,
