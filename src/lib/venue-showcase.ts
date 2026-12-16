@@ -134,6 +134,24 @@ Restoran keng va shinam banket zallari, did bilan bezatilgan interyeri hamda mil
 
 Menyuda go‘sht, parranda va baliq taomlari, salatlar, gazaklar, mangalda tayyorlangan taomlar hamda turli ichimliklar mavjud bo‘lib, menyu tadbir formatiga mos ravishda tanlanishi mumkin. Professional xodimlar tadbir davomida mehmonlarga xizmat ko‘rsatib, taomlarni o‘z vaqtida taqdim etish va qulay muhitni ta’minlashga e’tibor qaratadi. Bayram dasturini jonli musiqa, boshlovchi va shou dasturlar bilan to‘ldirish imkoniyati mavjud.`,
   },
+  {
+    // Turkiston (id 32)
+    names: ["turkiston", "turkistonrestoran", "turkistonrestorani", "turkistonrestaurant", "turkistontoyxonasi", "turkistonbanketzali"],
+    photos: [
+      "01-fasad",
+      "02-zal-yuqoridan",
+      "03-qandilli-zal",
+      "04-sahna",
+      "05-gul-arka",
+      "06-ekran",
+      "07-zal",
+      "08-ekranli-zal",
+      "09-qandil",
+    ].map((f) => `/images/venues/turkiston/${f}.webp`),
+    description: `Sharqona mehmondo‘stlik va katta bayram muhiti uyg‘unlashgan zamonaviy banket zali. Zal to‘ylar, yubileylar, oilaviy tantanalar va yirik tadbirlarni o‘tkazish uchun mo‘ljallangan. Keng va qulay makon ko‘plab mehmonlarni joylashtirish imkonini beradi, puxta tashkil etilgan xizmatlar esa tadbirning har bir bosqichini qulay va chiroyli o‘tkazishga yordam beradi.
+
+Restoran jamoasi dasturxon servirovkasi, taomlar, mehmonlarga xizmat ko‘rsatish va bayramona muhitga alohida e’tibor qaratadi. Turkiston muhim tadbirni chiroyli, munosib va katta miqyosda nishonlashni istaganlar uchun munosib tanlovdir.`,
+  },
 ];
 
 const normalize = (name: string | null | undefined) => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");

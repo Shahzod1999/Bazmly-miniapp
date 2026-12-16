@@ -124,6 +124,15 @@ test("Renaissance Tashkent sahifasi: mp4 video, 8 ta rasm va tavsif", async ({ p
   await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /renaissance\/01-fasad\.webp/);
 });
 
+test("Turkiston sahifasi: 9 ta rasm va tavsif", async ({ page }) => {
+  const turk = { ...hallDetail, venue: { ...hallDetail.venue, id: 32, name: "Turkiston", description: null } };
+  await setup(page, { "GET /api/v1/venues/32": { body: turk } });
+  await page.goto("/toyxona/32");
+  await expect(page.getByText(/Sharqona mehmondo‘stlik/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /-rasm$/ })).toHaveCount(9);
+  await expect(page.getByRole("img", { name: "1-rasm" })).toHaveAttribute("src", /turkiston\/01-fasad\.webp/);
+});
+
 test.describe("to'yxona kartasi: ish vaqti va qo'shimcha ma'lumotlar", () => {
   const detail = {
     ...versalDetail,
